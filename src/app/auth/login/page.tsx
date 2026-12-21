@@ -1,0 +1,226 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Lock, Mail, ArrowRight, ShieldCheck, KeyRound } from "lucide-react";
+import { useRegistry } from "@/context/RegistryContext";
+import { BrandMark } from "@/components/Navbar";
+import { UserRole } from "@/types/registry";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { loginAsUser } = useRegistry();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const handleSignIn = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !password.trim()) {
+      setError("Please enter both your email address and password.");
+      return;
+    }
+    setError("");
+    const lower = email.trim().toLowerCase();
+    if (lower.includes("amina") || lower.includes("mod")) {
+      loginAsUser(lower, "moderator", false);
+      router.push("/auth/two-factor?role=moderator");
+      return;
+    }
+    if (lower.includes("babatunde") || lower.includes("admin")) {
+      loginAsUser(lower, "super_admin", false);
+      router.push("/auth/two-factor?role=super_admin");
+      return;
+    }
+    loginAsUser(lower, "contributor", true);
+    router.push("/dashboard");
+  };
+
+  const handleDemoPreset = (demoEmail: string, role: UserRole) => {
+    if (role === "moderator" || role === "super_admin") {
+      loginAsUser(demoEmail, role, false);
+      router.push(`/auth/two-factor?role=${role}`);
+    } else {
+      loginAsUser(demoEmail, "contributor", true);
+      router.push("/dashboard");
+    }
+  };
+
+  const handleGoogleOAuth = () => {
+    loginAsUser("chinedu.okafor@civicwatch.ng", "contributor", true);
+    router.push("/dashboard");
+  };
+
+  return (
+    <div className="max-w-[460px] mx-auto px-4 py-12 sm:py-16 space-y-6 animate-page-enter">
+      <div className="text-center space-y-2">
+        <Link href="/" className="inline-flex items-center gap-2">
+          <BrandMark />
+          <span className="text-[17px] font-semibold tracking-[-0.02em] text-[#000000]">
+            ClearRecord Nigeria
+          </span>
+        </Link>
+        <h1 className="text-[28px] font-semibold text-[#000000] tracking-[-0.025em] pt-2">
+          Sign in to your account
+        </h1>
+        <p className="text-[14px] text-[#615d59]">
+          Authenticated contributors and staff verify records with full accountability.
+        </p>
+      </div>
+
+      <div className="paper-card p-6 sm:p-7 space-y-5">
+        {/* Google OAuth Button */}
+        <button
+          type="button"
+          onClick={handleGoogleOAuth}
+          className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-[8px] border border-black/[0.14] bg-[#ffffff] hover:bg-[#f6f5f4] text-[14px] font-medium text-[#111111] transition-colors cursor-pointer"
+        >
+          <svg className="w-4 h-4" viewBox="0 0 24 24">
+            <path
+              fill="#4285F4"
+              d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.28 14.29A7.19 7.19 0 0 1 4.9 12c0-.8.14-1.57.38-2.29V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"
+            />
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div className="relative flex items-center justify-center">
+          <div className="border-t border-black/[0.08] w-full" />
+          <span className="bg-[#ffffff] px-3 text-[12px] text-[#757575] absolute">
+            or with email
+          </span>
+        </div>
+
+        <form onSubmit={handleSignIn} className="space-y-4">
+          {error && (
+            <div className="p-3 rounded-[8px] bg-[#fff0ed] border border-[#f64932]/25 text-[13px] text-[#b82510]">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-[13px] font-medium text-[#111111] mb-1">
+              Email Address
+            </label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-[#757575] absolute left-3 top-3" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@organization.ng"
+                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-[#0075de]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[13px] font-medium text-[#111111]">
+                Password
+              </label>
+              <Link
+                href="/auth/forgot-password"
+                className="text-[12px] font-medium text-[#0075de] hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-[#757575] absolute left-3 top-3" />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-[#0075de]"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] transition-colors cursor-pointer"
+          >
+            <span>Sign In</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </form>
+
+        {/* Demo Quick-Login Accounts */}
+        <div className="pt-4 border-t border-black/[0.08] space-y-2.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#757575] flex items-center gap-1.5">
+            <KeyRound className="w-3.5 h-3.5" />
+            Quick Demo Sign-In (Mock Accounts)
+          </p>
+          <div className="space-y-1.5">
+            {[
+              {
+                label: "Chinedu Okafor",
+                roleLabel: "Contributor (Verified Email)",
+                email: "chinedu.okafor@civicwatch.ng",
+                role: "contributor" as UserRole,
+              },
+              {
+                label: "Amina Bello",
+                roleLabel: "Moderator (Triggers 2FA)",
+                email: "amina.bello@clearrecord.ng",
+                role: "moderator" as UserRole,
+              },
+              {
+                label: "Dr. Babatunde Adeyemi",
+                roleLabel: "Super Admin (Triggers 2FA)",
+                email: "babatunde.adeyemi@clearrecord.ng",
+                role: "super_admin" as UserRole,
+              },
+            ].map((acc) => (
+              <button
+                key={acc.email}
+                type="button"
+                onClick={() => handleDemoPreset(acc.email, acc.role)}
+                className="w-full text-left px-3 py-2 rounded-[8px] bg-[#f6f5f4] hover:bg-[#e6f3fe]/70 border border-black/[0.06] flex items-center justify-between gap-2 transition-colors cursor-pointer"
+              >
+                <div>
+                  <p className="text-[13px] font-medium text-[#000000]">
+                    {acc.label}
+                  </p>
+                  <p className="text-[11px] text-[#757575]">{acc.roleLabel}</p>
+                </div>
+                <span className="text-[12px] font-medium text-[#0075de]">
+                  Sign in →
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <p className="text-center text-[13px] text-[#615d59]">
+        New to ClearRecord?{" "}
+        <Link href="/auth/register" className="text-[#0075de] font-medium hover:underline">
+          Create a Contributor account
+        </Link>
+      </p>
+
+      <div className="flex items-center justify-center gap-1.5 text-[12px] text-[#757575]">
+        <ShieldCheck className="w-3.5 h-3.5 text-[#0075de]" />
+        <span>Contributor identities remain private on published dossiers.</span>
+      </div>
+    </div>
+  );
+}
+

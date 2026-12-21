@@ -1,0 +1,19 @@
+{
+  "name": "ClearRecord — Nigeria Public Accountability Registry",
+  "short_name": "ClearRecord NG",
+  "description": "Public Misconduct & Accountability Registry across Nigeria — Verified Public Records for Individuals, Licensed Professionals, Organizations, and Institutions.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f5f4",
+  "theme_color": "#f6f5f4",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
