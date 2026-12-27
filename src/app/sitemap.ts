@@ -3,7 +3,7 @@ import { fetchPublicSitemapSlugs } from "@/lib/supabase/publicServer";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://clearrecord.ng";
+  "https://accountabilitty.netlify.app";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { incidents, entities } = await fetchPublicSitemapSlugs();

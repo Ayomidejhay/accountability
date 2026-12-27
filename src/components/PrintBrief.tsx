@@ -3,6 +3,10 @@
 import React from "react";
 import { Printer } from "lucide-react";
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+  "https://accountabilitty.netlify.app";
+
 interface PrintBriefButtonProps {
   documentTitle: string;
   label?: string;
@@ -88,7 +92,7 @@ export function PrintBriefHeader({
       </div>
 
       <p className="mt-3 pt-2 border-t border-black/[0.12] font-mono text-[9.5px] text-[#615d59] flex items-center justify-between gap-4">
-        <span>VERIFY LIVE RECORD: https://clearrecord.ng{canonicalPath}</span>
+        <span>VERIFY LIVE RECORD: {SITE_URL}{canonicalPath}</span>
         <span>NDPA 2023 PII-REDACTED EXTRACT</span>
       </p>
     </div>
@@ -103,7 +107,7 @@ export function PrintBriefFooter({ referenceCode }: { referenceCode: string }) {
       </p>
       <p>
         This archival brief indexes verifiable public records—such as court judgments, regulatory enforcement orders, CAC filings, and attributed notices—and does not constitute a judicial determination or legal advice by ClearRecord Nigeria. Named parties retain a permanent Right of Reply and settlement update mechanism at{" "}
-        <span className="font-mono">https://clearrecord.ng/dispute</span>. Sensitive personal identifiers (NIN, BVN, personal home addresses, private phone numbers, and personal bank accounts) are redacted in compliance with the Nigeria Data Protection Act (NDPA) 2023.
+        <span className="font-mono">{SITE_URL}/dispute</span>. Sensitive personal identifiers (NIN, BVN, personal home addresses, private phone numbers, and personal bank accounts) are redacted in compliance with the Nigeria Data Protection Act (NDPA) 2023.
       </p>
       <div className="flex items-center justify-between pt-1 font-mono text-[9px] text-[#706c67]">
         <span>ClearRecord Nigeria Archival Brief · {referenceCode}</span>

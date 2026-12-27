@@ -5,8 +5,12 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { RegistryToast } from "@/components/RegistryToast";
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+  "https://accountabilitty.netlify.app";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://clearrecord.ng"),
+  metadataBase: new URL(SITE_URL),
   title: "ClearRecord — Nigeria Public Misconduct & Accountability Registry",
   description:
     "Verify individuals, licensed professionals, commercial organizations, and public institutions across Nigeria through citation-backed public records and structured Right of Reply.",

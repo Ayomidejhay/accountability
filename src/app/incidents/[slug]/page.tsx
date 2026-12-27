@@ -714,7 +714,11 @@ export default function IncidentDossierPage() {
                 {incident.title}
               </p>
               <p className="text-[11.5px] text-[#0075de] font-mono truncate">
-                clearrecord.ng/incidents/{incident.slug}
+                {(
+                  process.env.NEXT_PUBLIC_SITE_URL?.replace(/^https?:\/\//, "").replace(/\/$/, "") ||
+                  "accountabilitty.netlify.app"
+                )}
+                /incidents/{incident.slug}
               </p>
             </div>
           </div>

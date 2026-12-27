@@ -1,5 +1,7 @@
 # ClearRecord Nigeria
 
+**Live Site:** https://accountabilitty.netlify.app/
+
 **ClearRecord Nigeria** is a public misconduct and institutional accountability registry built for Nigeria. It organizes verifiable, primary-source public records — including court judgments, regulatory enforcement directives, professional disciplinary rulings, and documented public-interest reports — into calm, neutral, citation-backed dossiers.
 
 ---
@@ -24,14 +26,7 @@
 
 ---
 
-## Roles & Access Control
 
-| Role | Capabilities |
-| :--- | :--- |
-| **Public Visitor** | Search published dossiers & entity profiles, save dossiers offline, print briefs, submit Right of Reply / disputes |
-| **Contributor** | Save private drafts, submit evidence-backed records, respond to moderator revision requests |
-| **Moderator / Editor** | Review the moderation queue, apply NDPA PII redactions, publish/reject dossiers, verify portraits, resolve disputes |
-| **Super Admin** | Full governance: manage user roles & suspensions, edit taxonomy & settings, merge entities, run bulk imports, and permanently delete records |
 
 ---
 
@@ -71,7 +66,7 @@ Create a `.env.local` file in the project root with your Supabase project detail
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_SITE_URL=https://accountabilitty.netlify.app
 NEXT_PUBLIC_ENABLE_DEMO_MODE=false
 NEXT_PUBLIC_ENABLE_GOOGLE_AUTH=false
 ```
