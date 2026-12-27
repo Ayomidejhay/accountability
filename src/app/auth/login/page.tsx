@@ -1,28 +1,82 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Lock, Mail, ArrowRight, ShieldCheck, KeyRound } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Lock, Mail, ArrowRight, ShieldCheck, KeyRound, Loader2 } from "lucide-react";
 import { useRegistry } from "@/context/RegistryContext";
 import { BrandMark } from "@/components/Navbar";
 import { UserRole } from "@/types/registry";
+import { createClient } from "@/lib/supabase/client";
+import { sanitizeRedirectPath } from "@/lib/security";
 
-export default function LoginPage() {
+function LoginFormContent() {
   const router = useRouter();
-  const { loginAsUser } = useRegistry();
+  const searchParams = useSearchParams();
+  const requestedNext = searchParams.get("next");
+  const { loginAsUser, refreshFromSupabase, notify } = useRegistry();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSignIn = (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
       setError("Please enter both your email address and password.");
       return;
     }
     setError("");
+    setLoading(true);
+
+    const supabase = createClient();
+    if (supabase) {
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (authError) {
+        setLoading(false);
+        setError(authError.message);
+        notify("error", authError.message);
+        return;
+      }
+
+      await refreshFromSupabase();
+      const [profileRes, aalRes] = await Promise.all([
+        data.user
+          ? supabase
+              .from("profiles")
+              .select("role")
+              .eq("id", data.user.id)
+              .maybeSingle()
+          : Promise.resolve({ data: null }),
+        supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+      ]);
+
+      setLoading(false);
+      const role = (profileRes.data?.role as UserRole) || "contributor";
+      if (
+        aalRes.data?.nextLevel === "aal2" &&
+        aalRes.data?.currentLevel !== "aal2"
+      ) {
+        router.push(`/auth/two-factor?role=${role}`);
+        return;
+      }
+
+      if (role === "moderator" || role === "super_admin") {
+        notify("success", "Signed in to ClearRecord Admin Console.");
+        router.push(sanitizeRedirectPath(requestedNext, "/admin"));
+      } else {
+        notify("success", "Signed in to your Contributor Portal.");
+        router.push(sanitizeRedirectPath(requestedNext, "/dashboard"));
+      }
+      return;
+    }
+
+    setLoading(false);
     const lower = email.trim().toLowerCase();
     if (lower.includes("amina") || lower.includes("mod")) {
       loginAsUser(lower, "moderator", false);
@@ -48,7 +102,21 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleOAuth = () => {
+  const handleGoogleOAuth = async () => {
+    const supabase = createClient();
+    if (supabase) {
+      setError("");
+      const { error: oauthErr } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+        },
+      });
+      if (oauthErr) {
+        setError(oauthErr.message);
+      }
+      return;
+    }
     loginAsUser("chinedu.okafor@civicwatch.ng", "contributor", true);
     router.push("/dashboard");
   };
@@ -71,39 +139,43 @@ export default function LoginPage() {
       </div>
 
       <div className="paper-card p-6 sm:p-7 space-y-5">
-        {/* Google OAuth Button */}
-        <button
-          type="button"
-          onClick={handleGoogleOAuth}
-          className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-[8px] border border-black/[0.14] bg-[#ffffff] hover:bg-[#f6f5f4] text-[14px] font-medium text-[#111111] transition-colors cursor-pointer"
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24">
-            <path
-              fill="#4285F4"
-              d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"
-            />
-            <path
-              fill="#34A853"
-              d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M5.28 14.29A7.19 7.19 0 0 1 4.9 12c0-.8.14-1.57.38-2.29V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"
-            />
-            <path
-              fill="#EA4335"
-              d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"
-            />
-          </svg>
-          <span>Continue with Google</span>
-        </button>
+        {process.env.NEXT_PUBLIC_ENABLE_GOOGLE_AUTH === "true" && (
+          <>
+            {/* Google OAuth Button */}
+            <button
+              type="button"
+              onClick={handleGoogleOAuth}
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-[8px] border border-black/[0.14] bg-[#ffffff] hover:bg-[#f6f5f4] text-[14px] font-medium text-[#111111] transition-colors cursor-pointer"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24">
+                <path
+                  fill="#4285F4"
+                  d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.29A7.19 7.19 0 0 1 4.9 12c0-.8.14-1.57.38-2.29V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"
+                />
+              </svg>
+              <span>Continue with Google</span>
+            </button>
 
-        <div className="relative flex items-center justify-center">
-          <div className="border-t border-black/[0.08] w-full" />
-          <span className="bg-[#ffffff] px-3 text-[12px] text-[#757575] absolute">
-            or with email
-          </span>
-        </div>
+            <div className="relative flex items-center justify-center">
+              <div className="border-t border-black/[0.08] w-full" />
+              <span className="bg-[#ffffff] px-3 text-[12px] text-[#757575] absolute">
+                or with email
+              </span>
+            </div>
+          </>
+        )}
 
         <form onSubmit={handleSignIn} className="space-y-4">
           {error && (
@@ -154,14 +226,25 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] transition-colors cursor-pointer"
+            disabled={loading}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-50 transition-colors cursor-pointer"
           >
-            <span>Sign In</span>
-            <ArrowRight className="w-4 h-4" />
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Signing In…</span>
+              </>
+            ) : (
+              <>
+                <span>Sign In</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </form>
 
-        {/* Demo Quick-Login Accounts */}
+        {/* Demo Quick-Login Accounts (Strictly opt-in via NEXT_PUBLIC_ENABLE_DEMO_MODE=true) */}
+        {process.env.NEXT_PUBLIC_ENABLE_DEMO_MODE === "true" && (
         <div className="pt-4 border-t border-black/[0.08] space-y-2.5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#757575] flex items-center gap-1.5">
             <KeyRound className="w-3.5 h-3.5" />
@@ -207,6 +290,7 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
+        )}
       </div>
 
       <p className="text-center text-[13px] text-[#615d59]">
@@ -221,6 +305,18 @@ export default function LoginPage() {
         <span>Contributor identities remain private on published dossiers.</span>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-12 text-center text-[#757575]">Loading sign-in…</div>
+      }
+    >
+      <LoginFormContent />
+    </Suspense>
   );
 }
 

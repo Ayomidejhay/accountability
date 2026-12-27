@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { INITIAL_ENTITIES, INITIAL_INCIDENTS } from "@/data/mockData";
+import { fetchPublicEntityBySlug } from "@/lib/supabase/publicServer";
 import { ENTITY_TYPE_META } from "@/data/nigeria";
 
 export const alt = "ClearRecord Nigeria — Canonical Entity Profile";
@@ -12,14 +12,8 @@ export default async function EntityOpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const entity = INITIAL_ENTITIES.find((e) => e.slug === slug);
-  const linked = entity
-    ? INITIAL_INCIDENTS.filter(
-        (inc) =>
-          inc.status === "approved_published" &&
-          inc.entities.some((l) => l.entityId === entity.id)
-      ).sort((a, b) => b.incidentDate.localeCompare(a.incidentDate))
-    : [];
+  const { entity, publishedIncidents: linked } =
+    await fetchPublicEntityBySlug(slug);
 
   if (!entity || linked.length === 0) {
     return new ImageResponse(

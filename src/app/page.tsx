@@ -7,7 +7,6 @@ import {
   Search,
   ArrowRight,
   ArrowUpRight,
-  SlidersHorizontal,
 } from "lucide-react";
 import { useRegistry } from "@/context/RegistryContext";
 import { IncidentCard } from "@/components/IncidentCard";
@@ -25,7 +24,6 @@ export default function HomePage() {
     categories,
     settings,
     isEntityPubliclyVisible,
-    setRolePanelOpen,
   } = useRegistry();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
@@ -486,33 +484,6 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
-          </div>
-        </ScrollReveal>
-      </section>
-
-      {/* QUIET RBAC SANDBOX INVITE */}
-      <section className="max-w-[1380px] mx-auto px-5 sm:px-8 pt-12">
-        <ScrollReveal distance="sm">
-          <div className="paper-card p-7 sm:p-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="space-y-1.5 max-w-2xl">
-              <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
-                Interactive Access Preview
-              </p>
-              <h3 className="text-[19px] font-semibold text-[#191918] tracking-[-0.015em]">
-                Explore all four access tiers — Visitor, Contributor, Moderator, and Super Admin
-              </h3>
-              <p className="text-[14px] text-[#615d59] leading-[1.6]">
-                Open the role switcher to compare live permissions, test route guards, review the split-screen moderation queue, or inspect immutable audit logs.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setRolePanelOpen(true)}
-              className="calm-press inline-flex items-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#ffffff] text-[#191918] border border-black/[0.14] text-[14px] font-medium hover:border-black/[0.3] shrink-0 cursor-pointer"
-            >
-              <SlidersHorizontal className="w-4 h-4 text-[#615d59]" />
-              Open Role Switcher
-            </button>
           </div>
         </ScrollReveal>
       </section>

@@ -2,9 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Plus, ExternalLink, Trash2, Lock, CheckCircle2, X } from "lucide-react";
+import { Plus, ExternalLink, Trash2, Lock, CheckCircle2, FilePlus2 } from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
 import { CalmSelect } from "@/components/CalmSelect";
+import { CalmModal } from "@/components/CalmModal";
+import { DeleteRecordModal } from "@/components/DeleteRecordModal";
 import { useRegistry } from "@/context/RegistryContext";
 import {
   LifecycleStatusBadge,
@@ -13,7 +15,7 @@ import {
 } from "@/components/Badges";
 import { isSuperAdmin } from "@/data/rbac";
 import { NIGERIAN_STATES } from "@/data/nigeria";
-import { VerificationTier } from "@/types/registry";
+import { Incident, VerificationTier } from "@/types/registry";
 
 export default function AdminIncidentsPage() {
   const {
@@ -23,11 +25,11 @@ export default function AdminIncidentsPage() {
     activeRole,
     submitIncident,
     updateIncident,
-    deleteIncident,
   } = useRegistry();
 
   const [filterStatus, setFilterStatus] = useState("all");
   const [createOpen, setCreateOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Incident | null>(null);
 
   const [title, setTitle] = useState("");
   const [entityId, setEntityId] = useState(entities[0]?.id || "");
@@ -201,18 +203,16 @@ export default function AdminIncidentsPage() {
                 {isSuperAdmin(activeRole) ? (
                   <button
                     type="button"
-                    onClick={() => {
-                      deleteIncident(inc.id);
-                      setNotice(`Deleted ${inc.dossierCode}.`);
-                    }}
-                    title="Super Admin: Delete record"
-                    className="p-2 rounded-[7px] text-[#8a857f] hover:text-[#c43624] hover:bg-[#faf5f4] cursor-pointer"
+                    onClick={() => setDeleteTarget(inc)}
+                    title="Super Admin: Delete record permanently"
+                    className="calm-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium text-[#c43624] bg-[#fdf4f3] border border-[#c43624]/18 hover:bg-[#fae7e4] cursor-pointer"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete</span>
                   </button>
                 ) : (
                   <span
-                    title="Delete restricted to Super Admin"
+                    title="Permanent deletion restricted to Super Admin"
                     className="p-2 text-[#c0bbb4]"
                   >
                     <Lock className="w-3.5 h-3.5" />
@@ -283,18 +283,16 @@ export default function AdminIncidentsPage() {
                       {isSuperAdmin(activeRole) ? (
                         <button
                           type="button"
-                          onClick={() => {
-                            deleteIncident(inc.id);
-                            setNotice(`Deleted ${inc.dossierCode}.`);
-                          }}
-                          title="Super Admin: Delete record"
-                          className="p-1.5 rounded-[6px] text-[#8a857f] hover:text-[#c43624] hover:bg-[#faf5f4] cursor-pointer"
+                          onClick={() => setDeleteTarget(inc)}
+                          title="Super Admin: Delete record permanently"
+                          className="calm-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium text-[#c43624] hover:bg-[#fdf2f0] border border-transparent hover:border-[#c43624]/20 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
                         </button>
                       ) : (
                         <span
-                          title="Delete restricted to Super Admin"
+                          title="Permanent deletion restricted to Super Admin"
                           className="p-1.5 text-[#c0bbb4]"
                         >
                           <Lock className="w-3.5 h-3.5" />
@@ -309,136 +307,146 @@ export default function AdminIncidentsPage() {
         </div>
 
         {/* Create Admin-Curated Dossier Modal */}
-        {createOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-5 bg-[#191918]/30 backdrop-blur-[1px] animate-backdrop-in">
-            <div className="w-full max-w-[640px] max-h-[90vh] flex flex-col bg-[#ffffff] rounded-[12px] border border-black/[0.1] popover-elevation overflow-hidden animate-modal-in">
-              <div className="px-5 sm:px-6 py-4 border-b border-black/[0.07] flex items-center justify-between bg-[#faf9f8] shrink-0">
-                <h2 className="text-[16px] font-semibold text-[#191918]">
-                  Create Admin-Curated Dossier
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setCreateOpen(false)}
-                  className="p-1.5 rounded-[6px] hover:bg-black/[0.06] cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <form onSubmit={handleCuratePublish} className="p-5 sm:p-6 space-y-5 overflow-y-auto">
-                <div>
-                  <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
-                    Neutral Fact-Based Headline *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g. NAFDAC Enforcement Directive Against..."
-                    className="calm-input"
-                  />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <CalmSelect
-                    label="Primary Entity"
-                    searchable
-                    searchPlaceholder="Search entity..."
-                    surface="tinted"
-                    value={entityId}
-                    onChange={setEntityId}
-                    options={entities.map((e) => ({
-                      value: e.id,
-                      label: e.name,
-                      hint: e.primaryState,
-                    }))}
-                  />
-                  <CalmSelect
-                    label="Category"
-                    surface="tinted"
-                    value={categoryId}
-                    onChange={setCategoryId}
-                    options={categories.map((c) => ({
-                      value: c.id,
-                      label: c.shortName,
-                    }))}
-                  />
-                  <CalmSelect
-                    label="State"
-                    searchable
-                    searchPlaceholder="Search state..."
-                    surface="tinted"
-                    value={state}
-                    onChange={setState}
-                    options={NIGERIAN_STATES.map((s) => ({ value: s, label: s }))}
-                  />
-                  <CalmSelect
-                    label="Verification Tier"
-                    surface="tinted"
-                    value={tier}
-                    onChange={(val) => setTier(val as VerificationTier)}
-                    options={[
-                      { value: "verified_public_record", label: "Verified Public Record" },
-                      { value: "reported_sourced", label: "Reported / Sourced" },
-                    ]}
-                  />
-                </div>
-                <div>
-                  <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
-                    Attribution-Based Summary *
-                  </label>
-                  <textarea
-                    required
-                    rows={3}
-                    value={summary}
-                    onChange={(e) => setSummary(e.target.value)}
-                    className="calm-input"
-                  />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
-                      Primary Citation Title
-                    </label>
-                    <input
-                      type="text"
-                      value={sourceTitle}
-                      onChange={(e) => setSourceTitle(e.target.value)}
-                      placeholder="Official Gazette / Court Ruling"
-                      className="calm-input"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
-                      Source URL
-                    </label>
-                    <input
-                      type="url"
-                      value={sourceUrl}
-                      onChange={(e) => setSourceUrl(e.target.value)}
-                      placeholder="https://..."
-                      className="calm-input"
-                    />
-                  </div>
-                </div>
-                <div className="flex justify-end gap-2.5 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setCreateOpen(false)}
-                    className="px-4 py-2 rounded-[8px] border border-black/[0.14] text-[13.5px] cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 rounded-[8px] bg-[#0075de] text-white text-[13.5px] font-medium cursor-pointer"
-                  >
-                    Publish Curated Dossier
-                  </button>
-                </div>
-              </form>
+        <CalmModal
+          open={createOpen}
+          onClose={() => setCreateOpen(false)}
+          tone="brand"
+          size="lg"
+          eyebrow="Editorial Research Desk"
+          title="Create Admin-Curated Dossier"
+          subtitle="Publish a primary-source accountability record directly to the public registry."
+          icon={<FilePlus2 className="w-5 h-5" />}
+          footer={
+            <div className="flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="calm-press px-4 py-2 rounded-[9px] bg-[#ffffff] border border-black/[0.12] text-[13.5px] font-medium text-[#42403d] hover:bg-[#f6f5f4] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="create-curated-dossier-form"
+                className="calm-press px-5 py-2 rounded-[9px] bg-[#0075de] text-white text-[13.5px] font-medium hover:bg-[#0063bd] cursor-pointer"
+              >
+                Publish Curated Dossier
+              </button>
             </div>
-          </div>
-        )}
+          }
+        >
+          <form
+            id="create-curated-dossier-form"
+            onSubmit={handleCuratePublish}
+            className="space-y-5"
+          >
+            <div>
+              <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                Neutral Fact-Based Headline *
+              </label>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. NAFDAC Enforcement Directive Against..."
+                className="calm-input"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <CalmSelect
+                label="Primary Entity"
+                searchable
+                searchPlaceholder="Search entity..."
+                surface="tinted"
+                value={entityId}
+                onChange={setEntityId}
+                options={entities.map((e) => ({
+                  value: e.id,
+                  label: e.name,
+                  hint: e.primaryState,
+                }))}
+              />
+              <CalmSelect
+                label="Category"
+                surface="tinted"
+                value={categoryId}
+                onChange={setCategoryId}
+                options={categories.map((c) => ({
+                  value: c.id,
+                  label: c.shortName,
+                }))}
+              />
+              <CalmSelect
+                label="State"
+                searchable
+                searchPlaceholder="Search state..."
+                surface="tinted"
+                value={state}
+                onChange={setState}
+                options={NIGERIAN_STATES.map((s) => ({ value: s, label: s }))}
+              />
+              <CalmSelect
+                label="Verification Tier"
+                surface="tinted"
+                value={tier}
+                onChange={(val) => setTier(val as VerificationTier)}
+                options={[
+                  { value: "verified_public_record", label: "Verified Public Record" },
+                  { value: "reported_sourced", label: "Reported / Sourced" },
+                ]}
+              />
+            </div>
+            <div>
+              <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                Attribution-Based Summary *
+              </label>
+              <textarea
+                required
+                rows={3}
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                placeholder="Summarize the documented findings using neutral, source-attributed language..."
+                className="calm-input"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                  Primary Citation Title
+                </label>
+                <input
+                  type="text"
+                  value={sourceTitle}
+                  onChange={(e) => setSourceTitle(e.target.value)}
+                  placeholder="Official Gazette / Court Ruling"
+                  className="calm-input"
+                />
+              </div>
+              <div>
+                <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                  Source URL
+                </label>
+                <input
+                  type="url"
+                  value={sourceUrl}
+                  onChange={(e) => setSourceUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="calm-input"
+                />
+              </div>
+            </div>
+          </form>
+        </CalmModal>
+
+        {/* Super Admin Permanent Delete Confirmation Modal */}
+        <DeleteRecordModal
+          incident={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={(deleted) =>
+            setNotice(`Permanently deleted dossier ${deleted.dossierCode}.`)
+          }
+        />
       </div>
     </AdminShell>
   );

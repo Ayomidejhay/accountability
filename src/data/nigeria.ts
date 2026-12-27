@@ -1,4 +1,4 @@
-import { Category, EntityType, VerificationTier } from "@/types/registry";
+import type { Category, EntityType, VerificationTier } from "@/types/registry";
 
 export const NIGERIAN_STATES: string[] = [
   "Federal / Nationwide",
@@ -101,6 +101,16 @@ export const CATEGORIES: Category[] = [
       "Audit queries, Bureau of Public Procurement debarments, unexecuted constituency or MDA contracts, and statutory compliance failures.",
     accentColor: "#097fe8",
     sortOrder: 6,
+  },
+  {
+    id: "cat-cybercrime",
+    name: "Cybercrime, Fraud & Criminal Convictions",
+    shortName: "Cybercrime & Convictions",
+    slug: "cybercrime-fraud-convictions",
+    description:
+      "Verified court convictions, EFCC/ICPC prosecutions, unauthorized banking API/system intrusions, and criminal restitution judgments.",
+    accentColor: "#191918",
+    sortOrder: 7,
   },
 ];
 

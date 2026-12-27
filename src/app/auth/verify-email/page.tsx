@@ -1,91 +1,305 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { MailCheck, CheckCircle2, ArrowRight, RefreshCw } from "lucide-react";
+import {
+  MailCheck,
+  CheckCircle2,
+  ArrowRight,
+  RefreshCw,
+  Loader2,
+  AlertCircle,
+  ChevronDown,
+} from "lucide-react";
 import { useRegistry } from "@/context/RegistryContext";
+import { createClient } from "@/lib/supabase/client";
 
 function VerifyEmailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { loginAsUser } = useRegistry();
+  const { refreshFromSupabase, notify } = useRegistry();
 
-  const email = searchParams.get("email") || "chinedu.okafor@civicwatch.ng";
-  const [code, setCode] = useState("");
-  const [resent, setResent] = useState(false);
+  const email = searchParams.get("email") || "";
+  const [checking, setChecking] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleVerify = (e: React.FormEvent) => {
+  // Optional collapsed OTP fallback (only if email template uses {{ .Token }})
+  const [showOtpFallback, setShowOtpFallback] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+
+  // Auto-redirect if user verifies in another tab and session becomes active
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === "SIGNED_IN" && session?.user?.email_confirmed_at) {
+        await refreshFromSupabase();
+        router.push("/dashboard");
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [refreshFromSupabase, router]);
+
+  // Cooldown countdown for resend button
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = window.setInterval(() => {
+      setCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [cooldown]);
+
+  const handleCheckStatus = async () => {
+    setErrorMessage(null);
+    setStatusMessage(null);
+    setChecking(true);
+
+    const supabase = createClient();
+    if (!supabase) {
+      setChecking(false);
+      router.push("/auth/login");
+      return;
+    }
+
+    const { data, error } = await supabase.auth.getUser();
+    setChecking(false);
+
+    if (!error && data.user?.email_confirmed_at) {
+      await refreshFromSupabase();
+      notify("success", "Email verified! Welcome to ClearRecord.");
+      router.push("/dashboard");
+      return;
+    }
+
+    notify("info", "Email not confirmed yet — check your inbox for the verification link.");
+    setStatusMessage(
+      "Not confirmed in this browser tab yet. Click the verification link in your email — or if you confirmed on another device, sign in on the next screen."
+    );
+  };
+
+  const handleResend = async () => {
+    if (!email || cooldown > 0) return;
+    setErrorMessage(null);
+    setStatusMessage(null);
+    setResending(true);
+
+    const supabase = createClient();
+    if (!supabase) {
+      setResending(false);
+      setErrorMessage("Supabase Auth is not configured.");
+      return;
+    }
+
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+      },
+    });
+
+    setResending(false);
+    if (error) {
+      setErrorMessage(error.message);
+      notify("error", error.message);
+      return;
+    }
+
+    setCooldown(60);
+    setStatusMessage(`A fresh verification link has been sent to ${email}.`);
+    notify("success", `Verification email resent to ${email}.`);
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    loginAsUser(email, "contributor", true);
+    if (!email || otpCode.length < 6) return;
+    setErrorMessage(null);
+    setStatusMessage(null);
+    setVerifyingOtp(true);
+
+    const supabase = createClient();
+    if (!supabase) {
+      setVerifyingOtp(false);
+      return;
+    }
+
+    const { error } = await supabase.auth.verifyOtp({
+      email,
+      token: otpCode.trim(),
+      type: "signup",
+    });
+
+    setVerifyingOtp(false);
+    if (error) {
+      setErrorMessage(error.message);
+      notify("error", error.message);
+      return;
+    }
+
+    await refreshFromSupabase();
+    notify("success", "Email verified via 6-digit code.");
     router.push("/dashboard");
   };
 
   return (
-    <div className="max-w-[460px] mx-auto px-4 py-14 space-y-6">
-      <div className="paper-card p-7 space-y-6">
-        <div className="w-11 h-11 rounded-[10px] bg-[#e6f3fe] text-[#0075de] flex items-center justify-center">
+    <div className="max-w-[480px] mx-auto px-4 py-14 space-y-6 animate-page-enter">
+      <div className="paper-card p-7 sm:p-8 space-y-6">
+        <div className="w-11 h-11 rounded-[10px] bg-[#eef5fc] text-[#0075de] flex items-center justify-center">
           <MailCheck className="w-5 h-5" />
         </div>
 
-        <div className="space-y-1.5">
-          <h1 className="text-[24px] font-semibold text-[#000000] tracking-[-0.02em]">
-            Verify your email address
+        <div className="space-y-2">
+          <h1 className="text-[24px] font-semibold text-[#191918] tracking-[-0.02em]">
+            Check your email to verify
           </h1>
-          <p className="text-[14px] text-[#615d59] leading-[1.55]">
-            We sent a 6-digit verification code to{" "}
-            <strong className="text-[#111111]">{email}</strong>. Email verification is required before accessing the 4-step submission wizard.
+          <p className="text-[14.5px] text-[#615d59] leading-[1.6]">
+            We sent a confirmation link to{" "}
+            <strong className="text-[#191918]">
+              {email || "your registered email address"}
+            </strong>
+            . Click the link inside that email to activate your Contributor account and open the submission portal.
           </p>
         </div>
 
-        <form onSubmit={handleVerify} className="space-y-4">
-          <div>
-            <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-[#757575] mb-1.5">
-              6-Digit Verification Code
-            </label>
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              required
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-              placeholder="482910"
-              className="w-full px-4 py-3 rounded-[8px] bg-[#f6f5f4] border border-black/[0.14] text-center font-mono text-[22px] tracking-[0.3em] text-[#000000] focus:outline-none focus:bg-white focus:border-[#0075de]"
-            />
-            <div className="mt-1.5 flex items-center justify-between text-[12px]">
-              <span className="text-[#757575]">Demo code: 482910</span>
-              <button
-                type="button"
-                onClick={() => setCode("482910")}
-                className="text-[#0075de] font-medium hover:underline cursor-pointer"
-              >
-                Auto-fill demo code
-              </button>
-            </div>
+        <ol className="p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] space-y-2 text-[13px] text-[#534f4b]">
+          <li className="flex items-start gap-2.5">
+            <span className="font-mono text-[11.5px] text-[#0075de] font-semibold mt-0.5">
+              1.
+            </span>
+            <span>Open the verification email sent to your inbox.</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="font-mono text-[11.5px] text-[#0075de] font-semibold mt-0.5">
+              2.
+            </span>
+            <span>
+              Click the <strong className="text-[#191918]">Confirm your mail</strong> link — you&apos;ll be signed in automatically.
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="font-mono text-[11.5px] text-[#0075de] font-semibold mt-0.5">
+              3.
+            </span>
+            <span>
+              Don&apos;t see it after a minute? Check your Spam or Promotions folder, or resend below.
+            </span>
+          </li>
+        </ol>
+
+        {statusMessage && (
+          <div className="p-3.5 rounded-[9px] bg-[#faf9f8] border border-black/[0.09] border-l-2 border-l-[#0075de] text-[13px] text-[#42403d] flex items-start gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-[#0075de] shrink-0 mt-0.5" />
+            <span>{statusMessage}</span>
           </div>
+        )}
 
-          <button
-            type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] cursor-pointer"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Verify Email &amp; Open Contributor Portal</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </form>
+        {errorMessage && (
+          <div className="p-3.5 rounded-[9px] bg-[#faf9f8] border border-black/[0.09] border-l-2 border-l-[#c84b31] text-[13px] text-[#42403d] flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-[#c84b31] shrink-0 mt-0.5" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
 
-        <div className="pt-3 border-t border-black/[0.08] flex items-center justify-between text-[13px]">
+        <div className="space-y-2.5">
           <button
             type="button"
-            onClick={() => setResent(true)}
-            className="inline-flex items-center gap-1.5 text-[#615d59] hover:text-[#000000] cursor-pointer"
+            disabled={checking}
+            onClick={handleCheckStatus}
+            className="calm-press w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-50 cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
-            {resent ? "New code sent!" : "Resend verification email"}
+            {checking ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Checking Verification Status…</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>I&apos;ve Clicked the Link — Continue</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
-          <Link href="/auth/login" className="text-[#0075de] font-medium">
-            Back to Sign in
+
+          <Link
+            href="/auth/login"
+            className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-[8px] border border-black/[0.12] bg-[#ffffff] text-[13.5px] font-medium text-[#191918] hover:bg-[#faf9f8]"
+          >
+            Already confirmed on another device? Sign in
+          </Link>
+        </div>
+
+        {/* Optional collapsed 6-digit OTP fallback if custom email template uses token */}
+        {email && (
+          <div className="pt-2 border-t border-black/[0.07] space-y-3">
+            <button
+              type="button"
+              onClick={() => setShowOtpFallback((prev) => !prev)}
+              className="w-full flex items-center justify-between text-[12.5px] text-[#706c67] hover:text-[#191918] cursor-pointer"
+            >
+              <span>Received a 6-digit code instead of a link?</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  showOtpFallback ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {showOtpFallback && (
+              <form onSubmit={handleVerifyOtp} className="space-y-3 pt-1">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="Enter 6-digit code"
+                  className="w-full px-4 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.14] text-center font-mono text-[18px] tracking-[0.25em] text-[#191918] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                />
+                <button
+                  type="submit"
+                  disabled={verifyingOtp || otpCode.length < 6}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#191918] text-white text-[13px] font-medium hover:bg-[#333330] disabled:opacity-40 cursor-pointer"
+                >
+                  {verifyingOtp && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Verify 6-Digit Code</span>
+                </button>
+              </form>
+            )}
+          </div>
+        )}
+
+        <div className="pt-3 border-t border-black/[0.08] flex flex-wrap items-center justify-between gap-2 text-[13px]">
+          <button
+            type="button"
+            disabled={!email || resending || cooldown > 0}
+            onClick={handleResend}
+            className="inline-flex items-center gap-1.5 text-[#615d59] hover:text-[#191918] disabled:opacity-45 cursor-pointer"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${resending ? "animate-spin" : ""}`}
+            />
+            {cooldown > 0
+              ? `Resend available in ${cooldown}s`
+              : resending
+                ? "Sending…"
+                : "Resend verification link"}
+          </button>
+          <Link
+            href="/auth/register"
+            className="text-[#0075de] font-medium hover:underline"
+          >
+            Use a different email
           </Link>
         </div>
       </div>
@@ -95,9 +309,14 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-[#757575]">Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="p-12 text-center text-[#757575]">
+          Loading verification status...
+        </div>
+      }
+    >
       <VerifyEmailContent />
     </Suspense>
   );
 }
-

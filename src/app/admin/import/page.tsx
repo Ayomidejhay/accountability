@@ -16,6 +16,9 @@ import {
   ArrowRight,
   GitMerge,
   X,
+  Image as ImageIcon,
+  Film,
+  UserCheck,
 } from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
 import { CalmSelect } from "@/components/CalmSelect";
@@ -43,6 +46,7 @@ export default function AdminBulkImportPage() {
     importBatches,
     commitBulkImport,
     rollbackImportBatch,
+    notify,
   } = useRegistry();
 
   const superAdmin = isSuperAdmin(activeRole);
@@ -146,10 +150,12 @@ export default function AdminBulkImportPage() {
     a.download = "clearrecord-nigeria-bulk-template.csv";
     a.click();
     URL.revokeObjectURL(url);
+    notify("info", "Downloaded ClearRecord bulk CSV template.");
   };
 
   const handleLoadSampleBatch = () => {
     loadTextFile("fccpc-sec-bpp-q4-2026-sample.csv", SAMPLE_BULK_CSV);
+    notify("info", "Loaded 5-row sample Nigerian regulatory batch for dry-run inspection.");
   };
 
   const handleAutoRedactPii = () => {
@@ -163,6 +169,7 @@ export default function AdminBulkImportPage() {
     setBanner(
       "Applied automated NDPA 2023 redaction across detected mobile numbers, NIN/BVN sequences, and bank accounts. Rows re-validated."
     );
+    notify("success", "Auto-redacted Nigerian PII sequences and re-validated rows.");
   };
 
   const toggleRowSelection = (rowNumber: number) => {
@@ -183,7 +190,16 @@ export default function AdminBulkImportPage() {
       totalRowsInFile: validatedRows.length,
       skippedCount: validatedRows.length - toImport.length,
       targetStatus: effectiveTargetStatus,
-      rows: toImport.map((r) => ({
+      rows: toImport.map((r) => {
+        const isOrg =
+          r.resolvedEntityType === "organization" ||
+          r.resolvedEntityType === "institution";
+        const hostedMediaUrl = r.raw.media_url?.trim() || undefined;
+        const inferredFileName = hostedMediaUrl
+          ? hostedMediaUrl.split("?")[0].split("/").pop() || undefined
+          : undefined;
+
+        return {
         matchedEntityId: r.matchedEntity?.id,
         newEntity: r.matchedEntity
           ? undefined
@@ -200,6 +216,15 @@ export default function AdminBulkImportPage() {
               professionalBody: r.raw.professional_body?.trim() || undefined,
               industry: r.raw.industry?.trim() || "Regulated Sector",
               primaryState: r.raw.state,
+              logoUrl: isOrg ? r.raw.logo_url?.trim() || undefined : undefined,
+              photoUrl: !isOrg
+                ? r.raw.photo_url?.trim() || r.raw.logo_url?.trim() || undefined
+                : undefined,
+              photoSource:
+                !isOrg && (r.raw.photo_url?.trim() || r.raw.logo_url?.trim())
+                  ? r.raw.photo_source?.trim() || `Bulk batch "${fileName}"`
+                  : undefined,
+              photoVerified: false,
               summary: `${r.raw.entity_name.trim()} indexed from bulk statutory batch "${fileName}".`,
             },
         incident: {
@@ -228,6 +253,13 @@ export default function AdminBulkImportPage() {
                 `${r.resolvedSourceType} — Primary Citation`,
               sourceUrl: r.raw.source_url.trim(),
               archivedUrl: r.raw.archived_url?.trim() || undefined,
+              fileName: inferredFileName,
+              mimeType: r.resolvedMediaMime,
+              mediaKind: r.resolvedMediaKind,
+              previewUrl:
+                r.resolvedMediaKind === "image" || r.resolvedMediaKind === "video"
+                  ? hostedMediaUrl
+                  : undefined,
               piiRedacted: true,
               createdAt: new Date().toISOString(),
             },
@@ -239,7 +271,8 @@ export default function AdminBulkImportPage() {
               ? "Editorial Research Desk · Statutory Bulk Import"
               : "Bulk Staging Import · Pending Moderation",
         },
-      })),
+        };
+      }),
     });
 
     setBanner(
@@ -561,6 +594,33 @@ export default function AdminBulkImportPage() {
                               ) : (
                                 <span className="rounded-[6px] px-2 py-0.5 text-[11.5px] bg-[#f4f3f1] text-[#615d59]">
                                   New {row.resolvedEntityType} entity
+                                </span>
+                              )}
+
+                              {row.raw.logo_url?.trim() && (
+                                <span className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] bg-[#faf9f8] border border-black/[0.08] text-[#42403d]">
+                                  <ImageIcon className="w-3 h-3 text-[#8a857f]" />
+                                  Logo URL
+                                </span>
+                              )}
+                              {row.raw.photo_url?.trim() && (
+                                <span className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] bg-[#faf9f8] border border-black/[0.08] text-[#42403d]">
+                                  <UserCheck className="w-3 h-3 text-[#b88214]" />
+                                  Portrait URL (Pending Verify)
+                                </span>
+                              )}
+                              {row.raw.media_url?.trim() && (
+                                <span className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] bg-[#faf9f8] border border-black/[0.08] text-[#42403d]">
+                                  {row.resolvedMediaKind === "video" ? (
+                                    <Film className="w-3 h-3 text-[#0075de]" />
+                                  ) : (
+                                    <ImageIcon className="w-3 h-3 text-[#0075de]" />
+                                  )}
+                                  {row.resolvedMediaKind === "video"
+                                    ? "Hosted Video"
+                                    : row.resolvedMediaKind === "document"
+                                      ? "Hosted PDF"
+                                      : "Hosted Image"}
                                 </span>
                               )}
                             </div>

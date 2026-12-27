@@ -1,0 +1,242 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  sanitizeExternalUrl,
+  sanitizeMediaUrl,
+  sanitizeRedirectPath,
+  hasCsvFormulaPrefix,
+  neutralizeCsvFormula,
+} from "../../src/lib/security.ts";
+import { checkSourceUrlCredibility } from "../../src/lib/sourceGuard.ts";
+import {
+  detectPiiHits,
+  autoRedactPiiText,
+  parseCsvText,
+  validateImportRows,
+} from "../../src/lib/bulkImport.ts";
+import {
+  canAccessAdmin,
+  canAccessDashboard,
+  isSuperAdmin,
+  roleHasPermission,
+} from "../../src/data/rbac.ts";
+import { CATEGORIES } from "../../src/data/nigeria.ts";
+
+const ROOT = process.cwd();
+
+test("SEC-002: sanitizeExternalUrl blocks XSS / dangerous URI schemes", () => {
+  const malicious = [
+    "javascript:alert(1)",
+    "JaVaScRiPt:alert(document.cookie)",
+    "  javascript:alert(1)",
+    "java\tscript:alert(1)",
+    "vbscript:msgbox(1)",
+    "data:text/html,<script>alert(1)</script>",
+    "data:image/svg+xml,<svg onload=alert(1)>",
+    "file:///etc/passwd",
+    "//evil.example/phish",
+    "not-a-url",
+    "",
+  ];
+  for (const payload of malicious) {
+    assert.equal(
+      sanitizeExternalUrl(payload),
+      null,
+      `Expected malicious URL to be rejected: ${JSON.stringify(payload)}`
+    );
+  }
+
+  assert.equal(
+    sanitizeExternalUrl("https://efcc.gov.ng/news/release-1"),
+    "https://efcc.gov.ng/news/release-1"
+  );
+  assert.equal(
+    sanitizeExternalUrl("http://sec.gov.ng/notice"),
+    "http://sec.gov.ng/notice"
+  );
+});
+
+test("SEC-002/SEC-004: sanitizeMediaUrl blocks SVG data URIs & traversal while allowing safe media", () => {
+  assert.equal(
+    sanitizeMediaUrl("data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+"),
+    null
+  );
+  assert.equal(sanitizeMediaUrl("javascript:alert(1)"), null);
+  assert.equal(sanitizeMediaUrl("/logos/../secret.png"), null);
+  assert.equal(sanitizeMediaUrl("//evil.com/logo.png"), null);
+
+  assert.equal(
+    sanitizeMediaUrl("/logos/crestline-homes.svg"),
+    "/logos/crestline-homes.svg"
+  );
+  assert.equal(
+    sanitizeMediaUrl("https://xpsswxadooffwmieweth.supabase.co/storage/v1/object/public/entity-media/logos/test.png"),
+    "https://xpsswxadooffwmieweth.supabase.co/storage/v1/object/public/entity-media/logos/test.png"
+  );
+  assert.equal(
+    sanitizeMediaUrl("data:image/png;base64,iVBORw0KGgoAAAANSUhEUg=="),
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg=="
+  );
+  assert.equal(
+    sanitizeMediaUrl("blob:http://localhost:3000/1234-5678"),
+    "blob:http://localhost:3000/1234-5678"
+  );
+});
+
+test("SEC-003: sanitizeRedirectPath blocks protocol-relative & external open redirects", () => {
+  const bypasses = [
+    "//evil.com",
+    "///evil.com/admin",
+    "/\\evil.com",
+    "https://evil.com/dashboard",
+    "http://evil.com",
+    "javascript:alert(1)",
+    "/dashboard\r\nSet-Cookie: hacked=1",
+    "dashboard",
+    "",
+    null,
+    undefined,
+  ];
+  for (const raw of bypasses) {
+    assert.equal(
+      sanitizeRedirectPath(raw, "/dashboard"),
+      "/dashboard",
+      `Expected redirect bypass to fall back safely: ${JSON.stringify(raw)}`
+    );
+  }
+
+  assert.equal(sanitizeRedirectPath("/admin/queue", "/dashboard"), "/admin/queue");
+  assert.equal(
+    sanitizeRedirectPath("/auth/forgot-password?mode=reset", "/dashboard"),
+    "/auth/forgot-password?mode=reset"
+  );
+});
+
+test("SEC-009: CSV formula injection detection & neutralization", () => {
+  const dangerous = [
+    "=CMD|' /C calc'!A0",
+    "+HYPERLINK(\"http://evil.com\")",
+    "-2+3+cmd|' /C calc'!A0",
+    "@SUM(1+1)*cmd|' /C calc'!A0",
+    "  =1+1",
+  ];
+  for (const cell of dangerous) {
+    assert.equal(hasCsvFormulaPrefix(cell), true);
+    assert.ok(neutralizeCsvFormula(cell).startsWith("'"));
+  }
+
+  assert.equal(hasCsvFormulaPrefix("Crestline Homes Ltd"), false);
+  assert.equal(neutralizeCsvFormula("Crestline Homes Ltd"), "Crestline Homes Ltd");
+});
+
+test("NDPA 2023 PII scanner detects and redacts Nigerian phone, NIN/BVN & NUBAN", () => {
+  const raw =
+    "Complainant 08035519824 with NIN 48291038472 paid into account 0123456789.";
+  const hits = detectPiiHits(raw);
+  assert.ok(hits.includes("Nigerian Mobile Number"));
+  assert.ok(hits.includes("11-Digit NIN/BVN Sequence"));
+  assert.ok(hits.includes("10-Digit NUBAN Bank Account"));
+
+  const redacted = autoRedactPiiText(raw);
+  assert.ok(!redacted.includes("08035519824"));
+  assert.ok(!redacted.includes("48291038472"));
+  assert.ok(!redacted.includes("0123456789"));
+});
+
+test("Secondary forum/social URL credibility guardrail flags forums and passes regulators", () => {
+  assert.equal(
+    checkSourceUrlCredibility("https://www.nairaland.com/8804189/post").isSecondaryForum,
+    true
+  );
+  assert.equal(
+    checkSourceUrlCredibility("https://x.com/user/status/123").isSecondaryForum,
+    true
+  );
+  assert.equal(
+    checkSourceUrlCredibility("https://efcc.gov.ng/news/conviction").isSecondaryForum,
+    false
+  );
+});
+
+test("CSV parser handles quoted commas without field misalignment", () => {
+  const csv = `entity_name,entity_type,state,category_slug,incident_date,title,summary,source_url
+"Acme, Inc.",organization,Lagos,contract-service-non-delivery,2026-11-10,"Headline, with comma","Neutral summary with more than thirty characters here.",https://sec.gov.ng/order`;
+  const rows = parseCsvText(csv);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].entity_name, "Acme, Inc.");
+  assert.equal(rows[0].title, "Headline, with comma");
+});
+
+test("SEC-007/SEC-008/SEC-012: Security headers, middleware guard, SW scope & gitignore verified", () => {
+  const nextConfig = fs.readFileSync(path.join(ROOT, "next.config.ts"), "utf8");
+  assert.ok(nextConfig.includes("Content-Security-Policy"));
+  assert.ok(nextConfig.includes("frame-ancestors 'none'"));
+  assert.ok(nextConfig.includes("X-Frame-Options"));
+  assert.ok(nextConfig.includes("X-Content-Type-Options"));
+  assert.ok(nextConfig.includes("poweredByHeader: false"));
+
+  const mw = fs.readFileSync(
+    path.join(ROOT, "src/lib/supabase/middleware.ts"),
+    "utf8"
+  );
+  assert.ok(mw.includes("getClaims()"));
+  assert.ok(mw.includes('"/admin"') && mw.includes('"/dashboard"'));
+  assert.ok(!mw.includes("getSession("));
+
+  const cb = fs.readFileSync(
+    path.join(ROOT, "src/app/auth/callback/route.ts"),
+    "utf8"
+  );
+  assert.ok(cb.includes("sanitizeRedirectPath"));
+
+  const sw = fs.readFileSync(path.join(ROOT, "public/sw.js"), "utf8");
+  assert.ok(sw.includes('"/admin"') && sw.includes('"/dashboard"') && sw.includes('"/auth"'));
+
+  const gitignore = fs.readFileSync(path.join(ROOT, ".gitignore"), "utf8");
+  assert.ok(gitignore.includes(".env"));
+});
+
+test("RBAC boundary matrix enforces least privilege across all four roles", () => {
+  assert.equal(canAccessDashboard("anonymous"), false);
+  assert.equal(canAccessAdmin("anonymous"), false);
+  assert.equal(canAccessDashboard("contributor"), true);
+  assert.equal(canAccessAdmin("contributor"), false);
+  assert.equal(canAccessAdmin("moderator"), true);
+  assert.equal(isSuperAdmin("moderator"), false);
+  assert.equal(isSuperAdmin("super_admin"), true);
+
+  assert.equal(roleHasPermission("anonymous", "cap-dispute"), true);
+  assert.equal(roleHasPermission("anonymous", "cap-submit"), false);
+  assert.equal(roleHasPermission("contributor", "cap-submit"), true);
+  assert.equal(roleHasPermission("contributor", "cap-queue"), false);
+  assert.equal(roleHasPermission("moderator", "cap-queue"), true);
+  assert.equal(roleHasPermission("moderator", "cap-users"), false);
+  assert.equal(roleHasPermission("moderator", "cap-merge"), false);
+  assert.equal(roleHasPermission("moderator", "cap-settings"), false);
+  assert.equal(roleHasPermission("super_admin", "cap-users"), true);
+  assert.equal(roleHasPermission("super_admin", "cap-merge"), true);
+  assert.equal(roleHasPermission("super_admin", "cap-settings"), true);
+});
+
+test("Bulk import dry-run blocks javascript: URLs and neutralizes CSV formula injection", () => {
+  const rows = [
+    {
+      entity_name: "=CMD|' /C calc'!A0",
+      entity_type: "organization",
+      state: "Lagos",
+      category_slug: "contract-service-non-delivery",
+      incident_date: "2026-12-01",
+      title: "=HYPERLINK(\"http://evil.com\",\"Click\") Headline Here",
+      summary: "Neutral factual summary longer than thirty characters for validation.",
+      source_url: "javascript:alert(1)",
+    },
+  ];
+  const validated = validateImportRows(rows, [], CATEGORIES);
+  assert.equal(validated.length, 1);
+  assert.equal(validated[0].status, "blocked");
+  assert.ok(validated[0].issues.some((i) => i.code === "SCHEMA"));
+  assert.ok(validated[0].issues.some((i) => i.code === "FORMULA"));
+  assert.ok(validated[0].raw.entity_name.startsWith("'="));
+});

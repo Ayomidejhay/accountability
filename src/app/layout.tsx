@@ -3,7 +3,7 @@ import "./globals.css";
 import { RegistryProvider } from "@/context/RegistryContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { RoleAccessPanel } from "@/components/RoleAccessPanel";
+import { RegistryToast } from "@/components/RegistryToast";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://clearrecord.ng"),
@@ -50,7 +50,7 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
-          <RoleAccessPanel />
+          <RegistryToast />
         </RegistryProvider>
       </body>
     </html>

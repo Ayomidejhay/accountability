@@ -17,9 +17,14 @@ import {
   FileText,
   Eye,
   X,
+  Scale,
+  ChevronDown,
+  Play,
+  Film,
 } from "lucide-react";
 import { RoleGuard } from "@/components/RoleGuard";
 import { CalmSelect } from "@/components/CalmSelect";
+import { CalmModal } from "@/components/CalmModal";
 import {
   EvidenceDropzone,
   SelectedUploadFile,
@@ -27,12 +32,20 @@ import {
 } from "@/components/EvidenceDropzone";
 import { useRegistry } from "@/context/RegistryContext";
 import { ENTITY_TYPE_META, NIGERIAN_STATES } from "@/data/nigeria";
+import { checkSourceUrlCredibility } from "@/lib/sourceGuard";
+import { sanitizeExternalUrl } from "@/lib/security";
+import {
+  uploadEntityMediaFile,
+  uploadEvidenceVaultFile,
+} from "@/lib/supabase/storage";
 import {
   CacPrefix,
   EntityType,
   EvidenceItem,
   EvidenceSourceType,
+  IncidentEntityLink,
   IncidentEntityRole,
+  JudicialMetadata,
   TimelineEvent,
 } from "@/types/registry";
 import { EntityTypeBadge } from "@/components/Badges";
@@ -60,7 +73,7 @@ function SubmitWizardContent() {
     createEntity,
     submitIncident,
     updateIncident,
-    setRolePanelOpen,
+    notify,
   } = useRegistry();
 
   const existingRecord = editId
@@ -79,12 +92,10 @@ function SubmitWizardContent() {
 
   const [entityMode, setEntityMode] = useState<"existing" | "new">("existing");
   const [entitySearch, setEntitySearch] = useState("");
-  const [selectedEntityId, setSelectedEntityId] = useState(
-    existingRecord?.entities[0]?.entityId || ""
+  const [linkedEntities, setLinkedEntities] = useState<IncidentEntityLink[]>(
+    existingRecord?.entities?.length ? existingRecord.entities : []
   );
-  const [entityRole, setEntityRole] = useState<IncidentEntityRole>(
-    existingRecord?.entities[0]?.role || "primary_subject"
-  );
+  const [pendingRole, setPendingRole] = useState<IncidentEntityRole>("primary_subject");
 
   const [newEntType, setNewEntType] = useState<EntityType>("organization");
   const [newEntName, setNewEntName] = useState("");
@@ -96,6 +107,8 @@ function SubmitWizardContent() {
   const [newEntProfBody, setNewEntProfBody] = useState("");
   const [newEntSummary, setNewEntSummary] = useState("");
   const [newEntLogo, setNewEntLogo] = useState<SelectedUploadFile | null>(null);
+  const [newEntPhoto, setNewEntPhoto] = useState<SelectedUploadFile | null>(null);
+  const [newEntPhotoSource, setNewEntPhotoSource] = useState("");
 
   const [title, setTitle] = useState(existingRecord?.title || "");
   const [categoryId, setCategoryId] = useState(
@@ -106,6 +119,12 @@ function SubmitWizardContent() {
     existingRecord?.incidentDate || "2026-11-15"
   );
   const [summary, setSummary] = useState(existingRecord?.summary || "");
+  const [showJudicial, setShowJudicial] = useState(
+    Boolean(existingRecord?.judicialMetadata)
+  );
+  const [judicialMeta, setJudicialMeta] = useState<JudicialMetadata>(
+    existingRecord?.judicialMetadata || {}
+  );
   const [timeline, setTimeline] = useState<TimelineEvent[]>(
     existingRecord?.timeline?.length
       ? existingRecord.timeline
@@ -148,6 +167,103 @@ function SubmitWizardContent() {
     return FLAGGED_WORDS.filter((w) => text.includes(w));
   }, [title, summary]);
 
+  const urlCredibility = useMemo(
+    () => checkSourceUrlCredibility(evUrl),
+    [evUrl]
+  );
+
+  const toggleLinkExistingEntity = (entId: string) => {
+    setLinkedEntities((prev) => {
+      if (prev.some((l) => l.entityId === entId)) {
+        return prev.filter((l) => l.entityId !== entId);
+      }
+      const nextRole: IncidentEntityRole =
+        prev.length === 0 ? "primary_subject" : pendingRole;
+      return [...prev, { entityId: entId, role: nextRole }];
+    });
+  };
+
+  const handleCreateAndLinkEntity = async () => {
+    if (!newEntName.trim()) return;
+    let uploadedLogoUrl = newEntLogo?.previewUrl;
+    let uploadedPhotoUrl = newEntPhoto?.previewUrl;
+
+    if (
+      (newEntType === "organization" || newEntType === "institution") &&
+      newEntLogo?.file
+    ) {
+      const res = await uploadEntityMediaFile(
+        newEntLogo.file,
+        "logos",
+        newEntName.trim()
+      );
+      if (res?.publicOrSignedUrl) uploadedLogoUrl = res.publicOrSignedUrl;
+    } else if (
+      (newEntType === "individual" || newEntType === "professional") &&
+      newEntPhoto?.file
+    ) {
+      const res = await uploadEntityMediaFile(
+        newEntPhoto.file,
+        "portraits",
+        newEntName.trim()
+      );
+      if (res?.publicOrSignedUrl) uploadedPhotoUrl = res.publicOrSignedUrl;
+    }
+
+    const created = createEntity({
+      name: newEntName.trim(),
+      aliases: newEntAliases
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      entityType: newEntType,
+      cacPrefix:
+        (newEntType === "organization" || newEntType === "institution") &&
+        newEntCacPrefix
+          ? newEntCacPrefix
+          : undefined,
+      cacNumber: newEntCacNum.trim() || undefined,
+      professionalBody:
+        newEntType === "professional" ? newEntProfBody.trim() || undefined : undefined,
+      industry: newEntIndustry.trim() || "General Commerce",
+      primaryState: newEntState,
+      logoUrl:
+        newEntType === "organization" || newEntType === "institution"
+          ? uploadedLogoUrl
+          : undefined,
+      photoUrl:
+        newEntType === "individual" || newEntType === "professional"
+          ? uploadedPhotoUrl
+          : undefined,
+      photoSource:
+        (newEntType === "individual" || newEntType === "professional") &&
+        uploadedPhotoUrl
+          ? newEntPhotoSource.trim() || "Submitted with dossier (pending source check)"
+          : undefined,
+      photoVerified: false,
+      summary:
+        newEntSummary.trim() ||
+        `${ENTITY_TYPE_META[newEntType].label} operating primarily in ${newEntState}.`,
+    });
+    setLinkedEntities((prev) => [
+      ...prev,
+      {
+        entityId: created.id,
+        role: prev.length === 0 ? "primary_subject" : pendingRole,
+      },
+    ]);
+    setNewEntName("");
+    setNewEntAliases("");
+    setNewEntIndustry("");
+    setNewEntCacNum("");
+    setNewEntProfBody("");
+    setNewEntSummary("");
+    setNewEntLogo(null);
+    setNewEntPhoto(null);
+    setNewEntPhotoSource("");
+    setEntityMode("existing");
+  };
+
   const addTimelineRow = () => {
     setTimeline((prev) => [
       ...prev,
@@ -155,21 +271,66 @@ function SubmitWizardContent() {
     ]);
   };
 
-  const addEvidenceItem = () => {
+  const addEvidenceItem = async () => {
     if (!evTitle.trim() || (!evUrl.trim() && !selectedFile)) return;
     if (evidenceList.length >= settings.maxEvidenceFilesPerSubmission) return;
+
+    const cleanSourceUrl = evUrl.trim() ? sanitizeExternalUrl(evUrl) : null;
+    if (evUrl.trim() && !cleanSourceUrl) {
+      notify(
+        "error",
+        "Source URL must be a valid https:// or http:// web address."
+      );
+      return;
+    }
+
+    let previewUrl = selectedFile?.previewUrl;
+    let storagePath: string | undefined;
+    let storageNote = "";
+    if (selectedFile?.file) {
+      const uploaded = await uploadEvidenceVaultFile(
+        selectedFile.file,
+        "submissions"
+      );
+      if (uploaded) {
+        storagePath = uploaded.storagePath;
+        if (uploaded.publicOrSignedUrl) {
+          previewUrl = uploaded.publicOrSignedUrl;
+        }
+        storageNote = ` · Stored securely in Supabase evidence-vault (${uploaded.storagePath})`;
+      }
+    }
+
     const item: EvidenceItem = {
       id: `ev-${Date.now()}`,
       sourceType: evSourceType,
       title: evTitle.trim(),
-      sourceUrl: evUrl.trim() || undefined,
+      sourceUrl: cleanSourceUrl || undefined,
       fileName: selectedFile?.fileName,
       mimeType: selectedFile?.mimeType,
       fileSizeBytes: selectedFile?.fileSizeBytes,
-      previewUrl: selectedFile?.previewUrl,
+      mediaKind: selectedFile
+        ? selectedFile.isVideo
+          ? "video"
+          : selectedFile.isImage
+            ? "image"
+            : "document"
+        : undefined,
+      storagePath,
+      previewUrl,
       piiRedacted: false,
       documentExcerpt: selectedFile
-        ? `Uploaded supporting ${selectedFile.isImage ? "image" : "PDF"} (${selectedFile.fileName}, ${formatBytes(selectedFile.fileSizeBytes)}). Pending Moderator NDPA 2023 verification & PII redaction check.`
+        ? `Uploaded supporting ${
+            selectedFile.isVideo
+              ? "short video clip"
+              : selectedFile.isImage
+                ? "image"
+                : "PDF"
+          } (${selectedFile.fileName}, ${formatBytes(selectedFile.fileSizeBytes)}${
+            selectedFile.wasCompressed && selectedFile.originalSizeBytes
+              ? ` · compressed from ${formatBytes(selectedFile.originalSizeBytes)}`
+              : ""
+          }${storageNote}). Pending Moderator NDPA 2023 verification & PII redaction check.`
         : undefined,
       createdAt: new Date().toISOString(),
     };
@@ -177,11 +338,15 @@ function SubmitWizardContent() {
     setEvTitle("");
     setEvUrl("");
     setSelectedFile(null);
+    notify("success", `Attached evidence "${item.title}".`);
   };
 
-  const resolveEntityId = (): string => {
-    if (entityMode === "existing" && selectedEntityId) return selectedEntityId;
-    if (entityMode === "new" && newEntName.trim()) {
+  const handleFinalize = (asDraft: boolean) => {
+    if (!asDraft && (!attestAccurate || !attestVerifiable || !attestNoPii)) return;
+    if (!asDraft && queueFull) return;
+
+    let finalEntities = [...linkedEntities];
+    if (finalEntities.length === 0 && entityMode === "new" && newEntName.trim()) {
       const created = createEntity({
         name: newEntName.trim(),
         aliases: newEntAliases
@@ -203,23 +368,43 @@ function SubmitWizardContent() {
           newEntType === "organization" || newEntType === "institution"
             ? newEntLogo?.previewUrl
             : undefined,
+        photoUrl:
+          newEntType === "individual" || newEntType === "professional"
+            ? newEntPhoto?.previewUrl
+            : undefined,
+        photoSource:
+          (newEntType === "individual" || newEntType === "professional") &&
+          newEntPhoto?.previewUrl
+            ? newEntPhotoSource.trim() || "Submitted with dossier (pending source check)"
+            : undefined,
+        photoVerified: false,
         summary:
           newEntSummary.trim() ||
           `${ENTITY_TYPE_META[newEntType].label} operating primarily in ${newEntState}.`,
       });
-      return created.id;
+      finalEntities = [{ entityId: created.id, role: "primary_subject" }];
     }
-    return entities[0].id;
-  };
+    if (finalEntities.length === 0) {
+      finalEntities = [{ entityId: entities[0].id, role: "primary_subject" }];
+    }
 
-  const handleFinalize = (asDraft: boolean) => {
-    if (!asDraft && (!attestAccurate || !attestVerifiable || !attestNoPii)) return;
-    if (!asDraft && queueFull) return;
-
-    const targetEntityId = resolveEntityId();
     const cleanedTimeline = timeline
       .filter((t) => t.title.trim())
       .map((t) => ({ ...t }));
+
+    const cleanedJudicial: JudicialMetadata | undefined = Object.values(
+      judicialMeta
+    ).some((v) => Boolean(v?.trim()))
+      ? {
+          courtOrTribunal: judicialMeta.courtOrTribunal?.trim() || undefined,
+          presidingOfficer: judicialMeta.presidingOfficer?.trim() || undefined,
+          suitOrChargeNo: judicialMeta.suitOrChargeNo?.trim() || undefined,
+          statuteCited: judicialMeta.statuteCited?.trim() || undefined,
+          amountInvolved: judicialMeta.amountInvolved?.trim() || undefined,
+          outcomeOrSentence: judicialMeta.outcomeOrSentence?.trim() || undefined,
+          restitutionOrder: judicialMeta.restitutionOrder?.trim() || undefined,
+        }
+      : undefined;
 
     const payload = {
       title: title.trim() || "Untitled Draft Dossier",
@@ -240,7 +425,8 @@ function SubmitWizardContent() {
             ],
       verificationTier: "reported_sourced" as const,
       status: asDraft ? ("draft" as const) : ("pending_review" as const),
-      entities: [{ entityId: targetEntityId, role: entityRole }],
+      entities: finalEntities,
+      judicialMetadata: cleanedJudicial,
       evidence: evidenceList,
       tags: [state, categories.find((c) => c.id === categoryId)?.shortName || "Public Record"],
       submittedBy: myUserId,
@@ -261,7 +447,7 @@ function SubmitWizardContent() {
   };
 
   const step1Valid =
-    (entityMode === "existing" && Boolean(selectedEntityId)) ||
+    linkedEntities.length > 0 ||
     (entityMode === "new" && Boolean(newEntName.trim()));
   const step2Valid = Boolean(title.trim() && summary.trim().length >= 20);
   const step3Valid = evidenceList.length >= 1;
@@ -292,20 +478,17 @@ function SubmitWizardContent() {
                 : "Moderators will verify your primary sources, apply NDPA 2023 PII redactions, and either publish the record or request clarifications in your submissions tracker."}
             </p>
             <div className="pt-2 flex flex-wrap gap-3">
-              {!submittedSuccess.asDraft && (
-                <button
-                  type="button"
-                  onClick={() => setRolePanelOpen(true)}
-                  className="px-5 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] cursor-pointer"
-                >
-                  Switch to Moderator to Review →
-                </button>
-              )}
               <Link
                 href="/dashboard/submissions"
-                className="px-4 py-2.5 rounded-[8px] border border-black/[0.14] text-[14px] font-medium text-[#191918]"
+                className="px-5 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd]"
               >
                 Track My Submissions
+              </Link>
+              <Link
+                href="/dashboard"
+                className="px-4 py-2.5 rounded-[8px] border border-black/[0.14] text-[14px] font-medium text-[#191918] hover:bg-[#f6f5f4]"
+              >
+                Contributor Portal
               </Link>
             </div>
           </div>
@@ -396,36 +579,122 @@ function SubmitWizardContent() {
             <div className="space-y-6">
               <div className="space-y-1">
                 <h2 className="text-[20px] font-semibold text-[#191918]">
-                  Step 1 — Subject / Entity Identification
+                  Step 1 — Subject &amp; Involved Entities
                 </h2>
                 <p className="text-[14px] text-[#615d59]">
-                  Search existing canonical entities first to prevent duplicates, or register a new subject with clear disambiguation identifiers.
+                  Link one or more canonical entities — e.g., the Primary Subject, any Co-Respondents, and the reporting regulator or affected institution (such as EFCC, SEC, or a bank).
                 </p>
               </div>
 
-              <div className="inline-flex rounded-[9px] bg-[#f4f3f1] p-1 border border-black/[0.06]">
-                <button
-                  type="button"
-                  onClick={() => setEntityMode("existing")}
-                  className={`px-4 py-1.5 rounded-[7px] text-[13px] font-medium cursor-pointer transition-colors ${
-                    entityMode === "existing"
-                      ? "bg-[#ffffff] text-[#191918]"
-                      : "text-[#615d59]"
-                  }`}
-                >
-                  Link Existing Entity
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEntityMode("new")}
-                  className={`px-4 py-1.5 rounded-[7px] text-[13px] font-medium cursor-pointer transition-colors ${
-                    entityMode === "new"
-                      ? "bg-[#ffffff] text-[#191918]"
-                      : "text-[#615d59]"
-                  }`}
-                >
-                  Create New Entity
-                </button>
+              {/* Linked Entities Shelf */}
+              {linkedEntities.length > 0 && (
+                <div className="p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] space-y-3">
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#8a857f]">
+                    Linked Entities ({linkedEntities.length})
+                  </p>
+                  <div className="space-y-2">
+                    {linkedEntities.map((link) => {
+                      const ent = entities.find((e) => e.id === link.entityId);
+                      if (!ent) return null;
+                      return (
+                        <div
+                          key={link.entityId}
+                          className="p-3 rounded-[9px] bg-[#ffffff] border border-black/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <EntityAvatar entity={ent} size="xs" />
+                            <div className="min-w-0">
+                              <p className="text-[13.5px] font-semibold text-[#191918] truncate">
+                                {ent.name}
+                              </p>
+                              <p className="text-[11.5px] text-[#8a857f] truncate">
+                                {ENTITY_TYPE_META[ent.entityType].shortLabel} · {ent.primaryState}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="w-[215px]">
+                              <CalmSelect
+                                size="sm"
+                                surface="tinted"
+                                value={link.role}
+                                onChange={(val) =>
+                                  setLinkedEntities((prev) =>
+                                    prev.map((x) =>
+                                      x.entityId === link.entityId
+                                        ? { ...x, role: val as IncidentEntityRole }
+                                        : x
+                                    )
+                                  )
+                                }
+                                options={[
+                                  { value: "primary_subject", label: "Primary Subject" },
+                                  { value: "co_respondent", label: "Co-Respondent" },
+                                  { value: "complainant", label: "Complainant / Reporting Body" },
+                                ]}
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setLinkedEntities((prev) =>
+                                  prev.filter((x) => x.entityId !== link.entityId)
+                                )
+                              }
+                              className="p-1.5 rounded-[6px] text-[#8a857f] hover:text-[#c43624] hover:bg-[#faf5f4] cursor-pointer"
+                              aria-label={`Remove ${ent.name}`}
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex rounded-[9px] bg-[#f4f3f1] p-1 border border-black/[0.06]">
+                  <button
+                    type="button"
+                    onClick={() => setEntityMode("existing")}
+                    className={`px-4 py-1.5 rounded-[7px] text-[13px] font-medium cursor-pointer transition-colors ${
+                      entityMode === "existing"
+                        ? "bg-[#ffffff] text-[#191918]"
+                        : "text-[#615d59]"
+                    }`}
+                  >
+                    Search Existing Entities
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEntityMode("new")}
+                    className={`px-4 py-1.5 rounded-[7px] text-[13px] font-medium cursor-pointer transition-colors ${
+                      entityMode === "new"
+                        ? "bg-[#ffffff] text-[#191918]"
+                        : "text-[#615d59]"
+                    }`}
+                  >
+                    Create New Entity
+                  </button>
+                </div>
+
+                {linkedEntities.length > 0 && (
+                  <div className="w-[230px]">
+                    <CalmSelect
+                      size="sm"
+                      surface="tinted"
+                      value={pendingRole}
+                      onChange={(val) => setPendingRole(val as IncidentEntityRole)}
+                      options={[
+                        { value: "primary_subject", label: "Next Role: Primary Subject" },
+                        { value: "co_respondent", label: "Next Role: Co-Respondent" },
+                        { value: "complainant", label: "Next Role: Complainant / Agency" },
+                      ]}
+                    />
+                  </div>
+                )}
               </div>
 
               {entityMode === "existing" ? (
@@ -436,18 +705,20 @@ function SubmitWizardContent() {
                       type="text"
                       value={entitySearch}
                       onChange={(e) => setEntitySearch(e.target.value)}
-                      placeholder="Search existing person, company, alias, or CAC number..."
+                      placeholder="Search person, company, agency (e.g. EFCC, Keystone Bank), or CAC..."
                       className="w-full text-[14px] bg-transparent focus:outline-none text-[#191918] placeholder:text-[#8a857f]"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {matchedEntities.map((ent) => {
-                      const chosen = selectedEntityId === ent.id;
+                      const chosen = linkedEntities.some(
+                        (l) => l.entityId === ent.id
+                      );
                       return (
                         <button
                           key={ent.id}
                           type="button"
-                          onClick={() => setSelectedEntityId(ent.id)}
+                          onClick={() => toggleLinkExistingEntity(ent.id)}
                           className={`text-left p-4 rounded-[10px] border transition-colors cursor-pointer space-y-2 ${
                             chosen
                               ? "bg-[#ffffff] border-[#191918] ring-1 ring-[#191918]"
@@ -459,8 +730,8 @@ function SubmitWizardContent() {
                               <EntityAvatar entity={ent} size="xs" />
                               <EntityTypeBadge type={ent.entityType} />
                             </div>
-                            <span className="text-[11.5px] text-[#8a857f]">
-                              {ent.primaryState}
+                            <span className="text-[11.5px] font-medium text-[#8a857f]">
+                              {chosen ? "✓ Linked" : ent.primaryState}
                             </span>
                           </div>
                           <div>
@@ -608,6 +879,41 @@ function SubmitWizardContent() {
                     </div>
                   )}
 
+                  {(newEntType === "individual" || newEntType === "professional") && (
+                    <div className="sm:col-span-2 p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] space-y-3.5">
+                      <div className="space-y-0.5">
+                        <label className="block text-[12px] font-medium text-[#191918]">
+                          Public-Record Portrait (Optional · Moderator Approval Required)
+                        </label>
+                        <p className="text-[12px] text-[#706c67]">
+                          Only attach an official public-record photo (e.g., agency press release, court release, or official corporate headshot). Initials remain shown publicly until a Moderator verifies identity &amp; NDPA compliance.
+                        </p>
+                      </div>
+                      <EvidenceDropzone
+                        value={newEntPhoto}
+                        onChange={setNewEntPhoto}
+                        allowedTypes={["png", "jpg", "webp"]}
+                        maxSizeMb={2}
+                        compact
+                        helperText="Optional public-record portrait · PNG, JPG, WebP ≤ 2 MB"
+                      />
+                      {newEntPhoto && (
+                        <div>
+                          <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                            Photo Source / Attribution
+                          </label>
+                          <input
+                            type="text"
+                            value={newEntPhotoSource}
+                            onChange={(e) => setNewEntPhotoSource(e.target.value)}
+                            placeholder="e.g. EFCC Official Press Release (23 Dec 2026)"
+                            className="calm-input bg-[#ffffff]"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   <div className="sm:col-span-2">
                     <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
                       Brief Neutral Context
@@ -620,22 +926,20 @@ function SubmitWizardContent() {
                       className="calm-input"
                     />
                   </div>
+
+                  <div className="sm:col-span-2 flex justify-end">
+                    <button
+                      type="button"
+                      disabled={!newEntName.trim()}
+                      onClick={handleCreateAndLinkEntity}
+                      className="calm-press inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] bg-[#191918] text-white text-[13px] font-medium disabled:opacity-40 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Create &amp; Link Entity to Dossier
+                    </button>
+                  </div>
                 </div>
               )}
-
-              <div className="pt-4 border-t border-black/[0.06] max-w-sm">
-                <CalmSelect
-                  label="Role of Entity in this Incident"
-                  value={entityRole}
-                  onChange={(val) => setEntityRole(val as IncidentEntityRole)}
-                  surface="tinted"
-                  options={[
-                    { value: "primary_subject", label: "Primary Subject" },
-                    { value: "co_respondent", label: "Co-Respondent" },
-                    { value: "complainant", label: "Complainant / Reporting Body" },
-                  ]}
-                />
-              </div>
             </div>
           )}
 
@@ -717,6 +1021,149 @@ function SubmitWizardContent() {
                       <strong className="text-[#191918]">Editorial Tone Advisory:</strong> Avoid conclusory labels (
                       {toneWarnings.join(", ")}). Attribute findings directly to the issuing court or regulator.
                     </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Optional Court Judgment / Regulatory Outcome Metadata */}
+              <div className="rounded-[10px] border border-black/[0.08] bg-[#faf9f8] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setShowJudicial((prev) => !prev)}
+                  className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#f4f3f1] transition-colors cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2 text-[13.5px] font-medium text-[#191918]">
+                    <Scale className="w-4 h-4 text-[#8a857f]" />
+                    Court Judgment / Regulatory Outcome Metadata (Optional)
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#8a857f] transition-transform duration-200 ${
+                      showJudicial ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {showJudicial && (
+                  <div className="p-5 pt-2 border-t border-black/[0.06] grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                        Court / Tribunal / Regulator
+                      </label>
+                      <input
+                        type="text"
+                        value={judicialMeta.courtOrTribunal || ""}
+                        onChange={(e) =>
+                          setJudicialMeta((prev) => ({
+                            ...prev,
+                            courtOrTribunal: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. Federal High Court, Ikoyi, Lagos"
+                        className="calm-input bg-[#ffffff]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                        Presiding Judge / Panel
+                      </label>
+                      <input
+                        type="text"
+                        value={judicialMeta.presidingOfficer || ""}
+                        onChange={(e) =>
+                          setJudicialMeta((prev) => ({
+                            ...prev,
+                            presidingOfficer: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. Hon. Justice Dehinde Dipeolu"
+                        className="calm-input bg-[#ffffff]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                        Suit / Charge / Enforcement Notice No.
+                      </label>
+                      <input
+                        type="text"
+                        value={judicialMeta.suitOrChargeNo || ""}
+                        onChange={(e) =>
+                          setJudicialMeta((prev) => ({
+                            ...prev,
+                            suitOrChargeNo: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. FHC/L/123C/2026 or SEC/ENF/2026/041"
+                        className="calm-input bg-[#ffffff]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                        Amount Involved (₦ / USD / USDT)
+                      </label>
+                      <input
+                        type="text"
+                        value={judicialMeta.amountInvolved || ""}
+                        onChange={(e) =>
+                          setJudicialMeta((prev) => ({
+                            ...prev,
+                            amountInvolved: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. ₦64,000,000 (42,000 USDT)"
+                        className="calm-input bg-[#ffffff]"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                        Statute / Regulatory Rule Cited
+                      </label>
+                      <input
+                        type="text"
+                        value={judicialMeta.statuteCited || ""}
+                        onChange={(e) =>
+                          setJudicialMeta((prev) => ({
+                            ...prev,
+                            statuteCited: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. Sections 18(1)(a) & 18(2), EFCC (Establishment) Act, 2004"
+                        className="calm-input bg-[#ffffff]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                        Sentence / Ruling / Sanction Outcome
+                      </label>
+                      <input
+                        type="text"
+                        value={judicialMeta.outcomeOrSentence || ""}
+                        onChange={(e) =>
+                          setJudicialMeta((prev) => ({
+                            ...prev,
+                            outcomeOrSentence: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. 6 months imprisonment or ₦6M fine"
+                        className="calm-input bg-[#ffffff]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                        Restitution / Compliance Order
+                      </label>
+                      <input
+                        type="text"
+                        value={judicialMeta.restitutionOrder || ""}
+                        onChange={(e) =>
+                          setJudicialMeta((prev) => ({
+                            ...prev,
+                            restitutionOrder: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. Full ₦64M restitution ordered to Keystone Bank"
+                        className="calm-input bg-[#ffffff]"
+                      />
+                    </div>
                   </div>
                 )}
               </div>
@@ -811,7 +1258,7 @@ function SubmitWizardContent() {
                   Step 3 — Evidence Upload &amp; Verifiable Citations
                 </h2>
                 <p className="text-[14px] text-[#615d59]">
-                  At least one primary source link or uploaded document is required. PDF, PNG, JPG, WebP — max {settings.maxFileSizeMb} MB, up to {settings.maxEvidenceFilesPerSubmission} files.
+                  At least one primary source link or uploaded file is required. PDF, PNG, JPG, WebP (≤ {settings.maxFileSizeMb} MB) or short MP4 / WebM video clips (≤ 25 MB), up to {settings.maxEvidenceFilesPerSubmission} files.
                 </p>
               </div>
 
@@ -854,16 +1301,22 @@ function SubmitWizardContent() {
                       type="url"
                       value={evUrl}
                       onChange={(e) => setEvUrl(e.target.value)}
-                      placeholder="https://sec.gov.ng/..."
+                      placeholder="https://efcc.gov.ng/... or https://sec.gov.ng/..."
                       className="calm-input bg-[#ffffff] pl-9"
                     />
                   </div>
+                  {urlCredibility.isSecondaryForum && (
+                    <div className="mt-2 p-3 rounded-[9px] bg-[#ffffff] border border-black/[0.09] border-l-2 border-l-[#b88214] flex items-start gap-2.5 text-[12.5px] text-[#534f4b] animate-page-enter">
+                      <AlertTriangle className="w-4 h-4 text-[#b88214] shrink-0 mt-0.5" />
+                      <span>{urlCredibility.warningMessage}</span>
+                    </div>
+                  )}
                 </div>
 
-                {/* Drag-and-Drop File Uploader with Live Thumbnail & Strict Validation */}
+                {/* Drag-and-Drop File Uploader with Live Thumbnail, Video Player & Strict Validation */}
                 <div className="space-y-1.5">
                   <label className="block text-[12px] font-medium text-[#615d59]">
-                    Supporting Document or Screenshot (Optional if URL provided)
+                    Supporting Document, Screenshot, or Short Video Clip (Optional if URL provided)
                   </label>
                   <EvidenceDropzone
                     value={selectedFile}
@@ -873,13 +1326,14 @@ function SubmitWizardContent() {
                         setEvTitle(f.fileName.replace(/\.[^.]+$/, ""));
                       }
                     }}
-                    allowedTypes={["pdf", "png", "jpg", "webp"]}
+                    allowedTypes={["pdf", "png", "jpg", "webp", "mp4", "webm"]}
                     maxSizeMb={settings.maxFileSizeMb}
+                    maxVideoSizeMb={25}
                     disabled={
                       evidenceList.length >= settings.maxEvidenceFilesPerSubmission
                     }
                     disabledMessage={`Maximum of ${settings.maxEvidenceFilesPerSubmission} evidence attachments reached.`}
-                    helperText={`Drag & drop or browse · PDF, PNG, JPG, WebP only · Strict ${settings.maxFileSizeMb} MB limit`}
+                    helperText={`Drag & drop or browse · PDF/Images ≤ ${settings.maxFileSizeMb} MB · Short Video (MP4/WebM) ≤ 25 MB · Oversized images & videos auto-compress`}
                   />
                 </div>
 
@@ -914,7 +1368,21 @@ function SubmitWizardContent() {
                       className="p-4 rounded-[10px] border border-black/[0.08] bg-[#ffffff] flex items-center justify-between gap-3.5 animate-page-enter"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
-                        {ev.previewUrl ? (
+                        {ev.previewUrl &&
+                        (ev.mediaKind === "video" ||
+                          ev.mimeType?.startsWith("video/")) ? (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewItem(ev)}
+                            className="group relative w-12 h-12 rounded-[7px] overflow-hidden border border-black/[0.1] bg-[#191918] text-white flex flex-col items-center justify-center shrink-0 cursor-pointer"
+                            title="Play attached video clip"
+                          >
+                            <Play className="w-4 h-4 fill-white/90" />
+                            <span className="font-mono text-[8.5px] uppercase text-white/75">
+                              VID
+                            </span>
+                          </button>
+                        ) : ev.previewUrl ? (
                           <button
                             type="button"
                             onClick={() => setPreviewItem(ev)}
@@ -941,6 +1409,12 @@ function SubmitWizardContent() {
                             <span className="font-medium text-[#191918]">
                               {ev.sourceType}
                             </span>
+                            {(ev.mediaKind === "video" ||
+                              ev.mimeType?.startsWith("video/")) && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#f4f3f1] text-[10.5px] font-medium text-[#191918]">
+                                <Film className="w-2.5 h-2.5" /> Video
+                              </span>
+                            )}
                             {ev.fileName && (
                               <span className="inline-flex items-center gap-1 font-mono text-[11.5px]">
                                 · {ev.fileName}
@@ -976,37 +1450,48 @@ function SubmitWizardContent() {
               </div>
 
               {/* Lightbox for Attached Evidence Thumbnails */}
-              {previewItem?.previewUrl && (
-                <div
-                  onClick={() => setPreviewItem(null)}
-                  className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#191918]/45 backdrop-blur-[2px] animate-backdrop-in"
-                >
-                  <div
-                    onClick={(e) => e.stopPropagation()}
-                    className="w-full max-w-[700px] bg-[#ffffff] rounded-[12px] border border-black/[0.12] popover-elevation overflow-hidden animate-modal-in"
-                  >
-                    <div className="px-5 py-3.5 border-b border-black/[0.07] bg-[#faf9f8] flex items-center justify-between gap-3">
-                      <p className="text-[13.5px] font-semibold text-[#191918] truncate">
-                        {previewItem.title}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setPreviewItem(null)}
-                        className="p-1.5 rounded-[6px] hover:bg-black/[0.06] cursor-pointer"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <div className="p-5 bg-[#f6f5f4] flex justify-center max-h-[70vh] overflow-auto">
+              <CalmModal
+                open={Boolean(previewItem?.previewUrl)}
+                onClose={() => setPreviewItem(null)}
+                size="lg"
+                eyebrow={
+                  previewItem?.mediaKind === "video" ||
+                  previewItem?.mimeType?.startsWith("video/")
+                    ? "Attached Video Evidence"
+                    : "Attached Image Evidence"
+                }
+                title={previewItem?.title || "Evidence Preview"}
+                subtitle={previewItem?.fileName || previewItem?.sourceType}
+                icon={
+                  previewItem?.mediaKind === "video" ||
+                  previewItem?.mimeType?.startsWith("video/") ? (
+                    <Film className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )
+                }
+                flushBody
+              >
+                {previewItem?.previewUrl && (
+                  <div className="p-5 sm:p-7 bg-[#f3f2ef] flex items-center justify-center min-h-[260px]">
+                    {previewItem.mediaKind === "video" ||
+                    previewItem.mimeType?.startsWith("video/") ? (
+                      <video
+                        src={previewItem.previewUrl}
+                        controls
+                        playsInline
+                        className="max-w-full max-h-[64vh] rounded-[12px] border border-black/[0.1] bg-[#191918] shadow-sm"
+                      />
+                    ) : (
                       <img
                         src={previewItem.previewUrl}
                         alt={previewItem.title}
-                        className="max-w-full max-h-[62vh] rounded-[8px] border border-black/[0.08] bg-white object-contain"
+                        className="max-w-full max-h-[64vh] rounded-[12px] border border-black/[0.08] bg-white object-contain shadow-sm"
                       />
-                    </div>
+                    )}
                   </div>
-                </div>
-              )}
+                )}
+              </CalmModal>
             </div>
           )}
 

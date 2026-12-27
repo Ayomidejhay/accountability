@@ -89,6 +89,10 @@ export interface Entity {
   primaryState: string;
   city?: string;
   logoUrl?: string;
+  /** Optional public-record photo for individuals/professionals (only shown publicly when photoVerified === true) */
+  photoUrl?: string;
+  photoSource?: string;
+  photoVerified?: boolean;
   summary: string;
   createdAt: string;
   updatedAt: string;
@@ -112,6 +116,8 @@ export interface EvidenceItem {
   fileName?: string;
   mimeType?: string;
   fileSizeBytes?: number;
+  mediaKind?: "document" | "image" | "video";
+  storagePath?: string;
   previewUrl?: string;
   piiRedacted: boolean;
   redactedFields?: string[];
@@ -134,6 +140,16 @@ export interface IncidentEntityLink {
   role: IncidentEntityRole;
 }
 
+export interface JudicialMetadata {
+  courtOrTribunal?: string;
+  presidingOfficer?: string;
+  suitOrChargeNo?: string;
+  statuteCited?: string;
+  amountInvolved?: string;
+  outcomeOrSentence?: string;
+  restitutionOrder?: string;
+}
+
 export interface Incident {
   id: string;
   dossierCode: string;
@@ -147,6 +163,7 @@ export interface Incident {
   verificationTier: VerificationTier;
   status: IncidentLifecycleStatus;
   entities: IncidentEntityLink[];
+  judicialMetadata?: JudicialMetadata;
   evidence: EvidenceItem[];
   officialResponse?: OfficialResponse;
   tags: string[];

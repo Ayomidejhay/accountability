@@ -12,26 +12,38 @@ import {
   XCircle,
   Sparkles,
   FileText,
+  Film,
+  UserCheck,
+  Trash2,
 } from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
 import { CalmSelect } from "@/components/CalmSelect";
+import { DeleteRecordModal } from "@/components/DeleteRecordModal";
+import { EntityAvatar } from "@/components/EntityAvatar";
+import { ResolvedEvidenceMedia } from "@/components/ResolvedEvidencePreview";
 import { useRegistry } from "@/context/RegistryContext";
 import {
   EntityTypeBadge,
   LifecycleStatusBadge,
   formatDateNG,
 } from "@/components/Badges";
-import { VerificationTier } from "@/types/registry";
+import { isSuperAdmin } from "@/data/rbac";
+import { checkSourceUrlCredibility } from "@/lib/sourceGuard";
+import { sanitizeExternalUrl } from "@/lib/security";
+import { Incident, VerificationTier } from "@/types/registry";
 
 export default function ModerationQueuePage() {
   const {
     incidents,
+    activeRole,
     getEntityById,
     getCategoryById,
     approveAndPublishIncident,
     requestIncidentChanges,
     rejectIncident,
     updateIncident,
+    updateEntity,
+    notify,
   } = useRegistry();
 
   const pendingQueue = useMemo(
@@ -60,6 +72,7 @@ export default function ModerationQueuePage() {
   const [feedbackNote, setFeedbackNote] = useState("");
   const [actionBanner, setActionBanner] = useState<string>("");
   const [mobilePane, setMobilePane] = useState<"dossier" | "evidence">("dossier");
+  const [deleteTarget, setDeleteTarget] = useState<Incident | null>(null);
 
   const selectQueueItem = (id: string) => {
     setSelectedId(id);
@@ -108,6 +121,10 @@ export default function ModerationQueuePage() {
     setChecklist((prev) => ({ ...prev, ndpaPiiRedacted: true }));
     setActionBanner(
       `NDPA 2023 PII redaction applied to ${activeIncident.dossierCode} and logged to immutable audit trail.`
+    );
+    notify(
+      "success",
+      `NDPA 2023 PII redaction applied to ${activeIncident.dossierCode}.`
     );
   };
 
@@ -288,30 +305,148 @@ export default function ModerationQueuePage() {
                     {activeIncident.entities.map((link) => {
                       const ent = getEntityById(link.entityId);
                       if (!ent) return null;
+                      const isPersonWithPhoto =
+                        (ent.entityType === "individual" ||
+                          ent.entityType === "professional") &&
+                        Boolean(ent.photoUrl);
                       return (
                         <div
                           key={link.entityId}
-                          className="p-4 rounded-[9px] bg-[#faf9f8] border border-black/[0.07] space-y-1.5"
+                          className="p-4 rounded-[9px] bg-[#faf9f8] border border-black/[0.07] space-y-2.5"
                         >
-                          <div className="flex items-center gap-2">
-                            <EntityTypeBadge type={ent.entityType} />
-                            <span className="text-[14.5px] font-semibold text-[#191918]">
-                              {ent.name}
-                            </span>
+                          <div className="flex items-start gap-3">
+                            <EntityAvatar entity={ent} size="sm" showUnverified />
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <EntityTypeBadge type={ent.entityType} />
+                                <span className="text-[14.5px] font-semibold text-[#191918]">
+                                  {ent.name}
+                                </span>
+                              </div>
+                              <p className="text-[12.5px] text-[#706c67]">
+                                {ent.primaryState}
+                                {ent.cacPrefix && ent.cacNumber
+                                  ? ` · CAC ${ent.cacPrefix} ${ent.cacNumber}`
+                                  : ""}
+                                {ent.professionalBody
+                                  ? ` · ${ent.professionalBody} ${ent.licenseNumber || ""}`
+                                  : ""}
+                              </p>
+                            </div>
                           </div>
-                          <p className="text-[12.5px] text-[#706c67]">
-                            {ent.primaryState}
-                            {ent.cacPrefix && ent.cacNumber
-                              ? ` · CAC ${ent.cacPrefix} ${ent.cacNumber}`
-                              : ""}
-                            {ent.professionalBody
-                              ? ` · ${ent.professionalBody} ${ent.licenseNumber || ""}`
-                              : ""}
-                          </p>
+
+                          {isPersonWithPhoto && (
+                            <div className="pt-2.5 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                              <span className="text-[#615d59]">
+                                Portrait source:{" "}
+                                <strong className="font-medium text-[#191918]">
+                                  {ent.photoSource || "Not stated"}
+                                </strong>{" "}
+                                ·{" "}
+                                {ent.photoVerified ? (
+                                  <span className="text-[#0075de] font-medium">
+                                    Approved for public display
+                                  </span>
+                                ) : (
+                                  <span className="text-[#b88214] font-medium">
+                                    Hidden until approved
+                                  </span>
+                                )}
+                              </span>
+                              <div className="flex items-center gap-2">
+                                {!ent.photoVerified ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      updateEntity(ent.id, { photoVerified: true });
+                                      setActionBanner(
+                                        `Approved public-record portrait for "${ent.name}".`
+                                      );
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-[#0075de] text-white text-[11.5px] font-medium cursor-pointer"
+                                  >
+                                    <UserCheck className="w-3 h-3" />
+                                    Approve Portrait
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      updateEntity(ent.id, { photoVerified: false });
+                                      setActionBanner(
+                                        `Reverted "${ent.name}" portrait to initials.`
+                                      );
+                                    }}
+                                    className="px-2.5 py-1 rounded-[6px] border border-black/[0.12] text-[#615d59] text-[11.5px] cursor-pointer"
+                                  >
+                                    Hide Portrait
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    updateEntity(ent.id, {
+                                      photoUrl: undefined,
+                                      photoSource: undefined,
+                                      photoVerified: false,
+                                    });
+                                    setActionBanner(
+                                      `Removed unverified portrait for "${ent.name}".`
+                                    );
+                                  }}
+                                  className="px-2.5 py-1 rounded-[6px] text-[#c43624] hover:underline text-[11.5px] cursor-pointer"
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       );
                     })}
                   </div>
+
+                  {activeIncident.judicialMetadata && (
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8a857f]">
+                        Judicial / Enforcement Metadata
+                      </p>
+                      <div className="p-4 rounded-[9px] bg-[#faf9f8] border border-black/[0.07] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px]">
+                        {activeIncident.judicialMetadata.courtOrTribunal && (
+                          <div>
+                            <span className="text-[#8a857f] block text-[11px]">Court / Tribunal</span>
+                            <span className="font-medium text-[#191918]">
+                              {activeIncident.judicialMetadata.courtOrTribunal}
+                            </span>
+                          </div>
+                        )}
+                        {activeIncident.judicialMetadata.presidingOfficer && (
+                          <div>
+                            <span className="text-[#8a857f] block text-[11px]">Presiding Officer</span>
+                            <span className="font-medium text-[#191918]">
+                              {activeIncident.judicialMetadata.presidingOfficer}
+                            </span>
+                          </div>
+                        )}
+                        {activeIncident.judicialMetadata.amountInvolved && (
+                          <div>
+                            <span className="text-[#8a857f] block text-[11px]">Amount Involved</span>
+                            <span className="font-medium text-[#191918]">
+                              {activeIncident.judicialMetadata.amountInvolved}
+                            </span>
+                          </div>
+                        )}
+                        {activeIncident.judicialMetadata.outcomeOrSentence && (
+                          <div>
+                            <span className="text-[#8a857f] block text-[11px]">Outcome / Sentence</span>
+                            <span className="font-medium text-[#191918]">
+                              {activeIncident.judicialMetadata.outcomeOrSentence}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="space-y-2">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8a857f]">
@@ -377,8 +512,14 @@ export default function ModerationQueuePage() {
                           className="p-4 rounded-[9px] bg-[#faf9f8] border border-black/[0.07] space-y-2.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
-                            <span className="font-medium text-[#42403d]">
+                            <span className="inline-flex items-center gap-1.5 font-medium text-[#42403d]">
                               {ev.sourceType}
+                              {(ev.mediaKind === "video" ||
+                                ev.mimeType?.startsWith("video/")) && (
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#ffffff] border border-black/[0.08] text-[10.5px] text-[#191918]">
+                                  <Film className="w-2.5 h-2.5" /> Video
+                                </span>
+                              )}
                             </span>
                             {ev.piiRedacted ? (
                               <span className="inline-flex items-center gap-1 text-[#0075de] font-medium">
@@ -393,14 +534,11 @@ export default function ModerationQueuePage() {
                           <p className="text-[13.5px] font-semibold text-[#191918]">
                             {ev.title}
                           </p>
-                          {ev.previewUrl && (
-                            <div className="rounded-[8px] overflow-hidden border border-black/[0.08] bg-[#ffffff]">
-                              <img
-                                src={ev.previewUrl}
-                                alt={ev.title}
-                                className="w-full max-h-44 object-contain bg-[#f6f5f4]"
-                              />
-                            </div>
+                          {(ev.previewUrl || ev.storagePath) && (
+                            <ResolvedEvidenceMedia
+                              item={ev}
+                              maxHeightClass="max-h-52"
+                            />
                           )}
                           {ev.documentExcerpt && (
                             <p className="p-3 rounded-[7px] bg-[#ffffff] border border-black/[0.07] font-mono text-[11.5px] text-[#42403d] leading-relaxed">
@@ -408,27 +546,42 @@ export default function ModerationQueuePage() {
                             </p>
                           )}
                           <div className="flex flex-wrap gap-3 text-[12px]">
-                            {ev.sourceUrl && (
-                              <a
-                                href={ev.sourceUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[#0075de] hover:underline"
-                              >
-                                <ExternalLink className="w-3 h-3" /> Live Source
-                              </a>
-                            )}
-                            {ev.archivedUrl && (
-                              <a
-                                href={ev.archivedUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[#706c67] hover:underline"
-                              >
-                                <Archive className="w-3 h-3" /> Archive
-                              </a>
-                            )}
+                            {(() => {
+                              const safeSource = sanitizeExternalUrl(ev.sourceUrl);
+                              return safeSource ? (
+                                <a
+                                  href={safeSource}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[#0075de] hover:underline"
+                                >
+                                  <ExternalLink className="w-3 h-3" /> Live Source
+                                </a>
+                              ) : null;
+                            })()}
+                            {(() => {
+                              const safeArchive = sanitizeExternalUrl(ev.archivedUrl);
+                              return safeArchive ? (
+                                <a
+                                  href={safeArchive}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[#706c67] hover:underline"
+                                >
+                                  <Archive className="w-3 h-3" /> Archive
+                                </a>
+                              ) : null;
+                            })()}
                           </div>
+                          {(() => {
+                            const check = checkSourceUrlCredibility(ev.sourceUrl);
+                            if (!check.isSecondaryForum) return null;
+                            return (
+                              <div className="p-2.5 rounded-[7px] bg-[#ffffff] border border-black/[0.09] border-l-2 border-l-[#b88214] text-[11.5px] text-[#534f4b]">
+                                <strong>Source Caution:</strong> {check.warningMessage}
+                              </div>
+                            );
+                          })()}
                         </div>
                       ))}
                     </div>
@@ -529,7 +682,7 @@ export default function ModerationQueuePage() {
                         <button
                           type="button"
                           onClick={handleRequestChanges}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[8px] bg-[#ffffff] text-[#191918] border border-black/[0.14] text-[13px] font-medium hover:bg-[#f6f5f4] cursor-pointer"
+                          className="calm-press inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[8px] bg-[#ffffff] text-[#191918] border border-black/[0.14] text-[13px] font-medium hover:bg-[#f6f5f4] cursor-pointer"
                         >
                           <AlertCircle className="w-3.5 h-3.5 text-[#b88214]" />
                           Request Changes
@@ -537,12 +690,23 @@ export default function ModerationQueuePage() {
                         <button
                           type="button"
                           onClick={handleReject}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[8px] bg-[#ffffff] text-[#c43624] border border-[#c43624]/30 text-[13px] font-medium hover:bg-[#faf5f4] cursor-pointer"
+                          className="calm-press inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[8px] bg-[#ffffff] text-[#c43624] border border-[#c43624]/30 text-[13px] font-medium hover:bg-[#faf5f4] cursor-pointer"
                         >
                           <XCircle className="w-3.5 h-3.5" />
                           Reject
                         </button>
                       </div>
+
+                      {isSuperAdmin(activeRole) && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(activeIncident)}
+                          className="calm-press w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] bg-[#fdf4f3] text-[#c43624] border border-[#c43624]/20 text-[12.5px] font-medium hover:bg-[#fae7e4] cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Super Admin: Delete Record Permanently
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -551,6 +715,16 @@ export default function ModerationQueuePage() {
             )}
           </>
         )}
+
+        <DeleteRecordModal
+          incident={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={(deleted) =>
+            setActionBanner(
+              `Permanently deleted ${deleted.dossierCode} from the registry.`
+            )
+          }
+        />
       </div>
     </AdminShell>
   );

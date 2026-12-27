@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -16,9 +16,12 @@ import {
   ShieldCheck,
   Check,
   Copy,
-  X,
   Eye,
   Lock,
+  Scale,
+  Film,
+  Play,
+  Trash2,
 } from "lucide-react";
 import { useRegistry } from "@/context/RegistryContext";
 import {
@@ -28,14 +31,18 @@ import {
   formatDateNG,
 } from "@/components/Badges";
 import { EntityAvatar } from "@/components/EntityAvatar";
+import { CalmModal } from "@/components/CalmModal";
+import { DeleteRecordModal } from "@/components/DeleteRecordModal";
 import { EvidenceItem } from "@/types/registry";
-import { canAccessAdmin } from "@/data/rbac";
+import { canAccessAdmin, isSuperAdmin } from "@/data/rbac";
 import {
   PrintBriefButton,
   PrintBriefFooter,
   PrintBriefHeader,
 } from "@/components/PrintBrief";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { ResolvedEvidenceMedia } from "@/components/ResolvedEvidencePreview";
+import { sanitizeExternalUrl } from "@/lib/security";
 
 const ROLE_LABELS = {
   primary_subject: "Primary Subject",
@@ -45,6 +52,7 @@ const ROLE_LABELS = {
 
 export default function IncidentDossierPage() {
   const params = useParams();
+  const router = useRouter();
   const slug = String(params.slug || "");
   const {
     incidents,
@@ -53,10 +61,12 @@ export default function IncidentDossierPage() {
     savedOfflineIds,
     toggleSaveOffline,
     activeRole,
+    notify,
   } = useRegistry();
 
   const [previewEvidence, setPreviewEvidence] = useState<EvidenceItem | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
   const incident = incidents.find((i) => i.slug === slug);
@@ -101,6 +111,7 @@ export default function IncidentDossierPage() {
     if (typeof window !== "undefined") {
       navigator.clipboard?.writeText(window.location.href);
       setCopiedLink(true);
+      notify("success", "Dossier link copied to clipboard.");
       setTimeout(() => setCopiedLink(false), 1800);
     }
   };
@@ -219,11 +230,22 @@ export default function IncidentDossierPage() {
             <button
               type="button"
               onClick={() => setShareOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] text-[13px] font-medium bg-[#ffffff] border border-black/[0.12] text-[#42403d] hover:border-black/[0.26] transition-colors cursor-pointer"
+              className="calm-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] text-[13px] font-medium bg-[#ffffff] border border-black/[0.12] text-[#42403d] hover:border-black/[0.26] transition-colors cursor-pointer"
             >
               <Share2 className="w-3.5 h-3.5 text-[#8a857f]" />
               <span>Share</span>
             </button>
+
+            {isSuperAdmin(activeRole) && (
+              <button
+                type="button"
+                onClick={() => setDeleteOpen(true)}
+                className="calm-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] text-[13px] font-medium bg-[#fdf4f3] border border-[#c43624]/22 text-[#c43624] hover:bg-[#fae7e4] transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete Permanently</span>
+              </button>
+            )}
           </div>
         </header>
 
@@ -276,6 +298,45 @@ export default function IncidentDossierPage() {
             })}
           </div>
         </section>
+
+        {/* 2B. JUDICIAL & ENFORCEMENT RECORD (Optional structured metadata) */}
+        {incident.judicialMetadata && (
+          <ScrollReveal distance="sm">
+            <section className="space-y-3.5 print-avoid-break">
+              <h2 className="text-[11.5px] font-semibold uppercase tracking-[0.07em] text-[#8a857f] flex items-center gap-1.5">
+                <Scale className="w-3.5 h-3.5 text-[#8a857f]" />
+                Judicial &amp; Enforcement Record
+              </h2>
+              <dl className="rounded-[10px] border border-black/[0.08] bg-[#faf9f8] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 divide-black/[0.06] overflow-hidden">
+                {[
+                  { label: "Court / Tribunal", value: incident.judicialMetadata.courtOrTribunal },
+                  { label: "Presiding Officer", value: incident.judicialMetadata.presidingOfficer },
+                  { label: "Suit / Charge Ref", value: incident.judicialMetadata.suitOrChargeNo },
+                  { label: "Amount Involved", value: incident.judicialMetadata.amountInvolved },
+                  { label: "Statute / Rule Cited", value: incident.judicialMetadata.statuteCited, full: true },
+                  { label: "Outcome / Sentence", value: incident.judicialMetadata.outcomeOrSentence },
+                  { label: "Restitution / Order", value: incident.judicialMetadata.restitutionOrder },
+                ]
+                  .filter((row) => Boolean(row.value))
+                  .map((row) => (
+                    <div
+                      key={row.label}
+                      className={`p-4 sm:px-5 border-b border-black/[0.06] last:border-b-0 ${
+                        row.full ? "sm:col-span-2" : ""
+                      }`}
+                    >
+                      <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+                        {row.label}
+                      </dt>
+                      <dd className="text-[14px] font-medium text-[#191918] mt-1 leading-snug">
+                        {row.value}
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+            </section>
+          </ScrollReveal>
+        )}
 
         {/* 3. EXECUTIVE SUMMARY */}
         <ScrollReveal distance="sm">
@@ -335,17 +396,27 @@ export default function IncidentDossierPage() {
           </div>
 
           <div className="space-y-3">
-            {incident.evidence.map((ev, index) => (
+            {incident.evidence.map((ev, index) => {
+              const isVideo =
+                ev.mediaKind === "video" || ev.mimeType?.startsWith("video/");
+              return (
               <div
                 key={ev.id}
-                className="print-avoid-break p-5 rounded-[10px] border border-black/[0.08] hover:border-black/[0.18] bg-[#ffffff] transition-colors duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="print-avoid-break p-5 rounded-[10px] border border-black/[0.08] hover:border-black/[0.18] bg-[#ffffff] transition-colors duration-200 space-y-4"
               >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#8a857f]">
                     <span className="font-mono">[{index + 1}]</span>
                     <span className="font-medium text-[#42403d]">
                       {ev.sourceType}
                     </span>
+                    {isVideo && (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#f4f3f1] text-[11px] font-medium text-[#191918]">
+                        <Film className="w-3 h-3 text-[#615d59]" />
+                        Video Clip
+                      </span>
+                    )}
                     {ev.piiRedacted && (
                       <span className="inline-flex items-center gap-1 text-[#706c67]">
                         · <Lock className="w-3 h-3" /> PII Redacted
@@ -371,42 +442,67 @@ export default function IncidentDossierPage() {
                 </div>
 
                 <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
-                  {(ev.documentExcerpt || ev.previewUrl) && (
+                  {(ev.documentExcerpt || ev.previewUrl || ev.storagePath) && (
                     <button
                       type="button"
                       onClick={() => setPreviewEvidence(ev)}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-[12.5px] font-medium bg-[#f4f3f1] text-[#191918] hover:bg-[#e9e7e3] transition-colors cursor-pointer"
                     >
-                      <Eye className="w-3.5 h-3.5 text-[#615d59]" />
-                      {ev.previewUrl ? "Preview" : "Extract"}
+                      {isVideo ? (
+                        <Play className="w-3.5 h-3.5 text-[#191918]" />
+                      ) : (
+                        <Eye className="w-3.5 h-3.5 text-[#615d59]" />
+                      )}
+                      {isVideo
+                        ? "Play Clip"
+                        : ev.previewUrl || ev.storagePath
+                          ? "Preview"
+                          : "Extract"}
                     </button>
                   )}
-                  {ev.sourceUrl && (
-                    <a
-                      href={ev.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[7px] text-[12.5px] font-medium border border-black/[0.11] text-[#42403d] hover:border-black/[0.24]"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                      Source
-                    </a>
-                  )}
-                  {ev.archivedUrl && (
-                    <a
-                      href={ev.archivedUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[7px] text-[12.5px] font-medium border border-black/[0.11] text-[#706c67] hover:border-black/[0.24]"
-                      title="Archived snapshot prevents link rot"
-                    >
-                      <Archive className="w-3 h-3" />
-                      Archive
-                    </a>
-                  )}
+                  {(() => {
+                    const safeSource = sanitizeExternalUrl(ev.sourceUrl);
+                    return safeSource ? (
+                      <a
+                        href={safeSource}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[7px] text-[12.5px] font-medium border border-black/[0.11] text-[#42403d] hover:border-black/[0.24]"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        Source
+                      </a>
+                    ) : null;
+                  })()}
+                  {(() => {
+                    const safeArchive = sanitizeExternalUrl(ev.archivedUrl);
+                    return safeArchive ? (
+                      <a
+                        href={safeArchive}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[7px] text-[12.5px] font-medium border border-black/[0.11] text-[#706c67] hover:border-black/[0.24]"
+                        title="Archived snapshot prevents link rot"
+                      >
+                        <Archive className="w-3 h-3" />
+                        Archive
+                      </a>
+                    ) : null;
+                  })()}
                 </div>
               </div>
-            ))}
+
+              {isVideo && (ev.previewUrl || ev.storagePath) && (
+                <div className="no-print">
+                  <ResolvedEvidenceMedia
+                    item={ev}
+                    maxHeightClass="max-h-[340px]"
+                  />
+                </div>
+              )}
+              </div>
+              );
+            })}
           </div>
           </section>
         </ScrollReveal>
@@ -493,151 +589,144 @@ export default function IncidentDossierPage() {
       </article>
 
       {/* REDACTED EXTRACT MODAL */}
-      {previewEvidence && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#191918]/30 backdrop-blur-[1px] animate-backdrop-in">
-          <div className="w-full max-w-[640px] bg-[#ffffff] rounded-[12px] border border-black/[0.1] popover-elevation overflow-hidden animate-modal-in">
-            <div className="px-6 py-4 border-b border-black/[0.07] flex items-center justify-between gap-3 bg-[#faf9f8]">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <FileText className="w-4 h-4 text-[#615d59] shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-[14px] font-semibold text-[#191918] truncate">
-                    {previewEvidence.title}
-                  </p>
-                  <p className="text-[12px] text-[#8a857f] font-mono">
-                    {previewEvidence.fileName || previewEvidence.sourceType}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewEvidence(null)}
-                className="p-1.5 rounded-[6px] hover:bg-black/[0.06] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-5">
-              {previewEvidence.previewUrl && (
-                <div className="rounded-[10px] overflow-hidden border border-black/[0.08] bg-[#f6f5f4] flex justify-center p-3">
-                  <img
-                    src={previewEvidence.previewUrl}
-                    alt={previewEvidence.title}
-                    className="max-h-[46vh] object-contain rounded-[6px] bg-white"
-                  />
-                </div>
-              )}
-              {previewEvidence.documentExcerpt && (
-                <div className="p-5 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] font-mono text-[13px] leading-[1.7] text-[#191918] whitespace-pre-wrap">
-                  {previewEvidence.documentExcerpt}
-                </div>
-              )}
-
-              {previewEvidence.redactedFields &&
-                previewEvidence.redactedFields.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
-                      NDPA 2023 Redaction Manifest
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {previewEvidence.redactedFields.map((field) => (
-                        <span
-                          key={field}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#191918] text-white text-[11.5px] font-mono"
-                        >
-                          <Lock className="w-2.5 h-2.5 text-[#a8a49e]" />
-                          REDACTED: {field}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-            </div>
-
-            <div className="px-6 py-4 border-t border-black/[0.07] flex justify-end">
-              <button
-                type="button"
-                onClick={() => setPreviewEvidence(null)}
-                className="px-4 py-2 rounded-[8px] text-[13px] font-medium bg-[#191918] text-white cursor-pointer"
-              >
-                Close Extract
-              </button>
-            </div>
+      <CalmModal
+        open={Boolean(previewEvidence)}
+        onClose={() => setPreviewEvidence(null)}
+        size="lg"
+        eyebrow="Verified Evidence Locker"
+        title={previewEvidence?.title || "Redacted Evidence Extract"}
+        subtitle={
+          previewEvidence && (
+            <span className="font-mono text-[12px]">
+              {previewEvidence.fileName || previewEvidence.sourceType}
+            </span>
+          )
+        }
+        icon={<FileText className="w-4 h-4" />}
+        wrapperClassName="no-print"
+        footer={
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[12px] text-[#8a857f]">
+              NDPA 2023 compliant public preview
+            </span>
+            <button
+              type="button"
+              onClick={() => setPreviewEvidence(null)}
+              className="calm-press px-4 py-2 rounded-[9px] text-[13px] font-medium bg-[#191918] text-white hover:bg-[#2d2c2a] cursor-pointer"
+            >
+              Close Extract
+            </button>
           </div>
-        </div>
-      )}
+        }
+      >
+        {previewEvidence && (
+          <div className="space-y-5">
+            {(previewEvidence.previewUrl || previewEvidence.storagePath) && (
+              <div className="p-3 rounded-[12px] bg-[#f6f5f4] border border-black/[0.07]">
+                <ResolvedEvidenceMedia
+                  item={previewEvidence}
+                  maxHeightClass="max-h-[48vh]"
+                />
+              </div>
+            )}
+            {previewEvidence.documentExcerpt && (
+              <div className="p-5 rounded-[12px] bg-[#faf9f8] border border-black/[0.07] font-mono text-[13px] leading-[1.7] text-[#191918] whitespace-pre-wrap">
+                {previewEvidence.documentExcerpt}
+              </div>
+            )}
+
+            {previewEvidence.redactedFields &&
+              previewEvidence.redactedFields.length > 0 && (
+                <div className="space-y-2.5 pt-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#8a857f]">
+                    NDPA 2023 Redaction Manifest
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {previewEvidence.redactedFields.map((field) => (
+                      <span
+                        key={field}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] bg-[#191918] text-white text-[11.5px] font-mono"
+                      >
+                        <Lock className="w-2.5 h-2.5 text-[#a8a49e]" />
+                        REDACTED: {field}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+          </div>
+        )}
+      </CalmModal>
 
       {/* SHARE PREVIEW MODAL */}
-      {shareOpen && (
-        <div className="no-print fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#191918]/30 backdrop-blur-[1px] animate-backdrop-in">
-          <div className="w-full max-w-[520px] bg-[#ffffff] rounded-[12px] border border-black/[0.1] popover-elevation overflow-hidden animate-modal-in">
-            <div className="px-6 py-4 border-b border-black/[0.07] flex items-center justify-between">
-              <h3 className="text-[15.5px] font-semibold text-[#191918]">
-                Share Dossier
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShareOpen(false)}
-                className="p-1.5 rounded-[6px] hover:bg-[#f6f5f4] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-5">
-              <div className="p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] space-y-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
-                    Live WhatsApp / Social OpenGraph Image
-                  </p>
-                  <a
-                    href={`/incidents/${incident.slug}/opengraph-image`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11.5px] font-medium text-[#0075de] hover:underline"
-                  >
-                    Open PNG ↗
-                  </a>
-                </div>
-                <div className="bg-[#ffffff] rounded-[8px] border border-black/[0.08] overflow-hidden">
-                  {/* Live Next.js ImageResponse preview */}
-                  <img
-                    src={`/incidents/${incident.slug}/opengraph-image`}
-                    alt={`OpenGraph preview for ${incident.dossierCode}`}
-                    className="w-full aspect-[1200/630] object-cover border-b border-black/[0.06] bg-[#f6f5f4]"
-                  />
-                  <div className="p-3.5 space-y-1">
-                    <p className="text-[13.5px] font-semibold text-[#191918] leading-snug line-clamp-2">
-                      {incident.title}
-                    </p>
-                    <p className="text-[11.5px] text-[#0075de] font-mono truncate">
-                      clearrecord.ng/incidents/{incident.slug}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleCopyShare}
-                className="calm-press w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] cursor-pointer"
-              >
-                {copiedLink ? (
-                  <>
-                    <Check className="w-4 h-4" />
-                    Dossier Link Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4" />
-                    Copy Shareable Dossier URL
-                  </>
-                )}
-              </button>
+      <CalmModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        tone="brand"
+        size="md"
+        eyebrow={incident.dossierCode}
+        title="Share Dossier"
+        subtitle="Preview how this verified dossier card appears on WhatsApp, X, and LinkedIn."
+        icon={<Share2 className="w-4 h-4" />}
+        wrapperClassName="no-print"
+        footer={
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <a
+              href={`/incidents/${incident.slug}/opengraph-image`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[12.5px] font-medium text-[#615d59] hover:text-[#0075de] transition-colors"
+            >
+              Open OG Card PNG ↗
+            </a>
+            <button
+              type="button"
+              onClick={handleCopyShare}
+              className="calm-press inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[9px] bg-[#0075de] text-white text-[13.5px] font-medium hover:bg-[#0063bd] cursor-pointer"
+            >
+              {copiedLink ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  Dossier Link Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" />
+                  Copy Shareable URL
+                </>
+              )}
+            </button>
+          </div>
+        }
+      >
+        <div className="p-3.5 rounded-[14px] bg-[#faf9f8] border border-black/[0.07] space-y-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#8a857f] px-1">
+            Live OpenGraph Social Card
+          </p>
+          <div className="bg-[#ffffff] rounded-[11px] border border-black/[0.08] overflow-hidden shadow-[0_2px_10px_-4px_rgba(25,25,24,0.08)]">
+            <img
+              src={`/incidents/${incident.slug}/opengraph-image`}
+              alt={`OpenGraph preview for ${incident.dossierCode}`}
+              className="w-full aspect-[1200/630] object-cover border-b border-black/[0.06] bg-[#f6f5f4]"
+            />
+            <div className="p-4 space-y-1">
+              <p className="text-[14px] font-semibold text-[#191918] leading-snug line-clamp-2">
+                {incident.title}
+              </p>
+              <p className="text-[11.5px] text-[#0075de] font-mono truncate">
+                clearrecord.ng/incidents/{incident.slug}
+              </p>
             </div>
           </div>
         </div>
-      )}
+      </CalmModal>
+
+      {/* SUPER ADMIN PERMANENT DELETE MODAL */}
+      <DeleteRecordModal
+        incident={deleteOpen ? incident : null}
+        onClose={() => setDeleteOpen(false)}
+        onDeleted={() => router.push("/admin/incidents")}
+      />
     </div>
   );
 }

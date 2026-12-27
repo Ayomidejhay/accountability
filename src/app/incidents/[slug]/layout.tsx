@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { INITIAL_ENTITIES, INITIAL_INCIDENTS } from "@/data/mockData";
+import { fetchPublishedIncidentBySlug } from "@/lib/supabase/publicServer";
 import { VERIFICATION_TIER_META } from "@/data/nigeria";
 
 export async function generateMetadata({
@@ -8,7 +8,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const incident = INITIAL_INCIDENTS.find((i) => i.slug === slug);
+  const { incident, primaryEntity } = await fetchPublishedIncidentBySlug(slug);
 
   // PRD §7: strict noindex for non-published records
   if (!incident || incident.status !== "approved_published") {
@@ -18,9 +18,6 @@ export async function generateMetadata({
     };
   }
 
-  const primaryEntity = incident.entities[0]
-    ? INITIAL_ENTITIES.find((e) => e.id === incident.entities[0].entityId)
-    : undefined;
   const tierLabel = VERIFICATION_TIER_META[incident.verificationTier].label;
 
   const description = `${tierLabel} · ${incident.state}${

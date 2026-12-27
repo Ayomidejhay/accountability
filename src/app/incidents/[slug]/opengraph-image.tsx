@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
-import { INITIAL_ENTITIES, INITIAL_INCIDENTS } from "@/data/mockData";
+import { fetchPublishedIncidentBySlug } from "@/lib/supabase/publicServer";
 import {
-  CATEGORIES,
   ENTITY_TYPE_META,
   VERIFICATION_TIER_META,
 } from "@/data/nigeria";
@@ -35,9 +34,8 @@ export default async function DossierOpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const incident = INITIAL_INCIDENTS.find(
-    (i) => i.slug === slug && i.status === "approved_published"
-  );
+  const { incident, primaryEntity, category } =
+    await fetchPublishedIncidentBySlug(slug);
 
   // Never leak unpublished/draft data in OG cards
   if (!incident) {
@@ -87,13 +85,6 @@ export default async function DossierOpenGraphImage({
 
   const tierMeta = VERIFICATION_TIER_META[incident.verificationTier];
   const dotColor = TIER_DOT[incident.verificationTier];
-  const category = CATEGORIES.find((c) => c.id === incident.categoryId);
-  const primaryLink =
-    incident.entities.find((e) => e.role === "primary_subject") ||
-    incident.entities[0];
-  const primaryEntity = primaryLink
-    ? INITIAL_ENTITIES.find((e) => e.id === primaryLink.entityId)
-    : undefined;
 
   const entityIdentifier = primaryEntity?.cacPrefix && primaryEntity?.cacNumber
     ? `CAC ${primaryEntity.cacPrefix} ${primaryEntity.cacNumber}`

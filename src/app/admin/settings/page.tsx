@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, Plus, Star, Trash2, X, AlertTriangle } from "lucide-react";
+import { CheckCircle2, Plus, Star, Trash2, AlertTriangle } from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
 import { CalmSelect } from "@/components/CalmSelect";
+import { CalmModal } from "@/components/CalmModal";
 import { useRegistry } from "@/context/RegistryContext";
 import { NIGERIAN_STATES } from "@/data/nigeria";
 import { Category } from "@/types/registry";
@@ -320,78 +321,63 @@ export default function AdminSettingsPage() {
             .map((c) => ({ value: c.id, label: c.name }));
 
           return (
-            <div
-              onClick={() => setPendingDeleteCat(null)}
-              className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#191918]/35 backdrop-blur-[1px] animate-backdrop-in"
-            >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-[480px] bg-[#ffffff] rounded-[12px] border border-black/[0.12] popover-elevation overflow-hidden animate-modal-in"
-              >
-                <div className="px-6 py-4 border-b border-black/[0.07] bg-[#faf9f8] flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-[#c43624]" />
-                    <h2 className="text-[15.5px] font-semibold text-[#191918]">
-                      Delete Category
-                    </h2>
-                  </div>
+            <CalmModal
+              open={Boolean(pendingDeleteCat)}
+              onClose={() => setPendingDeleteCat(null)}
+              tone="danger"
+              size="sm"
+              eyebrow="Taxonomy Management"
+              title="Delete Category"
+              subtitle="Removal is recorded permanently in the immutable audit log."
+              icon={<AlertTriangle className="w-5 h-5" />}
+              footer={
+                <div className="flex items-center justify-end gap-2.5">
                   <button
                     type="button"
                     onClick={() => setPendingDeleteCat(null)}
-                    className="p-1.5 rounded-[6px] hover:bg-black/[0.06] cursor-pointer"
+                    className="calm-press px-4 py-2 rounded-[9px] bg-[#ffffff] border border-black/[0.12] text-[13.5px] font-medium text-[#42403d] hover:bg-[#f6f5f4] cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={linkedCount > 0 && !reassignTargetId}
+                    onClick={confirmDeleteCategory}
+                    className="calm-press px-4 py-2 rounded-[9px] bg-[#c43624] text-white text-[13.5px] font-medium hover:bg-[#a92c1d] disabled:opacity-40 cursor-pointer"
+                  >
+                    {linkedCount > 0
+                      ? `Reassign (${linkedCount}) & Delete`
+                      : "Delete Category"}
                   </button>
                 </div>
+              }
+            >
+              <div className="space-y-5">
+                <p className="text-[14px] text-[#615d59] leading-relaxed">
+                  Are you sure you want to delete{" "}
+                  <strong className="text-[#191918]">{pendingDeleteCat.name}</strong>?
+                </p>
 
-                <div className="p-6 space-y-5">
-                  <p className="text-[14px] text-[#615d59] leading-relaxed">
-                    Are you sure you want to delete{" "}
-                    <strong className="text-[#191918]">{pendingDeleteCat.name}</strong>?
-                    This action is recorded in the immutable audit log.
-                  </p>
-
-                  {linkedCount > 0 ? (
-                    <div className="p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] space-y-3">
-                      <p className="text-[13px] text-[#42403d]">
-                        <strong>{linkedCount}</strong> existing dossier
-                        {linkedCount === 1 ? "" : "s"} currently use this category. Select a destination category so no records are orphaned:
-                      </p>
-                      <CalmSelect
-                        label="Reassign Linked Dossiers To"
-                        value={reassignTargetId}
-                        onChange={setReassignTargetId}
-                        options={remainingOptions}
-                      />
-                    </div>
-                  ) : (
-                    <p className="text-[13px] text-[#8a857f]">
-                      No dossiers currently reference this category — safe to remove immediately.
+                {linkedCount > 0 ? (
+                  <div className="p-4 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] space-y-3">
+                    <p className="text-[13px] text-[#42403d] leading-relaxed">
+                      <strong>{linkedCount}</strong> existing dossier
+                      {linkedCount === 1 ? "" : "s"} currently use this category. Select a destination category so no records are orphaned:
                     </p>
-                  )}
-
-                  <div className="flex justify-end gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setPendingDeleteCat(null)}
-                      className="px-4 py-2 rounded-[8px] border border-black/[0.14] text-[13.5px] cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      disabled={linkedCount > 0 && !reassignTargetId}
-                      onClick={confirmDeleteCategory}
-                      className="calm-press px-4 py-2 rounded-[8px] bg-[#c43624] text-white text-[13.5px] font-medium hover:bg-[#a92c1d] disabled:opacity-40 cursor-pointer"
-                    >
-                      {linkedCount > 0
-                        ? `Reassign (${linkedCount}) & Delete`
-                        : "Delete Category"}
-                    </button>
+                    <CalmSelect
+                      label="Reassign Linked Dossiers To"
+                      value={reassignTargetId}
+                      onChange={setReassignTargetId}
+                      options={remainingOptions}
+                    />
                   </div>
-                </div>
+                ) : (
+                  <div className="p-3.5 rounded-[11px] bg-[#faf9f8] border border-black/[0.07] text-[13px] text-[#706c67]">
+                    No dossiers currently reference this category — safe to remove immediately.
+                  </div>
+                )}
               </div>
-            </div>
+            </CalmModal>
           );
         })()}
       </div>

@@ -157,6 +157,12 @@ export default function EntityProfilePage() {
                   </span>
                 </p>
               )}
+
+              {entity.photoUrl && entity.photoVerified && entity.photoSource && (
+                <p className="text-[12px] text-[#706c67]">
+                  Verified public-record portrait · Source: {entity.photoSource}
+                </p>
+              )}
             </div>
           </div>
 

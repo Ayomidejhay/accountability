@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import {
   LogOut,
   Bookmark,
-  ChevronDown,
   Lock,
   ArrowRight,
 } from "lucide-react";
@@ -45,7 +44,6 @@ export function Navbar() {
     incidents,
     disputes,
     savedOfflineIds,
-    setRolePanelOpen,
     logout,
   } = useRegistry();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -163,31 +161,29 @@ export function Navbar() {
             </nav>
           </div>
 
-          {/* Right: Quiet Role Toggle + Primary Action */}
+          {/* Right: Quiet Account Indicator + Primary Action */}
           <div className="flex items-center gap-2.5">
-            {/* Calm Neutral Role Switcher Pill */}
-            <button
-              type="button"
-              onClick={() => setRolePanelOpen(true)}
-              className="calm-press inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] text-[13px] font-medium bg-[#ffffff] text-[#42403d] border border-black/[0.1] hover:border-black/[0.24] cursor-pointer"
-              title="Switch active RBAC role & view permissions"
-            >
+            {activeRole !== "anonymous" && (
               <span
-                className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{
-                  backgroundColor:
-                    activeRole === "anonymous"
-                      ? "#8a857f"
-                      : activeRole === "contributor"
+                className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] text-[12.5px] font-medium bg-[#ffffff] text-[#42403d] border border-black/[0.08]"
+                title={currentUser?.email || roleDef.title}
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{
+                    backgroundColor:
+                      activeRole === "contributor"
                         ? "#0075de"
                         : activeRole === "moderator"
                           ? "#b88214"
                           : "#191918",
-                }}
-              />
-              <span className="hidden sm:inline">{roleDef.shortTitle}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#8a857f]" />
-            </button>
+                  }}
+                />
+                <span className="max-w-[140px] truncate">
+                  {currentUser?.fullName || roleDef.shortTitle}
+                </span>
+              </span>
+            )}
 
             {/* Saved Offline indicator */}
             <Link

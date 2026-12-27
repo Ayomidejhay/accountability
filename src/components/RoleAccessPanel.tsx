@@ -49,6 +49,8 @@ const GROUPS: Array<
 export function RoleAccessPanel() {
   const router = useRouter();
   const {
+    backendStatus,
+    isLiveAuthSession,
     activeRole,
     currentUser,
     switchRole,
@@ -58,6 +60,10 @@ export function RoleAccessPanel() {
     disputes,
     resetDemoData,
   } = useRegistry();
+
+  if (process.env.NEXT_PUBLIC_ENABLE_DEMO_MODE === "false") {
+    return null;
+  }
 
   const activeDef = ROLE_DEFINITIONS[activeRole];
   const pendingReviews = incidents.filter((i) => i.status === "pending_review").length;
@@ -99,15 +105,39 @@ export function RoleAccessPanel() {
           >
             {/* Header */}
             <div className="bg-[#ffffff] px-6 py-5 border-b border-black/[0.07] flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
-                  Role-Based Access Sandbox
-                </p>
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+                    Role-Based Access Sandbox
+                  </p>
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#faf9f8] border border-black/[0.08] text-[10.5px] font-medium text-[#534f4b]">
+                    <span
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{
+                        backgroundColor:
+                          backendStatus === "live"
+                            ? "#21996e"
+                            : backendStatus === "connecting"
+                              ? "#b88214"
+                              : "#8a857f",
+                      }}
+                    />
+                    {backendStatus === "live"
+                      ? isLiveAuthSession
+                        ? "Supabase Auth Live"
+                        : "Supabase DB Live"
+                      : backendStatus === "connecting"
+                        ? "Connecting DB…"
+                        : "Offline Mock"}
+                  </span>
+                </div>
                 <h2 className="text-[19px] font-semibold text-[#191918] tracking-[-0.015em]">
                   Switch Role &amp; Permissions
                 </h2>
                 <p className="text-[13px] text-[#615d59]">
-                  Preview live access boundaries across all four user tiers.
+                  {isLiveAuthSession
+                    ? "Signed into a live Supabase account — Postgres RLS enforces your assigned profile role on database writes."
+                    : "Preview live access boundaries across all four user tiers. Sign in via /auth/login to persist writes to Supabase."}
                 </p>
               </div>
               <button

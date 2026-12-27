@@ -1,4 +1,4 @@
-import { UserRole } from "@/types/registry";
+import type { UserRole } from "@/types/registry";
 
 export interface RoleCapability {
   id: string;

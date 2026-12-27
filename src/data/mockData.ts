@@ -235,9 +235,136 @@ export const INITIAL_ENTITIES: Entity[] = [
     createdAt: "2026-03-01T08:00:00Z",
     updatedAt: "2026-12-10T11:00:00Z",
   },
+  {
+    id: "ent-emmanuel-fasakin",
+    name: "Emmanuel Fasakin Oluwaseyi",
+    aliases: ["E.F. Oluwaseyi"],
+    slug: "emmanuel-fasakin-oluwaseyi",
+    entityType: "individual",
+    industry: "Private Individual — Cybercrime / Unauthorized Fund Transfer Conviction",
+    primaryState: "Lagos",
+    city: "Ikoyi / Lagos",
+    summary:
+      "Individual convicted by the Federal High Court sitting in Ikoyi, Lagos, on December 23, 2026, following an EFCC prosecution concerning unlawful acquisition and possession of proceeds from an unauthorized bank API transfer scheme.",
+    createdAt: "2026-12-23T12:00:00Z",
+    updatedAt: "2026-12-23T15:00:00Z",
+  },
+  {
+    id: "ent-efcc",
+    name: "Economic and Financial Crimes Commission (EFCC)",
+    aliases: ["EFCC Nigeria"],
+    slug: "economic-and-financial-crimes-commission-efcc",
+    entityType: "institution",
+    industry: "Federal Financial Crimes Law Enforcement Agency",
+    primaryState: "Federal / Nationwide",
+    city: "Abuja / Lagos Zonal Directorate",
+    summary:
+      "Nigeria's statutory federal agency mandated to investigate and prosecute economic and financial crimes under the EFCC (Establishment) Act, 2004. Indexed as a reporting and prosecuting authority on court conviction dossiers.",
+    createdAt: "2025-01-01T08:00:00Z",
+    updatedAt: "2026-12-23T15:00:00Z",
+  },
+  {
+    id: "ent-keystone-bank",
+    name: "Keystone Bank Limited",
+    aliases: ["Keystone Bank"],
+    slug: "keystone-bank-limited",
+    entityType: "organization",
+    cacPrefix: "RC",
+    cacNumber: "969666",
+    industry: "Commercial Banking",
+    primaryState: "Lagos",
+    city: "Victoria Island",
+    summary:
+      "Nigerian commercial bank referenced as the affected institution and restitution beneficiary in documented Federal High Court cybercrime prosecution filings.",
+    createdAt: "2026-12-23T12:00:00Z",
+    updatedAt: "2026-12-23T15:00:00Z",
+  },
 ];
 
 export const INITIAL_INCIDENTS: Incident[] = [
+  {
+    id: "inc-008",
+    dossierCode: "CR-NG-2026-0154",
+    title:
+      "Federal High Court Lagos Convicts Emmanuel Fasakin Oluwaseyi Over ₦64M Unauthorized Keystone Bank API Transfer Proceeds",
+    slug: "federal-high-court-lagos-convicts-emmanuel-fasakin-oluwaseyi-efcc",
+    categoryId: "cat-cybercrime",
+    state: "Lagos",
+    incidentDate: "2026-12-23",
+    summary:
+      "On December 23, 2026, Justice Dehinde Dipeolu of the Federal High Court sitting in Ikoyi, Lagos, convicted and sentenced Emmanuel Fasakin Oluwaseyi on a one-count charge brought by the Economic and Financial Crimes Commission (EFCC) under Sections 18(1)(a) and 18(2) of the EFCC (Establishment) Act, 2004. According to court proceedings, the convict unlawfully acquired and possessed 42,000 USDT (valued at approximately ₦64,000,000) traced to an unauthorized Application Programming Interface (API) intrusion affecting Keystone Bank Limited, using part of the proceeds to purchase a 2020 Mercedes-Benz GLE 350. Following a guilty plea, the court imposed six months' imprisonment with an option of a ₦6,000,000 fine and ordered full restitution of ₦64,000,000 to Keystone Bank.",
+    timeline: [
+      {
+        id: "tl-008-1",
+        date: "2025-09-15",
+        title: "Unauthorized API fund transfer & receipt of 42,000 USDT proceeds",
+        description:
+          "EFCC charge particulars state that in September 2025, 42,000 USDT (≈ ₦64 million) linked to an illegal Keystone Bank API transfer scheme was traced to the defendant's crypto wallet and partially used to acquire a 2020 Mercedes-Benz GLE 350.",
+        sourceRef: "Evidence #1",
+      },
+      {
+        id: "tl-008-2",
+        date: "2026-12-23",
+        title: "Guilty plea, conviction & restitution order at Federal High Court, Ikoyi",
+        description:
+          "Justice Dehinde Dipeolu convicted Emmanuel Fasakin Oluwaseyi on a one-count charge, sentencing him to six months' imprisonment (option of ₦6 million fine) plus full ₦64 million restitution to Keystone Bank.",
+        sourceRef: "Evidence #1 & #2",
+      },
+    ],
+    verificationTier: "verified_public_record",
+    status: "approved_published",
+    entities: [
+      { entityId: "ent-emmanuel-fasakin", role: "primary_subject" },
+      { entityId: "ent-efcc", role: "complainant" },
+      { entityId: "ent-keystone-bank", role: "complainant" },
+    ],
+    judicialMetadata: {
+      courtOrTribunal: "Federal High Court, Ikoyi, Lagos",
+      presidingOfficer: "Hon. Justice Dehinde Dipeolu",
+      suitOrChargeNo: "One-Count EFCC Prosecution Charge (Dec 2026)",
+      statuteCited: "Sections 18(1)(a) & 18(2), EFCC (Establishment) Act, 2004",
+      amountInvolved: "₦64,000,000 (42,000 USDT)",
+      outcomeOrSentence: "Convicted (Guilty Plea) — 6 months imprisonment or ₦6,000,000 fine",
+      restitutionOrder: "Full restitution of ₦64,000,000 ordered payable to Keystone Bank Limited",
+    },
+    evidence: [
+      {
+        id: "ev-008-1",
+        sourceType: "Court Judgment",
+        title: "The Sun Nigeria Court Report: Federal High Court Ikoyi Jails Emmanuel Fasakin Oluwaseyi Over ₦64M Keystone Bank API Proceeds",
+        sourceUrl: "https://thesun.ng/court-jails-bank-hacker-six-months-over-n64m-keystone-bank-fraud",
+        archivedUrl: "https://archive.ph/2026.12.24/thesun-efcc-oluwaseyi",
+        piiRedacted: true,
+        documentExcerpt:
+          "FEDERAL HIGH COURT, IKOYI, LAGOS — JUDGMENT SUMMARY (DEC 23, 2026). Presiding: Hon. Justice Dehinde Dipeolu. Defendant: Emmanuel Fasakin Oluwaseyi. Prosecutor: EFCC. Holding: Guilty plea entered under Sections 18(1)(a) & 18(2) EFCC Act 2004; sentenced to 6 months imprisonment with ₦6,000,000 fine option and ₦64,000,000 restitution to Keystone Bank...",
+        createdAt: "2026-12-24T09:00:00Z",
+      },
+      {
+        id: "ev-008-2",
+        sourceType: "News Report",
+        title: "TVC News Judiciary Desk: EFCC Secures Conviction & ₦64M Restitution Order Against Bank API Fraud Convict in Lagos",
+        sourceUrl: "https://www.tvcnews.tv/court-jails-bank-hacker-six-months-orders-n64m-restitution",
+        archivedUrl: "https://web.archive.org/web/20261224/tvcnews.tv/efcc-keystone-conviction",
+        piiRedacted: true,
+        createdAt: "2026-12-24T09:10:00Z",
+      },
+    ],
+    tags: ["EFCC", "Federal High Court", "Cybercrime", "Banking API", "Lagos", "Conviction"],
+    submittedBy: "usr-mod-1",
+    submittedByLabel: "Editorial Research Desk · Court Proceedings Record",
+    approvedBy: "usr-super-1",
+    publishedAt: "2026-12-24T10:30:00Z",
+    updatedAt: "2026-12-24T10:30:00Z",
+    referenceCount: 215,
+    featured: true,
+    checklistCompleted: {
+      primarySourceVerified: true,
+      neutralToneEnforced: true,
+      entityDisambiguated: true,
+      ndpaPiiRedacted: true,
+      archivedSnapshotSaved: true,
+    },
+  },
   {
     id: "inc-001",
     dossierCode: "CR-NG-2026-0142",
@@ -379,6 +506,11 @@ export const INITIAL_INCIDENTS: Incident[] = [
     entities: [
       { entityId: "ent-crestline", role: "primary_subject" },
     ],
+    judicialMetadata: {
+      courtOrTribunal: "High Court of Lagos State (Commercial Division)",
+      suitOrChargeNo: "Suit No. LD/8492CM/2026",
+      outcomeOrSentence: "Referred to Lagos Multi-Door Courthouse (LMDC) Mediation",
+    },
     evidence: [
       {
         id: "ev-002-1",
@@ -679,6 +811,13 @@ export const INITIAL_INCIDENTS: Incident[] = [
     entities: [
       { entityId: "ent-kester", role: "primary_subject" },
     ],
+    judicialMetadata: {
+      courtOrTribunal: "Magistrate Court of Rivers State (Small Claims Division, Port Harcourt)",
+      suitOrChargeNo: "Claim No. PMC/SC/114/2026",
+      amountInvolved: "₦4,200,000 mobilization",
+      outcomeOrSentence: "Civil judgment entered for Claimant + ₦150,000 assessed costs",
+      restitutionOrder: "₦3,450,000 net refund ordered",
+    },
     evidence: [
       {
         id: "ev-006-1",
@@ -1153,6 +1292,6 @@ export const INITIAL_SETTINGS: SiteSettings = {
   maxFileSizeMb: 10,
   requireTwoFactorForStaff: true,
   ndpaRedactionStrictMode: true,
-  featuredIncidentIds: ["inc-001", "inc-002", "inc-003", "inc-005"],
+  featuredIncidentIds: ["inc-008", "inc-001", "inc-002", "inc-003"],
 };
 

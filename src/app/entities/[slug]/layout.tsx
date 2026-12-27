@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { INITIAL_ENTITIES, INITIAL_INCIDENTS } from "@/data/mockData";
+import { fetchPublicEntityBySlug } from "@/lib/supabase/publicServer";
 import { ENTITY_TYPE_META } from "@/data/nigeria";
 
 export async function generateMetadata({
@@ -8,14 +8,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const entity = INITIAL_ENTITIES.find((e) => e.slug === slug);
-  const publishedCount = entity
-    ? INITIAL_INCIDENTS.filter(
-        (inc) =>
-          inc.status === "approved_published" &&
-          inc.entities.some((l) => l.entityId === entity.id)
-      ).length
-    : 0;
+  const { entity, publishedIncidents } = await fetchPublicEntityBySlug(slug);
+  const publishedCount = publishedIncidents.length;
 
   // PRD §4.4 Publication Visibility Rule: noindex until >= 1 published incident
   if (!entity || publishedCount === 0) {

@@ -21,6 +21,9 @@ next-env.d.ts
 .env
 .env*.local
 
+# Internal security audit documentation & exported bundles (never publish to Git)
+/docs/security/
+
 # Debug logs
 npm-debug.log*
 yarn-debug.log*

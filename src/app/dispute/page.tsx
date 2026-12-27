@@ -15,6 +15,7 @@ import {
   EvidenceDropzone,
   SelectedUploadFile,
 } from "@/components/EvidenceDropzone";
+import { uploadEvidenceVaultFile } from "@/lib/supabase/storage";
 import { DisputeClaimType, DisputeRecord } from "@/types/registry";
 
 const CLAIM_TYPES: { value: DisputeClaimType; desc: string }[] = [
@@ -43,7 +44,7 @@ const CLAIM_TYPES: { value: DisputeClaimType; desc: string }[] = [
 function DisputeFormContent() {
   const searchParams = useSearchParams();
   const initialIncidentId = searchParams.get("incident") || "";
-  const { incidents, createDispute, setRolePanelOpen } = useRegistry();
+  const { incidents, createDispute } = useRegistry();
 
   const publishedIncidents = incidents.filter(
     (i) => i.status === "approved_published"
@@ -64,11 +65,20 @@ function DisputeFormContent() {
     null
   );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!incidentId || !requesterName.trim() || !requesterEmail.trim() || !details.trim()) {
       return;
     }
+
+    let proofStoragePath: string | undefined;
+    if (proofFile?.file) {
+      const uploaded = await uploadEvidenceVaultFile(proofFile.file, "disputes");
+      if (uploaded) {
+        proofStoragePath = uploaded.storagePath;
+      }
+    }
+
     const created = createDispute({
       incidentId,
       claimType,
@@ -77,6 +87,7 @@ function DisputeFormContent() {
       requesterEmail: requesterEmail.trim(),
       details: details.trim(),
       proofFileName: proofFile?.fileName,
+      proofStoragePath,
     });
     setSubmittedRecord(created);
   };
@@ -120,20 +131,24 @@ function DisputeFormContent() {
           </div>
 
           <div className="pt-2 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setRolePanelOpen(true)}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] cursor-pointer"
-            >
-              Switch to Moderator to Review Claim
-              <ArrowRight className="w-4 h-4" />
-            </button>
             <Link
               href="/incidents"
-              className="px-4 py-2.5 rounded-[8px] text-[14px] font-medium border border-black/[0.14] text-[#191918] hover:bg-[#f6f5f4]"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd]"
             >
-              Return to Catalog
+              Return to Public Catalog
+              <ArrowRight className="w-4 h-4" />
             </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmittedRecord(null);
+                setDetails("");
+                setProofFile(null);
+              }}
+              className="px-4 py-2.5 rounded-[8px] text-[14px] font-medium border border-black/[0.14] text-[#191918] hover:bg-[#f6f5f4] cursor-pointer"
+            >
+              Submit Another Claim
+            </button>
           </div>
         </div>
       </div>
