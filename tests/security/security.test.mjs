@@ -16,6 +16,7 @@ import {
   parseCsvText,
   validateImportRows,
 } from "../../src/lib/bulkImport.ts";
+import { detectMediaEmbed } from "../../src/lib/mediaEmbed.ts";
 import {
   canAccessAdmin,
   canAccessDashboard,
@@ -239,4 +240,53 @@ test("Bulk import dry-run blocks javascript: URLs and neutralizes CSV formula in
   assert.ok(validated[0].issues.some((i) => i.code === "SCHEMA"));
   assert.ok(validated[0].issues.some((i) => i.code === "FORMULA"));
   assert.ok(validated[0].raw.entity_name.startsWith("'="));
+});
+
+test("Simplified 10-column CSV maps subject, headline, details, media and routes subject_image_url safely", () => {
+  const csv = `subject,subject_type,headline,incident_details,incident_date,evidence_url,state,category,subject_image_url,evidence_media_url
+"Chukwudi Okafor",individual,"Court Convicts Former Bank Officer Over Fraud","According to Federal High Court records, the defendant was sentenced following an EFCC prosecution.",2026-12-01,https://efcc.gov.ng/news/conviction-1,Lagos,"Financial & Investment",https://cdn.example.ng/portrait.jpg,https://cdn.example.ng/ruling.pdf
+"Acme Corp Ltd",organization,"SEC Order Against Acme Corp","SEC issued an enforcement directive against Acme Corp for unauthorized investment solicitation.",2026-12-02,,FCT Abuja,,https://cdn.example.ng/logo.png,https://cdn.example.ng/order.png`;
+
+  const parsed = parseCsvText(csv);
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].entity_name, "Chukwudi Okafor");
+  assert.equal(parsed[0].photo_url, "https://cdn.example.ng/portrait.jpg");
+  assert.equal(parsed[0].logo_url, "");
+  assert.equal(parsed[1].logo_url, "https://cdn.example.ng/logo.png");
+  assert.equal(parsed[1].photo_url, "");
+
+  const validated = validateImportRows(parsed, [], CATEGORIES);
+  assert.equal(validated[0].status, "warning"); // photo_url without photo_source warns appropriately
+  assert.equal(validated[1].status, "valid"); // evidence_media_url alone satisfies evidence requirement
+});
+
+test("Media embed resolver detects images, MP4/WebM, YouTube & Vimeo safely while blocking malicious URLs", () => {
+  const yt = detectMediaEmbed("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  assert.equal(yt.kind, "youtube");
+  assert.equal(yt.renderUrl, "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0");
+
+  const ytShorts = detectMediaEmbed("https://youtube.com/shorts/abcDEF123_-");
+  assert.equal(ytShorts.kind, "youtube");
+
+  const vimeo = detectMediaEmbed("https://vimeo.com/123456789");
+  assert.equal(vimeo.kind, "vimeo");
+  assert.equal(vimeo.renderUrl, "https://player.vimeo.com/video/123456789");
+
+  const mp4 = detectMediaEmbed("https://cdn.example.ng/evidence/hearing.mp4");
+  assert.equal(mp4.kind, "video");
+
+  const img = detectMediaEmbed("https://cdn.example.ng/evidence/order.jpg");
+  assert.equal(img.kind, "image");
+
+  // Malicious schemes & arbitrary untrusted iframe pages must NOT embed
+  assert.equal(detectMediaEmbed("javascript:alert(1)").kind, "none");
+  assert.equal(
+    detectMediaEmbed("data:image/svg+xml,<svg onload=alert(1)>").kind,
+    "none"
+  );
+  assert.equal(
+    detectMediaEmbed("https://www.youtube.com/watch?v=bad<script>").kind,
+    "none"
+  );
+  assert.equal(detectMediaEmbed("https://evil.example/embed/123").kind, "none");
 });

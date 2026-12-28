@@ -90,6 +90,9 @@ interface RegistryContextValue {
 
   // Mutations (optimistic UI + live Supabase Postgres persistence)
   createEntity: (entity: Omit<Entity, "id" | "slug" | "createdAt" | "updatedAt">) => Entity;
+  createEntityAndPersist: (
+    entity: Omit<Entity, "id" | "slug" | "createdAt" | "updatedAt">
+  ) => Promise<Entity | null>;
   updateEntity: (id: string, patch: Partial<Entity>) => void;
   mergeEntities: (sourceId: string, targetId: string) => void;
 
@@ -440,6 +443,43 @@ export function RegistryProvider({ children }: { children: React.ReactNode }) {
       );
     }
     notify("success", `Entity "${created.name}" registered.`);
+    return created;
+  };
+
+  const createEntityAndPersist: RegistryContextValue["createEntityAndPersist"] = async (
+    payload
+  ) => {
+    const now = new Date().toISOString();
+    const created: Entity = {
+      ...payload,
+      id: `ent-${Date.now()}`,
+      slug: `${slugify(payload.name)}-${Math.floor(Math.random() * 90 + 10)}`,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const supabase = createClient();
+    if (supabase && liveAuthUser) {
+      const { error } = await supabase
+        .from("entities")
+        .insert(toEntityInsert(created));
+      if (error) {
+        notify("error", `Could not register subject "${created.name}": ${error.message}`);
+        return null;
+      }
+    }
+
+    setEntities((prev) => [created, ...prev]);
+
+    if (activeRole === "moderator" || activeRole === "super_admin") {
+      appendAudit(
+        "ENTITY_CREATED",
+        "entities",
+        created.id,
+        created.name,
+        `Created ${created.entityType} entity in ${created.primaryState}.`
+      );
+    }
     return created;
   };
 
@@ -1425,6 +1465,7 @@ export function RegistryProvider({ children }: { children: React.ReactNode }) {
         rolePanelOpen,
         setRolePanelOpen,
         createEntity,
+        createEntityAndPersist,
         updateEntity,
         mergeEntities,
         submitIncident,

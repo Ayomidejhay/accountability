@@ -61,8 +61,7 @@ export default function AdminBulkImportPage() {
   const [targetStatus, setTargetStatus] = useState<
     "pending_review" | "approved_published"
   >("pending_review");
-  const [attestSources, setAttestSources] = useState(false);
-  const [attestNdpa, setAttestNdpa] = useState(false);
+  const [attested, setAttested] = useState(false);
   const [banner, setBanner] = useState<string>("");
 
   // Re-validate live whenever rawRows, existing entities, or categories change
@@ -183,7 +182,7 @@ export default function AdminBulkImportPage() {
   const handleCommitBatch = () => {
     const toImport = validatedRows.filter((r) => r.selected);
     if (toImport.length === 0) return;
-    if (!attestSources || !attestNdpa) return;
+    if (!attested) return;
 
     const batch = commitBulkImport({
       fileName: fileName || "regulatory-batch.csv",
@@ -251,7 +250,7 @@ export default function AdminBulkImportPage() {
               title:
                 r.raw.source_title?.trim() ||
                 `${r.resolvedSourceType} — Primary Citation`,
-              sourceUrl: r.raw.source_url.trim(),
+              sourceUrl: r.raw.source_url.trim() || hostedMediaUrl || undefined,
               archivedUrl: r.raw.archived_url?.trim() || undefined,
               fileName: inferredFileName,
               mimeType: r.resolvedMediaMime,
@@ -284,8 +283,7 @@ export default function AdminBulkImportPage() {
     );
     setRawRows([]);
     setFileName("");
-    setAttestSources(false);
-    setAttestNdpa(false);
+    setAttested(false);
   };
 
   return (
@@ -448,6 +446,51 @@ export default function AdminBulkImportPage() {
               <span>{parseError}</span>
             </div>
           )}
+
+          {/* Simplified CSV Columns Reference */}
+          <div className="p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[12px] font-semibold text-[#191918]">
+                Simplified 10-Column CSV Format
+              </p>
+              <span className="text-[11.5px] text-[#8a857f]">
+                Legacy 22-column files are also auto-mapped
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { col: "subject", req: true },
+                { col: "subject_type", req: false },
+                { col: "headline", req: true },
+                { col: "incident_details", req: true },
+                { col: "incident_date", req: true },
+                { col: "evidence_url", req: true },
+                { col: "state", req: false },
+                { col: "category", req: false },
+                { col: "subject_image_url", req: false },
+                { col: "evidence_media_url", req: false },
+              ].map((item) => (
+                <span
+                  key={item.col}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] font-mono text-[11.5px] border ${
+                    item.req
+                      ? "bg-[#ffffff] border-black/[0.12] text-[#191918]"
+                      : "bg-[#f4f3f1] border-black/[0.06] text-[#706c67]"
+                  }`}
+                >
+                  {item.col}
+                  {item.req && <span className="text-[#0075de]">*</span>}
+                </span>
+              ))}
+            </div>
+            <p className="text-[12px] text-[#706c67]">
+              <span className="text-[#0075de] font-semibold">*</span> Required (or provide{" "}
+              <code className="font-mono text-[11.5px]">evidence_media_url</code> instead of{" "}
+              <code className="font-mono text-[11.5px]">evidence_url</code>). Blank{" "}
+              <code className="font-mono text-[11.5px]">state</code> defaults to Federal / Nationwide;{" "}
+              <code className="font-mono text-[11.5px]">subject_image_url</code> routes automatically to logo or portrait.
+            </p>
+          </div>
         </section>
 
         {/* STAGE 2: DRY-RUN PRE-FLIGHT VALIDATION TABLE */}
@@ -717,37 +760,22 @@ export default function AdminBulkImportPage() {
                 </div>
               </div>
 
-              <div className="space-y-2.5">
-                <label className="flex items-start gap-2.5 p-3.5 rounded-[9px] bg-[#faf9f8] border border-black/[0.07] text-[13px] text-[#191918] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={attestSources}
-                    onChange={(e) => setAttestSources(e.target.checked)}
-                    className="mt-0.5 accent-[#0075de]"
-                  />
-                  <span>
-                    I confirm this batch originates from verifiable Nigerian regulatory, judicial, or statutory public sources with neutral attribution prose.
-                  </span>
-                </label>
-                <label className="flex items-start gap-2.5 p-3.5 rounded-[9px] bg-[#faf9f8] border border-black/[0.07] text-[13px] text-[#191918] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={attestNdpa}
-                    onChange={(e) => setAttestNdpa(e.target.checked)}
-                    className="mt-0.5 accent-[#0075de]"
-                  />
-                  <span>
-                    NDPA 2023 Batch Attestation: All private NINs, BVNs, home addresses, and personal phone/bank details have been removed or redacted.
-                  </span>
-                </label>
-              </div>
+              <label className="flex items-start gap-3 p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] text-[13px] text-[#191918] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={attested}
+                  onChange={(e) => setAttested(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 accent-[#0075de] shrink-0"
+                />
+                <span className="leading-relaxed">
+                  <strong className="font-semibold">Batch Attestation:</strong> I confirm these records come from verifiable sources with neutral attribution prose and exclude unredacted private personal identifiers (NIN, BVN, home addresses, personal phone or bank details) in compliance with NDPA 2023.
+                </span>
+              </label>
 
               <div className="flex justify-end">
                 <button
                   type="button"
-                  disabled={
-                    counts.selected === 0 || !attestSources || !attestNdpa
-                  }
+                  disabled={counts.selected === 0 || !attested}
                   onClick={handleCommitBatch}
                   className="calm-press inline-flex items-center gap-2 px-6 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-40 cursor-pointer"
                 >

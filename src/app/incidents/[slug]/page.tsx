@@ -41,7 +41,11 @@ import {
   PrintBriefHeader,
 } from "@/components/PrintBrief";
 import { ScrollReveal } from "@/components/ScrollReveal";
-import { ResolvedEvidenceMedia } from "@/components/ResolvedEvidencePreview";
+import {
+  ResolvedEvidenceMedia,
+  hasDisplayableEvidenceMedia,
+  isPlayableVideoEvidence,
+} from "@/components/ResolvedEvidencePreview";
 import { sanitizeExternalUrl } from "@/lib/security";
 
 const ROLE_LABELS = {
@@ -397,8 +401,8 @@ export default function IncidentDossierPage() {
 
           <div className="space-y-3">
             {incident.evidence.map((ev, index) => {
-              const isVideo =
-                ev.mediaKind === "video" || ev.mimeType?.startsWith("video/");
+              const isVideo = isPlayableVideoEvidence(ev);
+              const hasMedia = hasDisplayableEvidenceMedia(ev);
               return (
               <div
                 key={ev.id}
@@ -414,7 +418,7 @@ export default function IncidentDossierPage() {
                     {isVideo && (
                       <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#f4f3f1] text-[11px] font-medium text-[#191918]">
                         <Film className="w-3 h-3 text-[#615d59]" />
-                        Video Clip
+                        Video
                       </span>
                     )}
                     {ev.piiRedacted && (
@@ -442,7 +446,7 @@ export default function IncidentDossierPage() {
                 </div>
 
                 <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
-                  {(ev.documentExcerpt || ev.previewUrl || ev.storagePath) && (
+                  {(ev.documentExcerpt || hasMedia) && (
                     <button
                       type="button"
                       onClick={() => setPreviewEvidence(ev)}
@@ -454,9 +458,9 @@ export default function IncidentDossierPage() {
                         <Eye className="w-3.5 h-3.5 text-[#615d59]" />
                       )}
                       {isVideo
-                        ? "Play Clip"
-                        : ev.previewUrl || ev.storagePath
-                          ? "Preview"
+                        ? "Expand Video"
+                        : hasMedia
+                          ? "Expand Preview"
                           : "Extract"}
                     </button>
                   )}
@@ -492,11 +496,11 @@ export default function IncidentDossierPage() {
                 </div>
               </div>
 
-              {isVideo && (ev.previewUrl || ev.storagePath) && (
+              {hasMedia && (
                 <div className="no-print">
                   <ResolvedEvidenceMedia
                     item={ev}
-                    maxHeightClass="max-h-[340px]"
+                    maxHeightClass="max-h-[360px]"
                   />
                 </div>
               )}
@@ -621,11 +625,11 @@ export default function IncidentDossierPage() {
       >
         {previewEvidence && (
           <div className="space-y-5">
-            {(previewEvidence.previewUrl || previewEvidence.storagePath) && (
+            {hasDisplayableEvidenceMedia(previewEvidence) && (
               <div className="p-3 rounded-[12px] bg-[#f6f5f4] border border-black/[0.07]">
                 <ResolvedEvidenceMedia
                   item={previewEvidence}
-                  maxHeightClass="max-h-[48vh]"
+                  maxHeightClass="max-h-[54vh]"
                 />
               </div>
             )}

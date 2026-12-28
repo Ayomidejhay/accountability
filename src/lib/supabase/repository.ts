@@ -318,6 +318,30 @@ export async function fetchLiveRegistrySnapshot(
   };
 }
 
+function asPersistedLogoUrl(value?: string | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  return /^(https?:\/\/|\/logos\/)/i.test(trimmed) ? trimmed : null;
+}
+
+function asPersistedHttpUrl(value?: string | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  return /^https?:\/\//i.test(trimmed) ? trimmed : null;
+}
+
+function sanitizeEvidenceForDb(items: EvidenceItem[]): EvidenceItem[] {
+  return items.map((ev) => ({
+    ...ev,
+    sourceUrl: asPersistedHttpUrl(ev.sourceUrl) ?? undefined,
+    archivedUrl: asPersistedHttpUrl(ev.archivedUrl) ?? undefined,
+    // Never persist raw data:/blob: previews into Postgres JSONB; keep storagePath or real https:// hosted URLs
+    previewUrl: ev.storagePath
+      ? undefined
+      : (asPersistedHttpUrl(ev.previewUrl) ?? undefined),
+  }));
+}
+
 export function toEntityInsert(
   ent: Entity
 ): Database["public"]["Tables"]["entities"]["Insert"] {
@@ -334,8 +358,8 @@ export function toEntityInsert(
     industry: ent.industry,
     primary_state: ent.primaryState,
     city: ent.city ?? null,
-    logo_url: ent.logoUrl ?? null,
-    photo_url: ent.photoUrl ?? null,
+    logo_url: asPersistedLogoUrl(ent.logoUrl),
+    photo_url: asPersistedHttpUrl(ent.photoUrl),
     photo_source: ent.photoSource ?? null,
     photo_verified: Boolean(ent.photoVerified),
     summary: ent.summary,
@@ -363,7 +387,7 @@ export function toIncidentInsert(
     status: inc.status,
     entities: inc.entities as unknown as Json,
     judicial_metadata: (inc.judicialMetadata ?? null) as unknown as Json,
-    evidence: inc.evidence as unknown as Json,
+    evidence: sanitizeEvidenceForDb(inc.evidence) as unknown as Json,
     official_response: (inc.officialResponse ?? null) as unknown as Json,
     tags: inc.tags,
     moderator_notes: inc.moderatorNotes ?? null,

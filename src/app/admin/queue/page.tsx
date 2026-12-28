@@ -20,7 +20,11 @@ import { AdminShell } from "@/components/AdminShell";
 import { CalmSelect } from "@/components/CalmSelect";
 import { DeleteRecordModal } from "@/components/DeleteRecordModal";
 import { EntityAvatar } from "@/components/EntityAvatar";
-import { ResolvedEvidenceMedia } from "@/components/ResolvedEvidencePreview";
+import {
+  ResolvedEvidenceMedia,
+  hasDisplayableEvidenceMedia,
+  isPlayableVideoEvidence,
+} from "@/components/ResolvedEvidencePreview";
 import { useRegistry } from "@/context/RegistryContext";
 import {
   EntityTypeBadge,
@@ -514,8 +518,7 @@ export default function ModerationQueuePage() {
                           <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
                             <span className="inline-flex items-center gap-1.5 font-medium text-[#42403d]">
                               {ev.sourceType}
-                              {(ev.mediaKind === "video" ||
-                                ev.mimeType?.startsWith("video/")) && (
+                              {isPlayableVideoEvidence(ev) && (
                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#ffffff] border border-black/[0.08] text-[10.5px] text-[#191918]">
                                   <Film className="w-2.5 h-2.5" /> Video
                                 </span>
@@ -534,10 +537,10 @@ export default function ModerationQueuePage() {
                           <p className="text-[13.5px] font-semibold text-[#191918]">
                             {ev.title}
                           </p>
-                          {(ev.previewUrl || ev.storagePath) && (
+                          {hasDisplayableEvidenceMedia(ev) && (
                             <ResolvedEvidenceMedia
                               item={ev}
-                              maxHeightClass="max-h-52"
+                              maxHeightClass="max-h-56"
                             />
                           )}
                           {ev.documentExcerpt && (

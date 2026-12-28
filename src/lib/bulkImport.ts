@@ -13,6 +13,7 @@ import {
   neutralizeCsvFormula,
   sanitizeExternalUrl,
 } from "@/lib/security";
+import { detectMediaEmbed } from "@/lib/mediaEmbed";
 
 export interface RawImportRow {
   entity_name: string;
@@ -184,28 +185,35 @@ export function parseCsvText(csvText: string): RawImportRow[] {
     headers.forEach((h, idx) => {
       obj[h] = cols[idx] ?? "";
     });
+
+    const entityType = obj.subject_type || obj.entity_type || "";
+    const normalizedType = entityType.trim().toLowerCase();
+    const isPerson =
+      normalizedType === "individual" || normalizedType === "professional";
+    const subjectImage = obj.subject_image_url || "";
+
     return {
-      entity_name: obj.entity_name || "",
+      entity_name: obj.subject || obj.entity_name || "",
       entity_aliases: obj.entity_aliases || "",
-      entity_type: obj.entity_type || "",
+      entity_type: entityType,
       cac_prefix: obj.cac_prefix || "",
       cac_number: obj.cac_number || "",
       professional_body: obj.professional_body || "",
       industry: obj.industry || "",
       state: obj.state || "",
-      category_slug: obj.category_slug || "",
+      category_slug: obj.category || obj.category_slug || "",
       incident_date: obj.incident_date || "",
-      title: obj.title || "",
-      summary: obj.summary || "",
+      title: obj.headline || obj.title || "",
+      summary: obj.incident_details || obj.summary || "",
       source_type: obj.source_type || "",
       source_title: obj.source_title || "",
-      source_url: obj.source_url || "",
+      source_url: obj.evidence_url || obj.source_url || "",
       archived_url: obj.archived_url || "",
       verification_tier: obj.verification_tier || "",
-      logo_url: obj.logo_url || "",
-      photo_url: obj.photo_url || "",
+      logo_url: obj.logo_url || (!isPerson ? subjectImage : ""),
+      photo_url: obj.photo_url || (isPerson ? subjectImage : ""),
       photo_source: obj.photo_source || "",
-      media_url: obj.media_url || "",
+      media_url: obj.evidence_media_url || obj.media_url || "",
       media_type: obj.media_type || "",
     };
   });
@@ -214,54 +222,65 @@ export function parseCsvText(csvText: string): RawImportRow[] {
 export function parseJsonText(jsonText: string): RawImportRow[] {
   const parsed = JSON.parse(jsonText);
   const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.rows) ? parsed.rows : [];
-  return arr.map((item: Record<string, unknown>) => ({
-    entity_name: String(item.entity_name ?? ""),
-    entity_aliases: String(item.entity_aliases ?? ""),
-    entity_type: String(item.entity_type ?? ""),
-    cac_prefix: String(item.cac_prefix ?? ""),
-    cac_number: String(item.cac_number ?? ""),
-    professional_body: String(item.professional_body ?? ""),
-    industry: String(item.industry ?? ""),
-    state: String(item.state ?? ""),
-    category_slug: String(item.category_slug ?? ""),
-    incident_date: String(item.incident_date ?? ""),
-    title: String(item.title ?? ""),
-    summary: String(item.summary ?? ""),
-    source_type: String(item.source_type ?? ""),
-    source_title: String(item.source_title ?? ""),
-    source_url: String(item.source_url ?? ""),
-    archived_url: String(item.archived_url ?? ""),
-    verification_tier: String(item.verification_tier ?? ""),
-    logo_url: String(item.logo_url ?? ""),
-    photo_url: String(item.photo_url ?? ""),
-    photo_source: String(item.photo_source ?? ""),
-    media_url: String(item.media_url ?? ""),
-    media_type: String(item.media_type ?? ""),
-  }));
+  return arr.map((item: Record<string, unknown>) => {
+    const entityType = String(item.subject_type ?? item.entity_type ?? "");
+    const normalizedType = entityType.trim().toLowerCase();
+    const isPerson =
+      normalizedType === "individual" || normalizedType === "professional";
+    const subjectImage = String(item.subject_image_url ?? "");
+
+    return {
+      entity_name: String(item.subject ?? item.entity_name ?? ""),
+      entity_aliases: String(item.entity_aliases ?? ""),
+      entity_type: entityType,
+      cac_prefix: String(item.cac_prefix ?? ""),
+      cac_number: String(item.cac_number ?? ""),
+      professional_body: String(item.professional_body ?? ""),
+      industry: String(item.industry ?? ""),
+      state: String(item.state ?? ""),
+      category_slug: String(item.category ?? item.category_slug ?? ""),
+      incident_date: String(item.incident_date ?? ""),
+      title: String(item.headline ?? item.title ?? ""),
+      summary: String(item.incident_details ?? item.summary ?? ""),
+      source_type: String(item.source_type ?? ""),
+      source_title: String(item.source_title ?? ""),
+      source_url: String(item.evidence_url ?? item.source_url ?? ""),
+      archived_url: String(item.archived_url ?? ""),
+      verification_tier: String(item.verification_tier ?? ""),
+      logo_url: String(item.logo_url ?? (!isPerson ? subjectImage : "")),
+      photo_url: String(item.photo_url ?? (isPerson ? subjectImage : "")),
+      photo_source: String(item.photo_source ?? ""),
+      media_url: String(item.evidence_media_url ?? item.media_url ?? ""),
+      media_type: String(item.media_type ?? ""),
+    };
+  });
 }
 
 function inferHostedMedia(
   mediaUrl?: string,
-  mediaType?: string
+  mediaType?: string,
+  sourceUrl?: string
 ): { kind?: "document" | "image" | "video"; mime?: string } {
   const cleanUrl = (mediaUrl || "").trim();
-  if (!cleanUrl) return {};
-  const explicit = (mediaType || "").trim().toLowerCase();
-  const pathPart = cleanUrl.split("?")[0].split("#")[0].toLowerCase();
+  const candidate = cleanUrl || (sourceUrl || "").trim();
+  if (!candidate) return {};
 
-  if (explicit === "video" || pathPart.endsWith(".mp4") || pathPart.endsWith(".webm")) {
+  const explicit = (mediaType || "").trim().toLowerCase();
+  const pathPart = candidate.split("?")[0].split("#")[0].toLowerCase();
+
+  const detected = detectMediaEmbed(candidate);
+  if (
+    explicit === "video" ||
+    detected.kind === "video" ||
+    detected.kind === "youtube" ||
+    detected.kind === "vimeo"
+  ) {
     return {
       kind: "video",
       mime: pathPart.endsWith(".webm") ? "video/webm" : "video/mp4",
     };
   }
-  if (
-    explicit === "image" ||
-    pathPart.endsWith(".png") ||
-    pathPart.endsWith(".jpg") ||
-    pathPart.endsWith(".jpeg") ||
-    pathPart.endsWith(".webp")
-  ) {
+  if (explicit === "image" || detected.kind === "image") {
     const mime = pathPart.endsWith(".png")
       ? "image/png"
       : pathPart.endsWith(".webp")
@@ -269,10 +288,13 @@ function inferHostedMedia(
         : "image/jpeg";
     return { kind: "image", mime };
   }
-  if (explicit === "pdf" || explicit === "document" || pathPart.endsWith(".pdf")) {
+  if (explicit === "pdf" || explicit === "document" || detected.kind === "pdf") {
     return { kind: "document", mime: "application/pdf" };
   }
-  return { kind: "image", mime: "image/jpeg" };
+  if (cleanUrl) {
+    return { kind: "image", mime: "image/jpeg" };
+  }
+  return {};
 }
 
 export function validateImportRows(
@@ -288,44 +310,53 @@ export function validateImportRows(
       issues.push({
         severity: "error",
         code: "SCHEMA",
-        message: "Missing required entity_name.",
+        message: "Missing required subject name.",
       });
     }
 
-    const normalizedType = raw.entity_type.trim().toLowerCase() as EntityType;
-    const resolvedEntityType: EntityType = VALID_ENTITY_TYPES.includes(normalizedType)
-      ? normalizedType
-      : "organization";
-    if (!VALID_ENTITY_TYPES.includes(normalizedType)) {
+    const rawTypeTrimmed = raw.entity_type.trim().toLowerCase();
+    const resolvedEntityType: EntityType = !rawTypeTrimmed
+      ? "organization"
+      : VALID_ENTITY_TYPES.includes(rawTypeTrimmed as EntityType)
+        ? (rawTypeTrimmed as EntityType)
+        : "organization";
+    if (rawTypeTrimmed && !VALID_ENTITY_TYPES.includes(rawTypeTrimmed as EntityType)) {
       issues.push({
         severity: "error",
         code: "SCHEMA",
-        message: `Invalid entity_type "${raw.entity_type || "(empty)"}". Must be individual, professional, organization, or institution.`,
+        message: `Invalid subject_type "${raw.entity_type}". Use individual or organization (or professional / institution).`,
       });
     }
 
-    const matchedState = NIGERIAN_STATES.find(
-      (s) => s.toLowerCase() === raw.state.trim().toLowerCase()
-    );
-    if (!matchedState) {
+    const rawStateTrimmed = raw.state.trim();
+    const matchedState = !rawStateTrimmed
+      ? "Federal / Nationwide"
+      : NIGERIAN_STATES.find(
+          (s) => s.toLowerCase() === rawStateTrimmed.toLowerCase()
+        );
+    if (rawStateTrimmed && !matchedState) {
       issues.push({
         severity: "error",
         code: "SCHEMA",
-        message: `Unrecognized Nigerian state "${raw.state || "(empty)"}". Must match one of the 36 States, FCT Abuja, or Federal / Nationwide.`,
+        message: `Unrecognized Nigerian state "${raw.state}". Must match one of the 36 States, FCT Abuja, or Federal / Nationwide.`,
       });
     }
 
-    const matchedCat = categories.find(
-      (c) =>
-        c.slug.toLowerCase() === raw.category_slug.trim().toLowerCase() ||
-        c.name.toLowerCase() === raw.category_slug.trim().toLowerCase() ||
-        c.shortName.toLowerCase() === raw.category_slug.trim().toLowerCase()
-    );
-    if (!matchedCat) {
+    const rawCatTrimmed = raw.category_slug.trim();
+    const matchedCat = !rawCatTrimmed
+      ? categories.find((c) => c.slug === "regulatory-statutory-sanctions") ||
+        categories[0]
+      : categories.find(
+          (c) =>
+            c.slug.toLowerCase() === rawCatTrimmed.toLowerCase() ||
+            c.name.toLowerCase() === rawCatTrimmed.toLowerCase() ||
+            c.shortName.toLowerCase() === rawCatTrimmed.toLowerCase()
+        );
+    if (rawCatTrimmed && !matchedCat) {
       issues.push({
         severity: "error",
         code: "SCHEMA",
-        message: `Unknown category_slug "${raw.category_slug || "(empty)"}".`,
+        message: `Unknown category "${raw.category_slug}".`,
       });
     }
 
@@ -337,27 +368,35 @@ export function validateImportRows(
       });
     }
 
-    if (!raw.title.trim() || raw.title.trim().length < 12) {
+    if (!raw.title.trim() || raw.title.trim().length < 10) {
       issues.push({
         severity: "error",
         code: "SCHEMA",
-        message: "Headline (title) must be at least 12 characters.",
+        message: "Headline must be at least 10 characters.",
       });
     }
 
-    if (!raw.summary.trim() || raw.summary.trim().length < 30) {
+    if (!raw.summary.trim() || raw.summary.trim().length < 25) {
       issues.push({
         severity: "error",
         code: "SCHEMA",
-        message: "Executive summary must be at least 30 characters of neutral attribution prose.",
+        message: "Incident details must be at least 25 characters of factual prose.",
       });
     }
 
-    if (!sanitizeExternalUrl(raw.source_url)) {
+    const hasValidSourceUrl = Boolean(sanitizeExternalUrl(raw.source_url));
+    const hasValidMediaUrl = Boolean(sanitizeExternalUrl(raw.media_url || ""));
+    if (raw.source_url.trim() && !hasValidSourceUrl) {
       issues.push({
         severity: "error",
         code: "SCHEMA",
-        message: "Primary verifiable source_url (valid https:// or http:// URL) is mandatory under the Core Editorial Rule.",
+        message: "Invalid evidence_url: must be a valid https:// or http:// web address.",
+      });
+    } else if (!hasValidSourceUrl && !hasValidMediaUrl) {
+      issues.push({
+        severity: "error",
+        code: "SCHEMA",
+        message: "At least one verifiable evidence_url or evidence_media_url (https://) is required.",
       });
     }
 
@@ -416,21 +455,13 @@ export function validateImportRows(
       });
     }
 
-    // 4. Secondary Forum / Social URL Check + Web Archive Check
+    // 4. Secondary Forum / Social URL Check
     const srcCred = checkSourceUrlCredibility(raw.source_url);
     if (srcCred.isSecondaryForum && srcCred.warningMessage) {
       issues.push({
         severity: "warning",
         code: "SOURCE",
         message: srcCred.warningMessage,
-      });
-    }
-
-    if (!raw.archived_url?.trim()) {
-      issues.push({
-        severity: "warning",
-        code: "ARCHIVE",
-        message: "No archived_url provided. Moderators should save a Wayback / Archive.ph snapshot before publishing.",
       });
     }
 
@@ -468,7 +499,11 @@ export function validateImportRows(
       });
     }
 
-    const inferredMedia = inferHostedMedia(raw.media_url, raw.media_type);
+    const inferredMedia = inferHostedMedia(
+      raw.media_url,
+      raw.media_type,
+      raw.source_url
+    );
 
     // 5. Smart Canonical Entity Deduplication Matching
     let matchedEntity: Entity | undefined;
@@ -510,7 +545,12 @@ export function validateImportRows(
     const resolvedSourceType: EvidenceSourceType =
       VALID_SOURCE_TYPES.find(
         (st) => st.toLowerCase() === (raw.source_type || "").trim().toLowerCase()
-      ) || "Regulatory Notice";
+      ) ||
+      (raw.source_url.toLowerCase().includes("gov.ng")
+        ? "Regulatory Notice"
+        : raw.source_url.trim()
+          ? "News Report"
+          : "Documentary Proof");
 
     return {
       rowNumber: index + 1,
@@ -545,46 +585,34 @@ export function validateImportRows(
 }
 
 export const CSV_TEMPLATE_HEADERS = [
-  "entity_name",
-  "entity_aliases",
-  "entity_type",
-  "cac_prefix",
-  "cac_number",
-  "professional_body",
-  "industry",
-  "state",
-  "category_slug",
+  "subject",
+  "subject_type",
+  "headline",
+  "incident_details",
   "incident_date",
-  "title",
-  "summary",
-  "source_type",
-  "source_title",
-  "source_url",
-  "archived_url",
-  "verification_tier",
-  "logo_url",
-  "photo_url",
-  "photo_source",
-  "media_url",
-  "media_type",
+  "evidence_url",
+  "state",
+  "category",
+  "subject_image_url",
+  "evidence_media_url",
 ];
 
 export const CSV_TEMPLATE_CONTENT = `${CSV_TEMPLATE_HEADERS.join(",")}
-"Example Agro Investments Ltd","Example Yield NG","organization","RC","1928374","","Agri-Tech Finance","Lagos","financial-investment-misconduct","2026-11-10","SEC Nigeria Cease-and-Desist Order Against Example Agro Investments Ltd","According to SEC Public Notice SEC/ENF/2026/091, Example Agro Investments Ltd solicited retail funds without statutory capital market registration.","Regulatory Notice","SEC Public Notice SEC/ENF/2026/091","https://sec.gov.ng/enforcement-notices/2026-091","https://archive.ph/2026.11.12/sec-091","verified_public_record","https://cdn.example.ng/logos/example-agro.png","","","https://cdn.example.ng/evidence/sec-notice-091.png","image"
+"Example Agro Investments Ltd","organization","SEC Nigeria Cease-and-Desist Order Against Example Agro Investments Ltd","According to SEC Public Notice SEC/ENF/2026/091, Example Agro Investments Ltd solicited retail funds without statutory capital market registration.","2026-11-10","https://sec.gov.ng/enforcement-notices/2026-091","Lagos","Financial & Investment","https://cdn.example.ng/logos/example-agro.png","https://cdn.example.ng/evidence/sec-notice-091.png"
 `;
 
 /**
- * Realistic 5-row sample Nigerian regulatory batch demonstrating:
- * - Row 1: Clean SEC statutory notice (new entity + hosted logo_url)
- * - Row 2: Clean FCCPC order matching EXISTING entity Crestline Homes (RC 1489204 -> CAC Exact Match!)
- * - Row 3: Clean BPP Public Procurement debarment notice (with missing archived_url -> Warning)
+ * Realistic 5-row sample Nigerian batch in the simplified 10-column format:
+ * - Row 1: Clean FCCPC order (new organization)
+ * - Row 2: Clean LASRERA advisory matching EXISTING entity Crestline Homes (Name Match)
+ * - Row 3: Clean BPP debarment notice (with social/forum link -> Source Warning)
  * - Row 4: Contains unredacted Nigerian mobile phone + 11-digit NIN -> NDPA 2023 Block (auto-redactable!)
- * - Row 5: Invalid state + missing source_url -> Hard Schema Block
+ * - Row 5: Invalid state + missing evidence_url -> Hard Schema Block
  */
 export const SAMPLE_BULK_CSV = `${CSV_TEMPLATE_HEADERS.join(",")}
-"NaijaFast Credit Technologies Ltd","NaijaFast Loan App","organization","RC","1882410","","Digital Money Lending","Federal / Nationwide","regulatory-statutory-sanctions","2026-10-18","FCCPC Permanent Delisting Order Against NaijaFast Credit Technologies Ltd Over Unauthorized Contact Scraping","In its Q4 2026 Digital Money Lenders Enforcement Bulletin, the Federal Competition and Consumer Protection Commission (FCCPC) permanently delisted NaijaFast Credit Technologies Ltd (RC 1882410) following verified NDPA 2023 privacy breaches.","Regulatory Notice","FCCPC Q4 2026 DML Watchlist","https://fccpc.gov.ng/dml-delisted-q4-2026","https://web.archive.org/web/20261019/fccpc.gov.ng/dml-q4","verified_public_record","","","","",""
-"Crestline Homes & Developments Ltd","Crestline Estates","organization","RC","1489204","","Real Estate & Property Development","Lagos","real-estate-property-defaults","2026-11-02","LASRERA Compliance Advisory Regarding Off-Plan Escrow Documentation for Crestline Homes & Developments Ltd","The Lagos State Real Estate Regulatory Authority (LASRERA) issued Compliance Notice LAS/2026/114 directing Crestline Homes & Developments Ltd (RC 1489204) to submit updated off-plan escrow reconciliation schedules within 21 days.","Regulatory Notice","LASRERA Public Advisory LAS/2026/114","https://lasrera.lagosstate.gov.ng/advisories/2026-114","https://archive.ph/2026.11.04/lasrera-114","verified_public_record","","","","",""
-"Sahel Civil Works & Dredging Ltd","Sahel Contractors","organization","RC","1504921","","Civil Engineering & Public Works","FCT Abuja","public-procurement-governance","2026-09-27","Bureau of Public Procurement (BPP) Two-Year Debarment Notice Against Sahel Civil Works & Dredging Ltd","According to BPP Debarment Circular BPP/DEB/2026/08, Sahel Civil Works & Dredging Ltd was barred from federal contract bidding for 24 months after submitting falsified tax clearance documentation during a 2025 highway tender.","Regulatory Notice","BPP Debarment Circular BPP/DEB/2026/08","https://bpp.gov.ng/debarment-list/2026-08","","verified_public_record","","","","",""
-"Apex Solar & Inverter Solutions","Apex Solar Ikeja","organization","BN","3190442","","Solar & Electrical Supply","Lagos","contract-service-non-delivery","2026-11-19","Lagos Small Claims Court Restitution Order Against Apex Solar & Inverter Solutions Over Unfulfilled 5kVA Delivery","Lagos Magistrate Court (Small Claims Claim No. IKE/SC/402/2026) ordered restitution of ₦1,850,000 against Apex Solar & Inverter Solutions. Complainant contact 08035519824 and respondent NIN 48291038472 were cited in initial filing.","Court Judgment","Lagos Small Claims Judgment IKE/SC/402/2026","https://lagosjudiciary.gov.ng/small-claims/ike-402","https://archive.ph/2026.11.21/ike-402","verified_public_record","","","","",""
-"Unverified Street Vendor","Unknown","individual","","","","General Trade","UnknownState","contract-service-non-delivery","2026-12-01","Alleged scammer report without official filing","This scammer collected money without any verifiable court judgment or regulatory link attached to back it up.","Documentary Proof","WhatsApp Chat","","","reported_sourced","","","","",""
+"NaijaFast Credit Technologies Ltd","organization","FCCPC Permanent Delisting Order Against NaijaFast Credit Technologies Ltd Over Unauthorized Contact Scraping","In its Q4 2026 Digital Money Lenders Enforcement Bulletin, the Federal Competition and Consumer Protection Commission (FCCPC) permanently delisted NaijaFast Credit Technologies Ltd following verified NDPA 2023 privacy breaches.","2026-10-18","https://fccpc.gov.ng/dml-delisted-q4-2026","Federal / Nationwide","Regulatory Sanctions","",""
+"Crestline Homes & Developments Ltd","organization","LASRERA Compliance Advisory Regarding Off-Plan Escrow Documentation for Crestline Homes & Developments Ltd","The Lagos State Real Estate Regulatory Authority (LASRERA) issued Compliance Notice LAS/2026/114 directing Crestline Homes & Developments Ltd to submit updated off-plan escrow reconciliation schedules within 21 days.","2026-11-02","https://lasrera.lagosstate.gov.ng/advisories/2026-114","Lagos","Real Estate & Property","",""
+"Sahel Civil Works & Dredging Ltd","organization","Bureau of Public Procurement (BPP) Two-Year Debarment Notice Against Sahel Civil Works & Dredging Ltd","According to BPP Debarment Circular BPP/DEB/2026/08, Sahel Civil Works & Dredging Ltd was barred from federal contract bidding for 24 months after submitting falsified tax clearance documentation during a 2025 highway tender.","2026-09-27","https://www.nairaland.com/8804189/bpp-debarment-sahel","FCT Abuja","Public Procurement","",""
+"Apex Solar & Inverter Solutions","organization","Lagos Small Claims Court Restitution Order Against Apex Solar & Inverter Solutions Over Unfulfilled 5kVA Delivery","Lagos Magistrate Court (Small Claims Claim No. IKE/SC/402/2026) ordered restitution of ₦1,850,000 against Apex Solar & Inverter Solutions. Complainant contact 08035519824 and respondent NIN 48291038472 were cited in initial filing.","2026-11-19","https://lagosjudiciary.gov.ng/small-claims/ike-402","Lagos","Contract & Non-Delivery","",""
+"Unverified Street Vendor","individual","Alleged scammer report without official filing","This scammer collected money without any verifiable court judgment or regulatory link attached to back it up.","2026-12-01","","UnknownState","Contract & Non-Delivery","",""
 `;

@@ -11,6 +11,7 @@ const CONTENT_SECURITY_POLICY = [
   `img-src 'self' ${SUPABASE_ORIGIN} https: data: blob:`,
   `media-src 'self' ${SUPABASE_ORIGIN} https: blob:`,
   `connect-src 'self' ${SUPABASE_ORIGIN} wss://*.supabase.co`,
+  "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
