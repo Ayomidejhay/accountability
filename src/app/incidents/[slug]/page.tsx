@@ -121,8 +121,8 @@ export default function IncidentDossierPage() {
   };
 
   return (
-    <div className="max-w-[840px] mx-auto px-5 sm:px-6 py-10 sm:py-14 print-sheet">
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div className="max-w-[840px] mx-auto px-3 sm:px-6 py-8 sm:py-14 print-sheet">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-6">
         <Link
           href="/incidents"
           className="inline-flex items-center gap-1.5 text-[13.5px] text-[#615d59] hover:text-[#191918] transition-colors"
@@ -141,7 +141,7 @@ export default function IncidentDossierPage() {
       </div>
 
       {/* GENEROUS EDITORIAL DOSSIER SHEET */}
-      <article className="paper-card p-8 sm:p-12 space-y-11 animate-page-enter print-sheet">
+      <article className="paper-card p-5 sm:p-10 md:p-12 space-y-9 sm:space-y-11 animate-page-enter print-sheet">
         <PrintBriefHeader
           briefType="INCIDENT DOSSIER BRIEF"
           referenceCode={incident.dossierCode}
@@ -406,7 +406,7 @@ export default function IncidentDossierPage() {
               return (
               <div
                 key={ev.id}
-                className="print-avoid-break p-5 rounded-[10px] border border-black/[0.08] hover:border-black/[0.18] bg-[#ffffff] transition-colors duration-200 space-y-4"
+                className="print-avoid-break p-3.5 sm:p-5 rounded-[12px] border border-black/[0.08] hover:border-black/[0.18] bg-[#ffffff] transition-colors duration-200 space-y-3.5 sm:space-y-4"
               >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1.5 min-w-0">
@@ -626,7 +626,7 @@ export default function IncidentDossierPage() {
         {previewEvidence && (
           <div className="space-y-5">
             {hasDisplayableEvidenceMedia(previewEvidence) && (
-              <div className="p-3 rounded-[12px] bg-[#f6f5f4] border border-black/[0.07]">
+              <div className="p-2 sm:p-3 rounded-[12px] bg-[#f6f5f4] border border-black/[0.07]">
                 <ResolvedEvidenceMedia
                   item={previewEvidence}
                   maxHeightClass="max-h-[54vh]"

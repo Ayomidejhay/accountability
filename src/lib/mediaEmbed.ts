@@ -21,6 +21,8 @@ export interface DetectedMediaEmbed {
   /** Original sanitized external URL */
   originalUrl: string | null;
   label: string;
+  /** True for vertical/portrait video embeds like Instagram Reels or TikTok */
+  isVertical?: boolean;
   /** True when the URL is a known shortlink (vm.tiktok.com, vt.tiktok.com, fb.watch) that can be expanded via /api/resolve-media */
   needsShortlinkResolve?: boolean;
 }
@@ -46,6 +48,7 @@ export function isVideoLikeEmbedKind(kind: MediaEmbedKind): boolean {
     kind === "youtube" ||
     kind === "vimeo" ||
     kind === "tiktok" ||
+    kind === "instagram" ||
     kind === "facebook_video"
   );
 }
@@ -332,6 +335,7 @@ export function detectMediaEmbed(
           renderUrl: `https://www.tiktok.com/embed/v2/${tiktokId}`,
           originalUrl: safeExternal,
           label: "TikTok Video",
+          isVertical: true,
         };
       }
 
@@ -342,6 +346,7 @@ export function detectMediaEmbed(
           renderUrl: `https://www.instagram.com/${insta.kind}/${insta.code}/embed/`,
           originalUrl: safeExternal,
           label: insta.kind === "reel" ? "Instagram Reel" : "Instagram Post",
+          isVertical: insta.kind === "reel" || insta.kind === "tv",
         };
       }
 

@@ -994,7 +994,7 @@ function SubmitRecordContent() {
 
             {/* Instant Live Preview for YouTube, Vimeo, TikTok, Instagram, Facebook, X, Drive, & direct image/video URLs */}
             {isDisplayableEmbedKind(liveUrlEmbed.kind) && (
-              <div className="p-3.5 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] space-y-2.5 animate-page-enter">
+              <div className="p-2.5 sm:p-3.5 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] space-y-2.5 animate-page-enter">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0075de]">
                     Live {liveUrlEmbed.label} Preview

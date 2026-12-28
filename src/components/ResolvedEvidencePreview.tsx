@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ExternalLink, FileText, Loader2 } from "lucide-react";
 import type { EvidenceItem } from "@/types/registry";
 import { getFreshEvidenceUrl } from "@/lib/supabase/storage";
@@ -94,7 +94,7 @@ export function hasDisplayableEvidenceMedia(item: EvidenceItem): boolean {
 
 /**
  * Returns true if an EvidenceItem represents playable video (uploaded file, direct MP4/WebM URL,
- * YouTube, Vimeo, TikTok, or Facebook Video).
+ * YouTube, Vimeo, TikTok, Instagram Reel, or Facebook Video).
  */
 export function isPlayableVideoEvidence(item: EvidenceItem): boolean {
   if (
@@ -121,17 +121,105 @@ function EmbedFooterBar({
 }) {
   if (!originalUrl) return null;
   return (
-    <div className="px-3.5 py-2 bg-[#faf9f8] border-t border-black/[0.06] flex items-center justify-between gap-2 text-[11.5px] text-[#706c67]">
-      <span className="font-medium text-[#42403d]">{label}</span>
+    <div className="px-3.5 py-2.5 bg-[#faf9f8] border-t border-black/[0.06] flex items-center justify-between gap-2 text-[11.5px] text-[#706c67]">
+      <span className="font-medium text-[#42403d] truncate">{label}</span>
       <a
         href={originalUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-[#0075de] hover:underline shrink-0"
+        className="inline-flex items-center gap-1 text-[#0075de] font-medium hover:underline shrink-0"
       >
         <span>Open original</span>
         <ExternalLink className="w-3 h-3" />
       </a>
+    </div>
+  );
+}
+
+/**
+ * Renders third-party social iframes (Instagram, TikTok, Facebook, X) at their
+ * clean minimum native width and smoothly scales them down proportionally on narrow
+ * mobile screens — eliminating clipped buttons, double scrollbars, and dead whitespace.
+ */
+function ScaledSocialEmbed({
+  src,
+  title,
+  label,
+  originalUrl,
+  naturalWidth,
+  naturalHeight,
+  maxDisplayWidth,
+  bgClass = "bg-[#ffffff]",
+  allow = "autoplay; encrypted-media; picture-in-picture; fullscreen",
+}: {
+  src: string;
+  title: string;
+  label: string;
+  originalUrl: string | null;
+  naturalWidth: number;
+  naturalHeight: number;
+  maxDisplayWidth: number;
+  bgClass?: string;
+  allow?: string;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [measuredWidth, setMeasuredWidth] = useState<number>(naturalWidth);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const w = el.getBoundingClientRect().width;
+      if (w > 0) setMeasuredWidth(w);
+    };
+
+    update();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  // Scale down cleanly when mobile container is narrower than the embed's native width
+  const effectiveRenderWidth = Math.max(naturalWidth, Math.min(measuredWidth, maxDisplayWidth));
+  const scale =
+    measuredWidth > 0 && measuredWidth < naturalWidth
+      ? measuredWidth / naturalWidth
+      : 1;
+  const scaledHeight = Math.round(naturalHeight * scale);
+
+  return (
+    <div
+      className="w-full mx-auto rounded-[14px] overflow-hidden border border-black/[0.09] bg-[#ffffff] shadow-[0_2px_12px_-6px_rgba(25,25,24,0.08)]"
+      style={{ maxWidth: `${maxDisplayWidth}px` }}
+    >
+      <div
+        ref={containerRef}
+        className={`relative w-full overflow-hidden ${bgClass}`}
+        style={{ height: `${scaledHeight}px` }}
+      >
+        <iframe
+          src={src}
+          title={title}
+          allow={allow}
+          allowFullScreen
+          loading="lazy"
+          scrolling="no"
+          referrerPolicy="strict-origin-when-cross-origin"
+          style={{
+            width: `${effectiveRenderWidth}px`,
+            height: `${naturalHeight}px`,
+            transform: scale < 1 ? `scale(${scale})` : undefined,
+            transformOrigin: "top left",
+          }}
+          className="border-0 block"
+        />
+      </div>
+      <EmbedFooterBar label={label} originalUrl={originalUrl} />
     </div>
   );
 }
@@ -159,7 +247,7 @@ export function ResolvedEvidenceMedia({
 
   if (loading && !detected.renderUrl) {
     return (
-      <div className="p-6 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] flex items-center justify-center gap-2 text-[12.5px] text-[#706c67]">
+      <div className="p-6 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] flex items-center justify-center gap-2 text-[12.5px] text-[#706c67]">
         <Loader2 className="w-4 h-4 animate-spin text-[#0075de]" />
         <span>
           {item.storagePath
@@ -170,12 +258,11 @@ export function ResolvedEvidenceMedia({
     );
   }
 
-  // If a shortlink (e.g. vm.tiktok.com) could not resolve to an ID, show clean open link
   if (detected.needsShortlinkResolve && !detected.renderUrl && detected.originalUrl) {
     return (
-      <div className="p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-[#615d59]">
+      <div className="p-4 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-[#615d59]">
         <span>
-          <strong className="text-[#191918]">{detected.label}</strong> — short link could not be expanded automatically. Paste the full video URL or open directly:
+          <strong className="text-[#191918]">{detected.label}</strong> — open directly to view this short link:
         </span>
         <a
           href={detected.originalUrl}
@@ -193,7 +280,7 @@ export function ResolvedEvidenceMedia({
 
   if (detected.kind === "pdf") {
     return (
-      <div className="p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <FileText className="w-4 h-4 text-[#615d59] shrink-0" />
           <span className="font-mono text-[12px] text-[#191918] truncate">
@@ -213,15 +300,14 @@ export function ResolvedEvidenceMedia({
     );
   }
 
-  // Widescreen iframe embeds: YouTube, Vimeo, Facebook Video, Google Drive
+  // Native responsive 16:9 embeds: YouTube, Vimeo, Google Drive
   if (
     detected.kind === "youtube" ||
     detected.kind === "vimeo" ||
-    detected.kind === "facebook_video" ||
     detected.kind === "google_drive"
   ) {
     return (
-      <div className="rounded-[11px] overflow-hidden border border-black/[0.09] bg-[#ffffff]">
+      <div className="rounded-[14px] overflow-hidden border border-black/[0.09] bg-[#ffffff] shadow-[0_2px_12px_-6px_rgba(25,25,24,0.08)]">
         <div className="aspect-video w-full bg-[#191918]">
           <iframe
             src={detected.renderUrl}
@@ -230,7 +316,7 @@ export function ResolvedEvidenceMedia({
             allowFullScreen
             loading="lazy"
             referrerPolicy="strict-origin-when-cross-origin"
-            className="w-full h-full border-0"
+            className="w-full h-full border-0 block"
           />
         </div>
         <EmbedFooterBar label={detected.label} originalUrl={detected.originalUrl} />
@@ -238,83 +324,83 @@ export function ResolvedEvidenceMedia({
     );
   }
 
-  // Vertical video embed: TikTok
+  // Facebook Video (Facebook plugin uses fixed pixel width=560 -> scale proportionally on mobile!)
+  if (detected.kind === "facebook_video") {
+    return (
+      <ScaledSocialEmbed
+        src={detected.renderUrl}
+        title={item.title || "Facebook Video"}
+        label={detected.label}
+        originalUrl={detected.originalUrl}
+        naturalWidth={560}
+        naturalHeight={315}
+        maxDisplayWidth={640}
+        bgClass="bg-[#191918]"
+      />
+    );
+  }
+
+  // TikTok (natural 340×600 vertical player -> scales cleanly with zero scrollbars on mobile)
   if (detected.kind === "tiktok") {
     return (
-      <div className="rounded-[11px] overflow-hidden border border-black/[0.09] bg-[#ffffff] max-w-[360px] mx-auto">
-        <div className="w-full h-[560px] bg-[#191918]">
-          <iframe
-            src={detected.renderUrl}
-            title={item.title || "TikTok Video"}
-            allow="encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            className="w-full h-full border-0"
-          />
-        </div>
-        <EmbedFooterBar label={detected.label} originalUrl={detected.originalUrl} />
-      </div>
+      <ScaledSocialEmbed
+        src={detected.renderUrl}
+        title={item.title || "TikTok Video"}
+        label={detected.label}
+        originalUrl={detected.originalUrl}
+        naturalWidth={340}
+        naturalHeight={600}
+        maxDisplayWidth={360}
+        bgClass="bg-[#191918]"
+      />
     );
   }
 
-  // Instagram Reel / Post embed
+  // Instagram Reel / Post (Instagram requires >= 326px wide; render at 360px & scale smoothly on narrow phones)
   if (detected.kind === "instagram") {
     return (
-      <div className="rounded-[11px] overflow-hidden border border-black/[0.09] bg-[#ffffff] max-w-[440px] mx-auto">
-        <div className="w-full h-[540px] bg-[#ffffff]">
-          <iframe
-            src={detected.renderUrl}
-            title={item.title || detected.label}
-            allow="encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            className="w-full h-full border-0"
-          />
-        </div>
-        <EmbedFooterBar label={detected.label} originalUrl={detected.originalUrl} />
-      </div>
+      <ScaledSocialEmbed
+        src={detected.renderUrl}
+        title={item.title || detected.label}
+        label={detected.label}
+        originalUrl={detected.originalUrl}
+        naturalWidth={360}
+        naturalHeight={detected.isVertical ? 580 : 500}
+        maxDisplayWidth={420}
+        bgClass="bg-[#ffffff]"
+      />
     );
   }
 
-  // X / Twitter Post (supports inline X videos & photos)
+  // X / Twitter Post (supports inline X videos & photos, cleanly scaled on mobile)
   if (detected.kind === "x_post") {
     return (
-      <div className="rounded-[11px] overflow-hidden border border-black/[0.09] bg-[#ffffff] max-w-[540px] mx-auto">
-        <div className="w-full h-[480px] bg-[#ffffff]">
-          <iframe
-            src={detected.renderUrl}
-            title={item.title || "X / Twitter Post"}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            className="w-full h-full border-0"
-          />
-        </div>
-        <EmbedFooterBar label={detected.label} originalUrl={detected.originalUrl} />
-      </div>
+      <ScaledSocialEmbed
+        src={detected.renderUrl}
+        title={item.title || "X / Twitter Post"}
+        label={detected.label}
+        originalUrl={detected.originalUrl}
+        naturalWidth={380}
+        naturalHeight={500}
+        maxDisplayWidth={520}
+        bgClass="bg-[#ffffff]"
+      />
     );
   }
 
-  // Facebook Post / Photo embed
+  // Facebook Post / Photo (fixed width=500 plugin -> smoothly scales to fit mobile!)
   if (detected.kind === "facebook_post") {
     return (
-      <div className="rounded-[11px] overflow-hidden border border-black/[0.09] bg-[#ffffff] max-w-[520px] mx-auto">
-        <div className="w-full h-[460px] bg-[#ffffff]">
-          <iframe
-            src={detected.renderUrl}
-            title={item.title || "Facebook Post"}
-            allow="encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            className="w-full h-full border-0"
-          />
-        </div>
-        <EmbedFooterBar label={detected.label} originalUrl={detected.originalUrl} />
-      </div>
+      <ScaledSocialEmbed
+        src={detected.renderUrl}
+        title={item.title || "Facebook Post"}
+        label={detected.label}
+        originalUrl={detected.originalUrl}
+        naturalWidth={500}
+        naturalHeight={470}
+        maxDisplayWidth={520}
+        bgClass="bg-[#ffffff]"
+      />
     );
   }
 
@@ -322,7 +408,7 @@ export function ResolvedEvidenceMedia({
   if (detected.kind === "video") {
     if (mediaLoadError) {
       return detected.originalUrl ? (
-        <div className="p-3.5 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] flex items-center justify-between gap-3 text-[12.5px] text-[#615d59]">
+        <div className="p-3.5 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] flex items-center justify-between gap-3 text-[12.5px] text-[#615d59]">
           <span>This video host does not permit direct inline playback.</span>
           <a
             href={detected.originalUrl}
@@ -337,14 +423,14 @@ export function ResolvedEvidenceMedia({
     }
 
     return (
-      <div className="rounded-[10px] overflow-hidden border border-black/[0.1] bg-[#191918]">
+      <div className="rounded-[14px] overflow-hidden border border-black/[0.1] bg-[#191918] shadow-[0_2px_12px_-6px_rgba(25,25,24,0.12)]">
         <video
           src={detected.renderUrl}
           controls
           playsInline
           preload="metadata"
           onError={() => setMediaLoadError(true)}
-          className={`w-full ${maxHeightClass} object-contain`}
+          className={`w-full ${maxHeightClass} object-contain block`}
         />
       </div>
     );
@@ -353,7 +439,7 @@ export function ResolvedEvidenceMedia({
   // Image (uploaded, signed vault, or direct external image URL)
   if (mediaLoadError) {
     return detected.originalUrl ? (
-      <div className="p-3.5 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] flex items-center justify-between gap-3 text-[12.5px] text-[#615d59]">
+      <div className="p-3.5 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] flex items-center justify-between gap-3 text-[12.5px] text-[#615d59]">
         <span>External host blocked inline image preview.</span>
         <a
           href={detected.originalUrl}
@@ -368,13 +454,13 @@ export function ResolvedEvidenceMedia({
   }
 
   return (
-    <div className="rounded-[10px] overflow-hidden border border-black/[0.08] bg-[#f6f5f4] flex justify-center p-2">
+    <div className="rounded-[14px] overflow-hidden border border-black/[0.08] bg-[#f6f5f4] flex justify-center p-2 sm:p-3">
       <img
         src={detected.renderUrl}
         alt={item.title}
         loading="lazy"
         onError={() => setMediaLoadError(true)}
-        className={`${maxHeightClass} max-w-full object-contain rounded-[7px] bg-white`}
+        className={`${maxHeightClass} max-w-full object-contain rounded-[9px] bg-white`}
       />
     </div>
   );
