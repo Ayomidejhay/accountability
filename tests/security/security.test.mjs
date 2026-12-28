@@ -16,7 +16,7 @@ import {
   parseCsvText,
   validateImportRows,
 } from "../../src/lib/bulkImport.ts";
-import { detectMediaEmbed } from "../../src/lib/mediaEmbed.ts";
+import { detectMediaEmbed, isShortMediaLink } from "../../src/lib/mediaEmbed.ts";
 import {
   canAccessAdmin,
   canAccessDashboard,
@@ -260,7 +260,7 @@ test("Simplified 10-column CSV maps subject, headline, details, media and routes
   assert.equal(validated[1].status, "valid"); // evidence_media_url alone satisfies evidence requirement
 });
 
-test("Media embed resolver detects images, MP4/WebM, YouTube & Vimeo safely while blocking malicious URLs", () => {
+test("Media embed resolver detects images, MP4/WebM, YouTube, Vimeo, TikTok, Instagram, Facebook, X & Drive safely", () => {
   const yt = detectMediaEmbed("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
   assert.equal(yt.kind, "youtube");
   assert.equal(yt.renderUrl, "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0");
@@ -272,13 +272,47 @@ test("Media embed resolver detects images, MP4/WebM, YouTube & Vimeo safely whil
   assert.equal(vimeo.kind, "vimeo");
   assert.equal(vimeo.renderUrl, "https://player.vimeo.com/video/123456789");
 
+  const tiktok = detectMediaEmbed("https://www.tiktok.com/@channelstv/video/7345678901234567890");
+  assert.equal(tiktok.kind, "tiktok");
+  assert.equal(tiktok.renderUrl, "https://www.tiktok.com/embed/v2/7345678901234567890");
+
+  const tiktokShort = detectMediaEmbed("https://vm.tiktok.com/ZM6abcDEF/");
+  assert.equal(tiktokShort.kind, "tiktok");
+  assert.equal(tiktokShort.needsShortlinkResolve, true);
+  assert.equal(isShortMediaLink("https://vm.tiktok.com/ZM6abcDEF/"), true);
+
+  const instaReel = detectMediaEmbed("https://www.instagram.com/reel/C9xYz123AbC/");
+  assert.equal(instaReel.kind, "instagram");
+  assert.equal(instaReel.renderUrl, "https://www.instagram.com/reel/C9xYz123AbC/embed/");
+
+  const xPost = detectMediaEmbed("https://x.com/officialEFCC/status/1871234567890123456");
+  assert.equal(xPost.kind, "x_post");
+  assert.equal(
+    xPost.renderUrl,
+    "https://platform.twitter.com/embed/Tweet.html?id=1871234567890123456&theme=light&dnt=true"
+  );
+
+  const fbVideo = detectMediaEmbed("https://www.facebook.com/watch/?v=1234567890123");
+  assert.equal(fbVideo.kind, "facebook_video");
+  assert.ok(fbVideo.renderUrl?.startsWith("https://www.facebook.com/plugins/video.php?href="));
+
+  const drive = detectMediaEmbed("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWx/view");
+  assert.equal(drive.kind, "google_drive");
+  assert.equal(
+    drive.renderUrl,
+    "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWx/preview"
+  );
+
   const mp4 = detectMediaEmbed("https://cdn.example.ng/evidence/hearing.mp4");
   assert.equal(mp4.kind, "video");
 
   const img = detectMediaEmbed("https://cdn.example.ng/evidence/order.jpg");
   assert.equal(img.kind, "image");
 
-  // Malicious schemes & arbitrary untrusted iframe pages must NOT embed
+  const nairalandImg = detectMediaEmbed("https://www.nairaland.com/attachments/18923456_img_jpeg123");
+  assert.equal(nairalandImg.kind, "image");
+
+  // Malicious schemes, SSRF hosts & untrusted iframe pages must NOT embed or shortlink-resolve
   assert.equal(detectMediaEmbed("javascript:alert(1)").kind, "none");
   assert.equal(
     detectMediaEmbed("data:image/svg+xml,<svg onload=alert(1)>").kind,
@@ -289,4 +323,6 @@ test("Media embed resolver detects images, MP4/WebM, YouTube & Vimeo safely whil
     "none"
   );
   assert.equal(detectMediaEmbed("https://evil.example/embed/123").kind, "none");
+  assert.equal(isShortMediaLink("https://169.254.169.254/latest/meta-data"), false);
+  assert.equal(isShortMediaLink("https://evil.example/redirect"), false);
 });

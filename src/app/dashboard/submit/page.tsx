@@ -43,7 +43,11 @@ import { canAccessAdmin } from "@/data/rbac";
 import { ENTITY_TYPE_META, NIGERIAN_STATES } from "@/data/nigeria";
 import { checkSourceUrlCredibility } from "@/lib/sourceGuard";
 import { detectPiiHits } from "@/lib/bulkImport";
-import { detectMediaEmbed } from "@/lib/mediaEmbed";
+import {
+  detectMediaEmbed,
+  isDisplayableEmbedKind,
+  isVideoLikeEmbedKind,
+} from "@/lib/mediaEmbed";
 import { sanitizeExternalUrl } from "@/lib/security";
 import {
   uploadEntityMediaFile,
@@ -299,9 +303,7 @@ function SubmitRecordContent() {
         : selectedFile.isImage
           ? "image"
           : "document"
-      : detectedFromLink?.kind === "video" ||
-          detectedFromLink?.kind === "youtube" ||
-          detectedFromLink?.kind === "vimeo"
+      : detectedFromLink && isVideoLikeEmbedKind(detectedFromLink.kind)
         ? "video"
         : detectedFromLink?.kind === "image"
           ? "image"
@@ -320,7 +322,7 @@ function SubmitRecordContent() {
       mediaKind: inferredKind,
       previewUrl:
         previewUrl ||
-        (inferredKind === "image" || inferredKind === "video"
+        (detectedFromLink && isDisplayableEmbedKind(detectedFromLink.kind)
           ? cleanUrl || undefined
           : undefined),
       storagePath,
@@ -963,7 +965,7 @@ function SubmitRecordContent() {
                     type="url"
                     value={evUrl}
                     onChange={(e) => setEvUrl(e.target.value)}
-                    placeholder="https://punchng.com/... or https://efcc.gov.ng/..."
+                    placeholder="https://youtube.com/..., tiktok.com/..., x.com/..., facebook.com/..., or image/article URL"
                     className="calm-input pl-9"
                   />
                 </div>
@@ -990,34 +992,30 @@ function SubmitRecordContent() {
               </div>
             )}
 
-            {/* Instant Live Preview when user pastes a direct image, video, YouTube, or Vimeo link */}
-            {liveUrlEmbed.renderUrl &&
-              (liveUrlEmbed.kind === "image" ||
-                liveUrlEmbed.kind === "video" ||
-                liveUrlEmbed.kind === "youtube" ||
-                liveUrlEmbed.kind === "vimeo") && (
-                <div className="p-3.5 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] space-y-2.5 animate-page-enter">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0075de]">
-                      Live {liveUrlEmbed.label} Preview
-                    </span>
-                    <span className="text-[11.5px] text-[#8a857f]">
-                      Will display &amp; play inline on the dossier
-                    </span>
-                  </div>
-                  <ResolvedEvidenceMedia
-                    item={{
-                      id: "live-link-preview",
-                      sourceType: "News Report",
-                      title: evLabel.trim() || liveUrlEmbed.label,
-                      sourceUrl: liveUrlEmbed.originalUrl || evUrl.trim(),
-                      piiRedacted: false,
-                      createdAt: "",
-                    }}
-                    maxHeightClass="max-h-[280px]"
-                  />
+            {/* Instant Live Preview for YouTube, Vimeo, TikTok, Instagram, Facebook, X, Drive, & direct image/video URLs */}
+            {isDisplayableEmbedKind(liveUrlEmbed.kind) && (
+              <div className="p-3.5 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] space-y-2.5 animate-page-enter">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0075de]">
+                    Live {liveUrlEmbed.label} Preview
+                  </span>
+                  <span className="text-[11.5px] text-[#8a857f]">
+                    Will display &amp; play inline on the dossier
+                  </span>
                 </div>
-              )}
+                <ResolvedEvidenceMedia
+                  item={{
+                    id: `live-link-${evUrl.trim()}`,
+                    sourceType: "News Report",
+                    title: evLabel.trim() || liveUrlEmbed.label,
+                    sourceUrl: liveUrlEmbed.originalUrl || evUrl.trim(),
+                    piiRedacted: false,
+                    createdAt: "",
+                  }}
+                  maxHeightClass="max-h-[300px]"
+                />
+              </div>
+            )}
 
             {/* File Dropzone: Document, Image, or Short Video */}
             <EvidenceDropzone

@@ -13,7 +13,7 @@ import {
   neutralizeCsvFormula,
   sanitizeExternalUrl,
 } from "@/lib/security";
-import { detectMediaEmbed } from "@/lib/mediaEmbed";
+import { detectMediaEmbed, isVideoLikeEmbedKind } from "@/lib/mediaEmbed";
 
 export interface RawImportRow {
   entity_name: string;
@@ -269,12 +269,7 @@ function inferHostedMedia(
   const pathPart = candidate.split("?")[0].split("#")[0].toLowerCase();
 
   const detected = detectMediaEmbed(candidate);
-  if (
-    explicit === "video" ||
-    detected.kind === "video" ||
-    detected.kind === "youtube" ||
-    detected.kind === "vimeo"
-  ) {
+  if (explicit === "video" || isVideoLikeEmbedKind(detected.kind)) {
     return {
       kind: "video",
       mime: pathPart.endsWith(".webm") ? "video/webm" : "video/mp4",
