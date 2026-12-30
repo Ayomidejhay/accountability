@@ -49,7 +49,7 @@ export const CATEGORIES: Category[] = [
     slug: "contract-service-non-delivery",
     description:
       "Documented breaches of commercial contracts, unfulfilled vendor milestones, contractor abandonment, and verified service defaults.",
-    accentColor: "#0075de",
+    accentColor: "#937B25",
     sortOrder: 1,
   },
   {
@@ -59,7 +59,7 @@ export const CATEGORIES: Category[] = [
     slug: "real-estate-property-defaults",
     description:
       "Unallocated estates, disputed land titles, off-plan housing non-delivery, and verified property agency misconduct.",
-    accentColor: "#b18164",
+    accentColor: "#8C6D46",
     sortOrder: 2,
   },
   {
@@ -69,7 +69,7 @@ export const CATEGORIES: Category[] = [
     slug: "financial-investment-misconduct",
     description:
       "Unlicensed investment schemes, cooperative defaults, unauthorized fund diversion, and capital market infractions.",
-    accentColor: "#e89d01",
+    accentColor: "#A66E14",
     sortOrder: 3,
   },
   {
@@ -79,7 +79,7 @@ export const CATEGORIES: Category[] = [
     slug: "employment-workplace-misconduct",
     description:
       "Official termination notices for verified breach of trust, unpaid statutory deductions, and National Industrial Court rulings.",
-    accentColor: "#62aef0",
+    accentColor: "#74601B",
     sortOrder: 4,
   },
   {
@@ -89,7 +89,7 @@ export const CATEGORIES: Category[] = [
     slug: "regulatory-statutory-sanctions",
     description:
       "Enforcement notices and disciplinary orders from FCCPC, SEC, CBN, NAFDAC, EFCC, NBA, MDCN, COREN, ICAN, and NIESV.",
-    accentColor: "#f64932",
+    accentColor: "#B43824",
     sortOrder: 5,
   },
   {
@@ -99,7 +99,7 @@ export const CATEGORIES: Category[] = [
     slug: "public-procurement-governance",
     description:
       "Audit queries, Bureau of Public Procurement debarments, unexecuted constituency or MDA contracts, and statutory compliance failures.",
-    accentColor: "#097fe8",
+    accentColor: "#635B4C",
     sortOrder: 6,
   },
   {
@@ -109,7 +109,7 @@ export const CATEGORIES: Category[] = [
     slug: "cybercrime-fraud-convictions",
     description:
       "Verified court convictions, EFCC/ICPC prosecutions, unauthorized banking API/system intrusions, and criminal restitution judgments.",
-    accentColor: "#191918",
+    accentColor: "#1F1B14",
     sortOrder: 7,
   },
 ];
@@ -130,36 +130,36 @@ export const ENTITY_TYPE_META: Record<
     shortLabel: "Individual",
     description:
       "Private citizens, independent vendors, rogue contractors, sole operators named in public notices or rulings.",
-    badgeBg: "#edf6fe",
-    badgeText: "#0b5ea8",
-    badgeBorder: "rgba(98, 174, 240, 0.35)",
+    badgeBg: "#F5ECDA",
+    badgeText: "#1F1B14",
+    badgeBorder: "rgba(147, 123, 37, 0.35)",
   },
   professional: {
     label: "Licensed Professional",
     shortLabel: "Licensed Professional",
     description:
       "Medical doctors, legal practitioners, engineers, accountants, pharmacists, and regulated specialists.",
-    badgeBg: "#f3f1fe",
-    badgeText: "#473599",
-    badgeBorder: "rgba(71, 53, 153, 0.22)",
+    badgeBg: "#EFE9DC",
+    badgeText: "#1F1B14",
+    badgeBorder: "rgba(31, 27, 20, 0.16)",
   },
   organization: {
     label: "Organization / Business",
     shortLabel: "Organization",
     description:
       "Limited liability companies, registered business names, startups, agencies, logistics firms, and developers.",
-    badgeBg: "#f6efe9",
-    badgeText: "#7a533b",
-    badgeBorder: "rgba(177, 129, 100, 0.32)",
+    badgeBg: "#E6D1A4",
+    badgeText: "#1F1B14",
+    badgeBorder: "rgba(147, 123, 37, 0.40)",
   },
   institution: {
     label: "Public Institution / NGO",
     shortLabel: "Public Institution",
     description:
       "Ministries, Departments & Agencies (MDAs), parastatals, educational institutions, associations, and foundations.",
-    badgeBg: "#f1f0ee",
-    badgeText: "#111111",
-    badgeBorder: "rgba(0, 0, 0, 0.14)",
+    badgeBg: "#F5F1E8",
+    badgeText: "#1F1B14",
+    badgeBorder: "rgba(31, 27, 20, 0.14)",
   },
 };
 
@@ -178,40 +178,40 @@ export const VERIFICATION_TIER_META: Record<
   verified_public_record: {
     label: "Verified Public Record",
     shortLabel: "Verified Record",
-    bg: "#e6f3fe",
-    text: "#0075de",
-    border: "rgba(0, 117, 222, 0.25)",
-    dot: "#097fe8",
+    bg: "#E6D1A4",
+    text: "#1F1B14",
+    border: "rgba(147, 123, 37, 0.40)",
+    dot: "#937B25",
     explanation:
       "Corroborated directly against a primary statutory filing, certified court judgment, or official regulatory sanction notice.",
   },
   reported_sourced: {
     label: "Reported / Sourced",
     shortLabel: "Reported / Sourced",
-    bg: "#fff6e0",
-    text: "#9a6700",
-    border: "rgba(232, 157, 1, 0.3)",
-    dot: "#e89d01",
+    bg: "#F5ECDA",
+    text: "#1F1B14",
+    border: "rgba(166, 110, 20, 0.35)",
+    dot: "#A66E14",
     explanation:
       "Anchored to reputable investigative journalism, verified corporate disclaimers, or multi-party documentary filings.",
   },
   disputed_response_attached: {
     label: "Disputed — Response Attached",
     shortLabel: "Disputed — Response",
-    bg: "#fff0ed",
-    text: "#b82510",
-    border: "rgba(246, 73, 50, 0.25)",
-    dot: "#f64932",
+    bg: "#FDF2F0",
+    text: "#8F2A1A",
+    border: "rgba(180, 56, 36, 0.28)",
+    dot: "#B43824",
     explanation:
       "The named party has submitted a verified Right of Reply or pending appeal statement, published inline in full.",
   },
   resolved_settled: {
     label: "Resolved / Settled",
     shortLabel: "Resolved / Settled",
-    bg: "#f1f0ee",
-    text: "#111111",
-    border: "rgba(0, 0, 0, 0.14)",
-    dot: "#615d59",
+    bg: "#F5F1E8",
+    text: "#1F1B14",
+    border: "rgba(31, 27, 20, 0.14)",
+    dot: "#635B4C",
     explanation:
       "Documented restitution, regulatory compliance restoration, or court-recorded settlement has been confirmed.",
   },

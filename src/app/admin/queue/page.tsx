@@ -168,31 +168,31 @@ export default function ModerationQueuePage() {
       <div className="space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
               Editorial Verification Gate
             </p>
-            <h1 className="text-[26px] sm:text-[32px] font-semibold text-[#191918] tracking-[-0.025em]">
+            <h1 className="text-[26px] sm:text-[32px] font-semibold text-ink tracking-[-0.025em]">
               Split-Screen Moderation Queue ({pendingQueue.length})
             </h1>
           </div>
           <Link
             href="/incidents"
-            className="text-[13.5px] font-medium text-[#615d59] hover:text-[#191918]"
+            className="text-[13.5px] font-medium text-muted-stone hover:text-ink"
           >
             View Public Catalog →
           </Link>
         </header>
 
         {actionBanner && (
-          <div className="paper-card border-l-2 border-l-[#0075de] p-4 text-[13.5px] text-[#191918] flex items-center justify-between gap-3">
+          <div className="paper-card border-l-2 border-l-brand-gold p-4 text-[13.5px] text-ink flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#0075de] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-brand-gold-deep shrink-0" />
               {actionBanner}
             </span>
             <button
               type="button"
               onClick={() => setActionBanner("")}
-              className="text-[12px] text-[#706c67] underline cursor-pointer"
+              className="text-[12px] text-muted-stone underline cursor-pointer"
             >
               Dismiss
             </button>
@@ -201,11 +201,11 @@ export default function ModerationQueuePage() {
 
         {pendingQueue.length === 0 ? (
           <div className="paper-card p-12 text-center space-y-3">
-            <CheckCircle2 className="w-8 h-8 text-[#0075de] mx-auto" />
-            <h2 className="text-[20px] font-semibold text-[#191918]">
+            <CheckCircle2 className="w-8 h-8 text-brand-gold-deep mx-auto" />
+            <h2 className="text-[20px] font-semibold text-ink">
               Moderation queue is clear
             </h2>
-            <p className="text-[14.5px] text-[#615d59] max-w-md mx-auto">
+            <p className="text-[14.5px] text-muted-stone max-w-md mx-auto">
               All submitted dossiers have been reviewed. Switch to Contributor via the Role Panel to submit a new record and test the workflow.
             </p>
           </div>
@@ -221,20 +221,20 @@ export default function ModerationQueuePage() {
                     onClick={() => selectQueueItem(item.id)}
                     className={`p-3.5 sm:p-4 rounded-[10px] border text-left min-w-[235px] max-w-[300px] sm:min-w-[260px] sm:max-w-[340px] transition-colors cursor-pointer space-y-1 shrink-0 ${
                       selected
-                        ? "bg-[#ffffff] border-[#191918] ring-1 ring-[#191918]"
-                        : "bg-[#ffffff] border-black/[0.08] hover:border-black/[0.22]"
+                        ? "bg-surface border-ink ring-1 ring-ink"
+                        : "bg-surface border-black/[0.08] hover:border-black/[0.22]"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#8a857f]">
-                      <span className="font-mono text-[#42403d]">
+                    <div className="flex items-center justify-between gap-2 text-[11.5px] text-subtle-stone">
+                      <span className="font-mono text-ink-soft">
                         {item.dossierCode}
                       </span>
                       <span>{item.state}</span>
                     </div>
-                    <p className="text-[13.5px] font-semibold text-[#191918] truncate">
+                    <p className="text-[13.5px] font-semibold text-ink truncate">
                       {item.title}
                     </p>
-                    <p className="text-[12px] text-[#8a857f] truncate">
+                    <p className="text-[12px] text-subtle-stone truncate">
                       {item.submittedByLabel}
                     </p>
                   </button>
@@ -251,8 +251,8 @@ export default function ModerationQueuePage() {
                     onClick={() => setMobilePane("dossier")}
                     className={`py-2.5 px-3 rounded-[8px] text-[13px] font-medium transition-colors cursor-pointer ${
                       mobilePane === "dossier"
-                        ? "bg-[#191918] text-white"
-                        : "text-[#615d59] hover:text-[#191918]"
+                        ? "bg-ink text-white"
+                        : "text-muted-stone hover:text-ink"
                     }`}
                   >
                     Dossier Text
@@ -262,8 +262,8 @@ export default function ModerationQueuePage() {
                     onClick={() => setMobilePane("evidence")}
                     className={`py-2.5 px-3 rounded-[8px] text-[13px] font-medium transition-colors cursor-pointer ${
                       mobilePane === "evidence"
-                        ? "bg-[#191918] text-white"
-                        : "text-[#615d59] hover:text-[#191918]"
+                        ? "bg-ink text-white"
+                        : "text-muted-stone hover:text-ink"
                     }`}
                   >
                     Evidence &amp; Gate ({Object.values(checklist).filter(Boolean).length}/5)
@@ -280,30 +280,30 @@ export default function ModerationQueuePage() {
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-5 border-b border-black/[0.07]">
                     <div className="flex items-center gap-2.5">
                       <LifecycleStatusBadge status={activeIncident.status} />
-                      <span className="font-mono text-[12px] text-[#8a857f]">
+                      <span className="font-mono text-[12px] text-subtle-stone">
                         {activeIncident.dossierCode}
                       </span>
                     </div>
-                    <span className="text-[12.5px] text-[#8a857f]">
+                    <span className="text-[12.5px] text-subtle-stone">
                       Submitted {formatDateNG(activeIncident.updatedAt)} · {activeIncident.state}
                     </span>
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8a857f]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-subtle-stone">
                       Headline &amp; Category
                     </p>
-                    <h2 className="text-[21px] font-semibold text-[#191918] leading-snug">
+                    <h2 className="text-[21px] font-semibold text-ink leading-snug">
                       {activeIncident.title}
                     </h2>
-                    <p className="text-[13px] text-[#706c67]">
+                    <p className="text-[13px] text-muted-stone">
                       {getCategoryById(activeIncident.categoryId)?.name} · Incident:{" "}
                       {formatDateNG(activeIncident.incidentDate)}
                     </p>
                   </div>
 
                   <div className="space-y-2.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8a857f]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-subtle-stone">
                       Linked Entities
                     </p>
                     {activeIncident.entities.map((link) => {
@@ -316,18 +316,18 @@ export default function ModerationQueuePage() {
                       return (
                         <div
                           key={link.entityId}
-                          className="p-4 rounded-[9px] bg-[#faf9f8] border border-black/[0.07] space-y-2.5"
+                          className="p-4 rounded-[9px] bg-surface-tinted border border-black/[0.07] space-y-2.5"
                         >
                           <div className="flex items-start gap-3">
                             <EntityAvatar entity={ent} size="sm" showUnverified />
                             <div className="min-w-0 space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <EntityTypeBadge type={ent.entityType} />
-                                <span className="text-[14.5px] font-semibold text-[#191918]">
+                                <span className="text-[14.5px] font-semibold text-ink">
                                   {ent.name}
                                 </span>
                               </div>
-                              <p className="text-[12.5px] text-[#706c67]">
+                              <p className="text-[12.5px] text-muted-stone">
                                 {ent.primaryState}
                                 {ent.cacPrefix && ent.cacNumber
                                   ? ` · CAC ${ent.cacPrefix} ${ent.cacNumber}`
@@ -341,18 +341,18 @@ export default function ModerationQueuePage() {
 
                           {isPersonWithPhoto && (
                             <div className="pt-2.5 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                              <span className="text-[#615d59]">
+                              <span className="text-muted-stone">
                                 Portrait source:{" "}
-                                <strong className="font-medium text-[#191918]">
+                                <strong className="font-medium text-ink">
                                   {ent.photoSource || "Not stated"}
                                 </strong>{" "}
                                 ·{" "}
                                 {ent.photoVerified ? (
-                                  <span className="text-[#0075de] font-medium">
+                                  <span className="text-brand-gold-deep font-medium">
                                     Approved for public display
                                   </span>
                                 ) : (
-                                  <span className="text-[#b88214] font-medium">
+                                  <span className="text-status-warning font-medium">
                                     Hidden until approved
                                   </span>
                                 )}
@@ -367,7 +367,7 @@ export default function ModerationQueuePage() {
                                         `Approved public-record portrait for "${ent.name}".`
                                       );
                                     }}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-[#0075de] text-white text-[11.5px] font-medium cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-brand-gold-deep text-white text-[11.5px] font-medium cursor-pointer"
                                   >
                                     <UserCheck className="w-3 h-3" />
                                     Approve Portrait
@@ -381,7 +381,7 @@ export default function ModerationQueuePage() {
                                         `Reverted "${ent.name}" portrait to initials.`
                                       );
                                     }}
-                                    className="px-2.5 py-1 rounded-[6px] border border-black/[0.12] text-[#615d59] text-[11.5px] cursor-pointer"
+                                    className="px-2.5 py-1 rounded-[6px] border border-black/[0.12] text-muted-stone text-[11.5px] cursor-pointer"
                                   >
                                     Hide Portrait
                                   </button>
@@ -398,7 +398,7 @@ export default function ModerationQueuePage() {
                                       `Removed unverified portrait for "${ent.name}".`
                                     );
                                   }}
-                                  className="px-2.5 py-1 rounded-[6px] text-[#c43624] hover:underline text-[11.5px] cursor-pointer"
+                                  className="px-2.5 py-1 rounded-[6px] text-status-danger hover:underline text-[11.5px] cursor-pointer"
                                 >
                                   Remove
                                 </button>
@@ -412,38 +412,38 @@ export default function ModerationQueuePage() {
 
                   {activeIncident.judicialMetadata && (
                     <div className="space-y-2">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8a857f]">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-subtle-stone">
                         Judicial / Enforcement Metadata
                       </p>
-                      <div className="p-4 rounded-[9px] bg-[#faf9f8] border border-black/[0.07] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px]">
+                      <div className="p-4 rounded-[9px] bg-surface-tinted border border-black/[0.07] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px]">
                         {activeIncident.judicialMetadata.courtOrTribunal && (
                           <div>
-                            <span className="text-[#8a857f] block text-[11px]">Court / Tribunal</span>
-                            <span className="font-medium text-[#191918]">
+                            <span className="text-subtle-stone block text-[11px]">Court / Tribunal</span>
+                            <span className="font-medium text-ink">
                               {activeIncident.judicialMetadata.courtOrTribunal}
                             </span>
                           </div>
                         )}
                         {activeIncident.judicialMetadata.presidingOfficer && (
                           <div>
-                            <span className="text-[#8a857f] block text-[11px]">Presiding Officer</span>
-                            <span className="font-medium text-[#191918]">
+                            <span className="text-subtle-stone block text-[11px]">Presiding Officer</span>
+                            <span className="font-medium text-ink">
                               {activeIncident.judicialMetadata.presidingOfficer}
                             </span>
                           </div>
                         )}
                         {activeIncident.judicialMetadata.amountInvolved && (
                           <div>
-                            <span className="text-[#8a857f] block text-[11px]">Amount Involved</span>
-                            <span className="font-medium text-[#191918]">
+                            <span className="text-subtle-stone block text-[11px]">Amount Involved</span>
+                            <span className="font-medium text-ink">
                               {activeIncident.judicialMetadata.amountInvolved}
                             </span>
                           </div>
                         )}
                         {activeIncident.judicialMetadata.outcomeOrSentence && (
                           <div>
-                            <span className="text-[#8a857f] block text-[11px]">Outcome / Sentence</span>
-                            <span className="font-medium text-[#191918]">
+                            <span className="text-subtle-stone block text-[11px]">Outcome / Sentence</span>
+                            <span className="font-medium text-ink">
                               {activeIncident.judicialMetadata.outcomeOrSentence}
                             </span>
                           </div>
@@ -453,7 +453,7 @@ export default function ModerationQueuePage() {
                   )}
 
                   <div className="space-y-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8a857f]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-subtle-stone">
                       Factual Executive Summary
                     </p>
                     <p className="editorial-prose text-[16.5px]">
@@ -462,22 +462,22 @@ export default function ModerationQueuePage() {
                   </div>
 
                   <div className="space-y-3 pt-4 border-t border-black/[0.07]">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8a857f]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-subtle-stone">
                       Chronological Timeline ({activeIncident.timeline.length})
                     </p>
                     <div className="space-y-3">
                       {activeIncident.timeline.map((ev) => (
                         <div
                           key={ev.id}
-                          className="p-4 rounded-[9px] bg-[#faf9f8] border border-black/[0.06] space-y-1"
+                          className="p-4 rounded-[9px] bg-surface-tinted border border-black/[0.06] space-y-1"
                         >
-                          <p className="font-mono text-[11.5px] text-[#8a857f]">
+                          <p className="font-mono text-[11.5px] text-subtle-stone">
                             {formatDateNG(ev.date)}
                           </p>
-                          <p className="text-[14px] font-semibold text-[#191918]">
+                          <p className="text-[14px] font-semibold text-ink">
                             {ev.title}
                           </p>
-                          <p className="text-[13px] text-[#615d59]">
+                          <p className="text-[13px] text-muted-stone">
                             {ev.description}
                           </p>
                         </div>
@@ -495,14 +495,14 @@ export default function ModerationQueuePage() {
                   {/* Evidence Inspector */}
                   <div className="paper-card p-5 sm:p-6 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-[14.5px] font-semibold text-[#191918] flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-[#8a857f]" />
+                      <h3 className="text-[14.5px] font-semibold text-ink flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-subtle-stone" />
                         Evidence ({activeIncident.evidence.length})
                       </h3>
                       <button
                         type="button"
                         onClick={handleApplyPiiRedaction}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#191918] text-white hover:bg-[#333330] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-ink text-white hover:bg-ink-soft cursor-pointer"
                       >
                         <Sparkles className="w-3 h-3" />
                         Run NDPA Redaction
@@ -513,28 +513,28 @@ export default function ModerationQueuePage() {
                       {activeIncident.evidence.map((ev) => (
                         <div
                           key={ev.id}
-                          className="p-4 rounded-[9px] bg-[#faf9f8] border border-black/[0.07] space-y-2.5"
+                          className="p-4 rounded-[9px] bg-surface-tinted border border-black/[0.07] space-y-2.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
-                            <span className="inline-flex items-center gap-1.5 font-medium text-[#42403d]">
+                            <span className="inline-flex items-center gap-1.5 font-medium text-ink-soft">
                               {ev.sourceType}
                               {isPlayableVideoEvidence(ev) && (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#ffffff] border border-black/[0.08] text-[10.5px] text-[#191918]">
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface border border-black/[0.08] text-[10.5px] text-ink">
                                   <Film className="w-2.5 h-2.5" /> Video
                                 </span>
                               )}
                             </span>
                             {ev.piiRedacted ? (
-                              <span className="inline-flex items-center gap-1 text-[#0075de] font-medium">
+                              <span className="inline-flex items-center gap-1 text-brand-gold-deep font-medium">
                                 <Lock className="w-3 h-3" /> PII Redacted
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[#c84b31] font-medium">
+                              <span className="inline-flex items-center gap-1 text-status-danger font-medium">
                                 <AlertCircle className="w-3 h-3" /> Unredacted PII
                               </span>
                             )}
                           </div>
-                          <p className="text-[13.5px] font-semibold text-[#191918]">
+                          <p className="text-[13.5px] font-semibold text-ink">
                             {ev.title}
                           </p>
                           {hasDisplayableEvidenceMedia(ev) && (
@@ -544,7 +544,7 @@ export default function ModerationQueuePage() {
                             />
                           )}
                           {ev.documentExcerpt && (
-                            <p className="p-3 rounded-[7px] bg-[#ffffff] border border-black/[0.07] font-mono text-[11.5px] text-[#42403d] leading-relaxed">
+                            <p className="p-3 rounded-[7px] bg-surface border border-black/[0.07] font-mono text-[11.5px] text-ink-soft leading-relaxed">
                               {ev.documentExcerpt}
                             </p>
                           )}
@@ -556,7 +556,7 @@ export default function ModerationQueuePage() {
                                   href={safeSource}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[#0075de] hover:underline"
+                                  className="inline-flex items-center gap-1 text-brand-gold-deep hover:underline"
                                 >
                                   <ExternalLink className="w-3 h-3" /> Live Source
                                 </a>
@@ -569,7 +569,7 @@ export default function ModerationQueuePage() {
                                   href={safeArchive}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[#706c67] hover:underline"
+                                  className="inline-flex items-center gap-1 text-muted-stone hover:underline"
                                 >
                                   <Archive className="w-3 h-3" /> Archive
                                 </a>
@@ -580,7 +580,7 @@ export default function ModerationQueuePage() {
                             const check = checkSourceUrlCredibility(ev.sourceUrl);
                             if (!check.isSecondaryForum) return null;
                             return (
-                              <div className="p-2.5 rounded-[7px] bg-[#ffffff] border border-black/[0.09] border-l-2 border-l-[#b88214] text-[11.5px] text-[#534f4b]">
+                              <div className="p-2.5 rounded-[7px] bg-surface border border-black/[0.09] border-l-2 border-l-status-warning text-[11.5px] text-ink-soft">
                                 <strong>Source Caution:</strong> {check.warningMessage}
                               </div>
                             );
@@ -594,20 +594,20 @@ export default function ModerationQueuePage() {
                   <div className="paper-card p-5 sm:p-6 space-y-5">
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-[14.5px] font-semibold text-[#191918] flex items-center gap-2">
-                          <ShieldCheck className="w-4 h-4 text-[#0075de]" />
+                        <h3 className="text-[14.5px] font-semibold text-ink flex items-center gap-2">
+                          <ShieldCheck className="w-4 h-4 text-brand-gold-deep" />
                           Pre-Publish Checklist
                         </h3>
-                        <span className="font-mono text-[12px] text-[#8a857f]">
+                        <span className="font-mono text-[12px] text-subtle-stone">
                           {Object.values(checklist).filter(Boolean).length}/5
                         </span>
                       </div>
-                      <div className="h-1 rounded-full bg-[#f1f0ee] overflow-hidden">
+                      <div className="h-1 rounded-full bg-surface-tinted overflow-hidden">
                         <div
                           className="h-full rounded-full transition-all duration-300 ease-out"
                           style={{
                             width: `${(Object.values(checklist).filter(Boolean).length / 5) * 100}%`,
-                            backgroundColor: allChecklistDone ? "#0075de" : "#191918",
+                            backgroundColor: allChecklistDone ? "#937B25" : "#1F1B14",
                           }}
                         />
                       </div>
@@ -623,7 +623,7 @@ export default function ModerationQueuePage() {
                       ].map((item) => (
                         <label
                           key={item.key}
-                          className="flex items-start gap-2.5 p-3 rounded-[8px] bg-[#faf9f8] hover:bg-[#f3f2ef] cursor-pointer text-[13px] transition-colors"
+                          className="flex items-start gap-2.5 p-3 rounded-[8px] bg-surface-tinted hover:bg-surface-tinted cursor-pointer text-[13px] transition-colors"
                         >
                           <input
                             type="checkbox"
@@ -634,9 +634,9 @@ export default function ModerationQueuePage() {
                                 [item.key]: e.target.checked,
                               }))
                             }
-                            className="mt-0.5 accent-[#0075de]"
+                            className="mt-0.5 accent-brand-gold"
                           />
-                          <span className="text-[#191918]">{item.label}</span>
+                          <span className="text-ink">{item.label}</span>
                         </label>
                       ))}
                     </div>
@@ -654,7 +654,7 @@ export default function ModerationQueuePage() {
                     />
 
                     <div>
-                      <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                      <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                         Moderator Note (for Revision or Rejection)
                       </label>
                       <textarea
@@ -671,7 +671,7 @@ export default function ModerationQueuePage() {
                         type="button"
                         disabled={!allChecklistDone}
                         onClick={handleApprove}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-40 cursor-pointer"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover disabled:opacity-40 cursor-pointer"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         <span>
@@ -685,15 +685,15 @@ export default function ModerationQueuePage() {
                         <button
                           type="button"
                           onClick={handleRequestChanges}
-                          className="calm-press inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[8px] bg-[#ffffff] text-[#191918] border border-black/[0.14] text-[13px] font-medium hover:bg-[#f6f5f4] cursor-pointer"
+                          className="calm-press inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[8px] bg-surface text-ink border border-black/[0.14] text-[13px] font-medium hover:bg-canvas cursor-pointer"
                         >
-                          <AlertCircle className="w-3.5 h-3.5 text-[#b88214]" />
+                          <AlertCircle className="w-3.5 h-3.5 text-status-warning" />
                           Request Changes
                         </button>
                         <button
                           type="button"
                           onClick={handleReject}
-                          className="calm-press inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[8px] bg-[#ffffff] text-[#c43624] border border-[#c43624]/30 text-[13px] font-medium hover:bg-[#faf5f4] cursor-pointer"
+                          className="calm-press inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[8px] bg-surface text-status-danger border border-[#c43624]/30 text-[13px] font-medium hover:bg-[#faf5f4] cursor-pointer"
                         >
                           <XCircle className="w-3.5 h-3.5" />
                           Reject
@@ -704,7 +704,7 @@ export default function ModerationQueuePage() {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(activeIncident)}
-                          className="calm-press w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] bg-[#fdf4f3] text-[#c43624] border border-[#c43624]/20 text-[12.5px] font-medium hover:bg-[#fae7e4] cursor-pointer"
+                          className="calm-press w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] bg-[#fdf4f3] text-status-danger border border-[#c43624]/20 text-[12.5px] font-medium hover:bg-[#fae7e4] cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           Super Admin: Delete Record Permanently

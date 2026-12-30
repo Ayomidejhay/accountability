@@ -96,12 +96,12 @@ function DisputeFormContent() {
     return (
       <div className="max-w-[720px] mx-auto px-5 py-16">
         <div className="paper-card p-8 sm:p-10 space-y-6">
-          <div className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[#0075de]">
+          <div className="inline-flex items-center gap-2 text-[12.5px] font-medium text-brand-gold-deep">
             <CheckCircle2 className="w-4 h-4" />
             Submission Logged for Editorial Review
           </div>
 
-          <h1 className="text-[28px] font-semibold text-[#191918] tracking-[-0.02em]">
+          <h1 className="text-[28px] font-semibold text-ink tracking-[-0.02em]">
             Your Right of Reply / Correction claim has been filed.
           </h1>
 
@@ -109,22 +109,22 @@ function DisputeFormContent() {
             Our Moderation Desk reviews every Right of Reply, PII redaction notice, and settlement update within 48 hours. Once verified against supporting documentation, your statement is published directly on the dossier.
           </p>
 
-          <div className="p-5 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] space-y-3 text-[14px]">
+          <div className="p-5 rounded-[10px] bg-surface-tinted border border-black/[0.07] space-y-3 text-[14px]">
             <div className="flex justify-between gap-4">
-              <span className="text-[#8a857f]">Tracking Reference</span>
-              <span className="font-mono font-semibold text-[#191918]">
+              <span className="text-subtle-stone">Tracking Reference</span>
+              <span className="font-mono font-semibold text-ink">
                 {submittedRecord.trackingCode}
               </span>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-[#8a857f]">Claim Type</span>
-              <span className="font-medium text-[#191918]">
+              <span className="text-subtle-stone">Claim Type</span>
+              <span className="font-medium text-ink">
                 {submittedRecord.claimType}
               </span>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-[#8a857f]">Submitted By</span>
-              <span className="text-[#191918]">
+              <span className="text-subtle-stone">Submitted By</span>
+              <span className="text-ink">
                 {submittedRecord.requesterName} ({submittedRecord.requesterEmail})
               </span>
             </div>
@@ -133,7 +133,7 @@ function DisputeFormContent() {
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <Link
               href="/incidents"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd]"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover"
             >
               Return to Public Catalog
               <ArrowRight className="w-4 h-4" />
@@ -145,7 +145,7 @@ function DisputeFormContent() {
                 setDetails("");
                 setProofFile(null);
               }}
-              className="px-4 py-2.5 rounded-[8px] text-[14px] font-medium border border-black/[0.14] text-[#191918] hover:bg-[#f6f5f4] cursor-pointer"
+              className="px-4 py-2.5 rounded-[8px] text-[14px] font-medium border border-black/[0.14] text-ink hover:bg-canvas cursor-pointer"
             >
               Submit Another Claim
             </button>
@@ -158,10 +158,10 @@ function DisputeFormContent() {
   return (
     <div className="max-w-[820px] mx-auto px-5 sm:px-6 py-12 space-y-9">
       <header className="space-y-3">
-        <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+        <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
           Open Access · No Login Required
         </p>
-        <h1 className="text-[32px] sm:text-[42px] font-semibold text-[#191918] tracking-[-0.028em] leading-[1.12]">
+        <h1 className="text-[32px] sm:text-[42px] font-semibold text-ink tracking-[-0.028em] leading-[1.12]">
           Public Dispute &amp; Right of Reply
         </h1>
         <p className="editorial-prose">
@@ -188,7 +188,7 @@ function DisputeFormContent() {
 
         {/* Claim Type Selector */}
         <div className="space-y-2.5">
-          <label className="block text-[12px] font-medium text-[#615d59]">
+          <label className="block text-[12px] font-medium text-muted-stone">
             Claim or Request Type *
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -201,14 +201,14 @@ function DisputeFormContent() {
                   onClick={() => setClaimType(ct.value)}
                   className={`text-left p-4 rounded-[10px] border transition-colors cursor-pointer ${
                     selected
-                      ? "bg-[#ffffff] border-[#191918] ring-1 ring-[#191918]"
-                      : "bg-[#faf9f8] border-black/[0.08] hover:border-black/[0.2]"
+                      ? "bg-surface border-ink ring-1 ring-ink"
+                      : "bg-surface-tinted border-black/[0.08] hover:border-black/[0.2]"
                   }`}
                 >
-                  <p className="text-[13.5px] font-semibold text-[#191918]">
+                  <p className="text-[13.5px] font-semibold text-ink">
                     {ct.value}
                   </p>
-                  <p className="text-[12.5px] text-[#706c67] mt-1 leading-relaxed">
+                  <p className="text-[12.5px] text-muted-stone mt-1 leading-relaxed">
                     {ct.desc}
                   </p>
                 </button>
@@ -220,7 +220,7 @@ function DisputeFormContent() {
         {/* Requester Info */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
-            <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+            <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
               Requester Full Name *
             </label>
             <input
@@ -233,7 +233,7 @@ function DisputeFormContent() {
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+            <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
               Capacity / Role *
             </label>
             <input
@@ -248,7 +248,7 @@ function DisputeFormContent() {
         </div>
 
         <div>
-          <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+          <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
             Official Correspondence Email *
           </label>
           <input
@@ -259,14 +259,14 @@ function DisputeFormContent() {
             placeholder="legal@organization.ng"
             className="calm-input"
           />
-          <p className="text-[12px] text-[#8a857f] mt-1.5">
+          <p className="text-[12px] text-subtle-stone mt-1.5">
             Used strictly for editorial verification and status updates. Never displayed publicly.
           </p>
         </div>
 
         {/* Detailed Statement */}
         <div>
-          <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+          <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
             Detailed Statement or Correction Basis *
           </label>
           <textarea
@@ -281,7 +281,7 @@ function DisputeFormContent() {
 
         {/* Supporting Proof Upload with Drag & Drop + Strict Validation */}
         <div className="space-y-2">
-          <label className="block text-[12px] font-medium text-[#615d59]">
+          <label className="block text-[12px] font-medium text-muted-stone">
             Supporting Proof Attachment (Optional · PDF, PNG, JPG, WebP up to 10 MB)
           </label>
           <EvidenceDropzone
@@ -294,8 +294,8 @@ function DisputeFormContent() {
           />
         </div>
 
-        <div className="p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] flex items-start gap-2.5 text-[12.5px] text-[#615d59]">
-          <ShieldCheck className="w-4 h-4 text-[#0075de] shrink-0 mt-0.5" />
+        <div className="p-4 rounded-[10px] bg-surface-tinted border border-black/[0.07] flex items-start gap-2.5 text-[12.5px] text-muted-stone">
+          <ShieldCheck className="w-4 h-4 text-brand-gold-deep shrink-0 mt-0.5" />
           <span>
             NDPA 2023 Safeguard: Urgent privacy redaction requests (NIN, BVN, home addresses, private phone numbers) are prioritized immediately.
           </span>
@@ -304,7 +304,7 @@ function DisputeFormContent() {
         <div className="flex justify-end pt-1">
           <button
             type="submit"
-            className="px-6 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] transition-colors cursor-pointer"
+            className="px-6 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover transition-colors cursor-pointer"
           >
             Submit Public Claim
           </button>
@@ -318,7 +318,7 @@ export default function DisputePage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-[820px] mx-auto px-5 py-14 text-[14px] text-[#8a857f]">
+        <div className="max-w-[820px] mx-auto px-5 py-14 text-[14px] text-subtle-stone">
           Loading dispute form...
         </div>
       }

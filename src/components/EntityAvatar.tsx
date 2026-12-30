@@ -100,7 +100,7 @@ export function EntityAvatar({
   if (!imageUrl) {
     return (
       <span
-        className={`inline-flex items-center justify-center bg-[#f4f3f1] border border-black/[0.07] text-[#57534e] font-medium tracking-[0.02em] select-none shrink-0 ${s.box} ${s.text} ${s.radius} ${className}`}
+        className={`inline-flex items-center justify-center bg-surface-tinted border border-[rgba(31,27,20,0.09)] text-ink-soft font-medium tracking-[0.02em] select-none shrink-0 ${s.box} ${s.text} ${s.radius} ${className}`}
         aria-hidden="true"
       >
         {getInitials(entity.name)}
@@ -138,11 +138,11 @@ export function EntityAvatar({
         }
         className={`group/avatar relative inline-flex items-center justify-center overflow-hidden shrink-0 ${
           hasLogo
-            ? `bg-[#ffffff] border border-black/[0.09] ${s.padding}`
-            : "bg-[#f4f3f1] border border-black/[0.1]"
+            ? `bg-surface border border-[rgba(31,27,20,0.1)] ${s.padding}`
+            : "bg-surface-tinted border border-[rgba(31,27,20,0.11)]"
         } ${s.box} ${s.radius} ${
           zoomable
-            ? "cursor-zoom-in transition-all duration-200 hover:border-black/[0.28] hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0075de]/40"
+            ? "cursor-zoom-in transition-all duration-200 hover:border-brand-gold/55 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-brand-gold/40"
             : ""
         } ${className}`}
         title={
@@ -170,7 +170,7 @@ export function EntityAvatar({
         {zoomable && size !== "xs" && (
           <span
             aria-hidden="true"
-            className="no-print absolute inset-0 bg-[#191918]/35 opacity-0 group-hover/avatar:opacity-100 transition-opacity duration-150 flex items-center justify-center text-white"
+            className="no-print absolute inset-0 bg-ink/35 opacity-0 group-hover/avatar:opacity-100 transition-opacity duration-150 flex items-center justify-center text-white"
           >
             <ZoomIn className={size === "lg" ? "w-4 h-4" : "w-3.5 h-3.5"} />
           </span>
@@ -188,7 +188,7 @@ export function EntityAvatar({
         subtitle={
           <span className="inline-flex items-center gap-1.5">
             {hasPortrait && entity.photoVerified && (
-              <ShieldCheck className="w-3.5 h-3.5 text-[#0075de] shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 text-brand-gold shrink-0" />
             )}
             <span>{subtitle}</span>
           </span>
@@ -196,8 +196,8 @@ export function EntityAvatar({
         flushBody
         footer={
           hasPortrait && entity.photoSource ? (
-            <p className="text-[12px] text-[#615d59]">
-              <span className="font-medium text-[#191918]">Source:</span>{" "}
+            <p className="text-[12px] text-muted-stone">
+              <span className="font-medium text-ink">Source:</span>{" "}
               {entity.photoSource}
             </p>
           ) : undefined
@@ -205,7 +205,7 @@ export function EntityAvatar({
       >
         <div
           className={`p-6 sm:p-9 flex items-center justify-center min-h-[240px] ${
-            hasLogo ? "bg-[#ffffff]" : "bg-[#f3f2ef]"
+            hasLogo ? "bg-surface" : "bg-surface-tinted"
           }`}
         >
           <img

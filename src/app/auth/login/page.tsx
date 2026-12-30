@@ -133,7 +133,7 @@ function LoginFormContent() {
         <h1 className="text-[28px] font-semibold text-[#000000] tracking-[-0.025em] pt-2">
           Sign in to your account
         </h1>
-        <p className="text-[14px] text-[#615d59]">
+        <p className="text-[14px] text-muted-stone">
           Authenticated contributors and staff verify records with full accountability.
         </p>
       </div>
@@ -145,7 +145,7 @@ function LoginFormContent() {
             <button
               type="button"
               onClick={handleGoogleOAuth}
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-[8px] border border-black/[0.14] bg-[#ffffff] hover:bg-[#f6f5f4] text-[14px] font-medium text-[#111111] transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-[8px] border border-black/[0.14] bg-surface hover:bg-canvas text-[14px] font-medium text-ink transition-colors cursor-pointer"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path
@@ -170,7 +170,7 @@ function LoginFormContent() {
 
             <div className="relative flex items-center justify-center">
               <div className="border-t border-black/[0.08] w-full" />
-              <span className="bg-[#ffffff] px-3 text-[12px] text-[#757575] absolute">
+              <span className="bg-surface px-3 text-[12px] text-muted-stone absolute">
                 or with email
               </span>
             </div>
@@ -185,41 +185,41 @@ function LoginFormContent() {
           )}
 
           <div>
-            <label className="block text-[13px] font-medium text-[#111111] mb-1">
+            <label className="block text-[13px] font-medium text-ink mb-1">
               Email Address
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#757575] absolute left-3 top-3" />
+              <Mail className="w-4 h-4 text-muted-stone absolute left-3 top-3" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@organization.ng"
-                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-canvas border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-brand-gold"
               />
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-[13px] font-medium text-[#111111]">
+              <label className="text-[13px] font-medium text-ink">
                 Password
               </label>
               <Link
                 href="/auth/forgot-password"
-                className="text-[12px] font-medium text-[#0075de] hover:underline"
+                className="text-[12px] font-medium text-brand-gold-deep hover:underline"
               >
                 Forgot password?
               </Link>
             </div>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#757575] absolute left-3 top-3" />
+              <Lock className="w-4 h-4 text-muted-stone absolute left-3 top-3" />
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-canvas border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-brand-gold"
               />
             </div>
           </div>
@@ -227,7 +227,7 @@ function LoginFormContent() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-50 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover disabled:opacity-50 transition-colors cursor-pointer"
           >
             {loading ? (
               <>
@@ -246,7 +246,7 @@ function LoginFormContent() {
         {/* Demo Quick-Login Accounts (Strictly opt-in via NEXT_PUBLIC_ENABLE_DEMO_MODE=true) */}
         {process.env.NEXT_PUBLIC_ENABLE_DEMO_MODE === "true" && (
         <div className="pt-4 border-t border-black/[0.08] space-y-2.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#757575] flex items-center gap-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-stone flex items-center gap-1.5">
             <KeyRound className="w-3.5 h-3.5" />
             Quick Demo Sign-In (Mock Accounts)
           </p>
@@ -275,15 +275,15 @@ function LoginFormContent() {
                 key={acc.email}
                 type="button"
                 onClick={() => handleDemoPreset(acc.email, acc.role)}
-                className="w-full text-left px-3 py-2 rounded-[8px] bg-[#f6f5f4] hover:bg-[#e6f3fe]/70 border border-black/[0.06] flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                className="w-full text-left px-3 py-2 rounded-[8px] bg-canvas hover:bg-[#e6f3fe]/70 border border-black/[0.06] flex items-center justify-between gap-2 transition-colors cursor-pointer"
               >
                 <div>
                   <p className="text-[13px] font-medium text-[#000000]">
                     {acc.label}
                   </p>
-                  <p className="text-[11px] text-[#757575]">{acc.roleLabel}</p>
+                  <p className="text-[11px] text-muted-stone">{acc.roleLabel}</p>
                 </div>
-                <span className="text-[12px] font-medium text-[#0075de]">
+                <span className="text-[12px] font-medium text-brand-gold-deep">
                   Sign in →
                 </span>
               </button>
@@ -293,15 +293,15 @@ function LoginFormContent() {
         )}
       </div>
 
-      <p className="text-center text-[13px] text-[#615d59]">
+      <p className="text-center text-[13px] text-muted-stone">
         New to ClearRecord?{" "}
-        <Link href="/auth/register" className="text-[#0075de] font-medium hover:underline">
+        <Link href="/auth/register" className="text-brand-gold-deep font-medium hover:underline">
           Create a Contributor account
         </Link>
       </p>
 
-      <div className="flex items-center justify-center gap-1.5 text-[12px] text-[#757575]">
-        <ShieldCheck className="w-3.5 h-3.5 text-[#0075de]" />
+      <div className="flex items-center justify-center gap-1.5 text-[12px] text-muted-stone">
+        <ShieldCheck className="w-3.5 h-3.5 text-brand-gold-deep" />
         <span>Contributor identities remain private on published dossiers.</span>
       </div>
     </div>
@@ -312,7 +312,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center text-[#757575]">Loading sign-in…</div>
+        <div className="p-12 text-center text-muted-stone">Loading sign-in…</div>
       }
     >
       <LoginFormContent />

@@ -7,6 +7,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { CalmSelect } from "@/components/CalmSelect";
 import { CalmModal } from "@/components/CalmModal";
 import { DeleteRecordModal } from "@/components/DeleteRecordModal";
+import { MotionTabStrip } from "@/components/MotionPrimitives";
 import { useRegistry } from "@/context/RegistryContext";
 import {
   LifecycleStatusBadge,
@@ -96,17 +97,17 @@ export default function AdminIncidentsPage() {
       <div className="space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
               Full Dossier Lifecycle Management
             </p>
-            <h1 className="text-[26px] sm:text-[32px] font-semibold text-[#191918] tracking-[-0.025em]">
+            <h1 className="text-[26px] sm:text-[32px] font-semibold text-ink tracking-[-0.025em]">
               Incidents ({incidents.length})
             </h1>
           </div>
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Create Curated Dossier
@@ -114,60 +115,50 @@ export default function AdminIncidentsPage() {
         </header>
 
         {notice && (
-          <div className="paper-card border-l-2 border-l-[#0075de] p-4 text-[13.5px] text-[#191918] flex items-center justify-between">
+          <div className="paper-card border-l-2 border-l-brand-gold p-4 text-[13.5px] text-ink flex items-center justify-between">
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#0075de]" /> {notice}
+              <CheckCircle2 className="w-4 h-4 text-brand-gold-deep" /> {notice}
             </span>
             <button
               type="button"
               onClick={() => setNotice("")}
-              className="text-[12px] text-[#706c67] underline cursor-pointer"
+              className="text-[12px] text-muted-stone underline cursor-pointer"
             >
               Dismiss
             </button>
           </div>
         )}
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-          {[
+        <MotionTabStrip
+          layoutId="admin-incidents-status-tab"
+          activeValue={filterStatus}
+          onChange={setFilterStatus}
+          items={[
             { label: "All", value: "all" },
             { label: "Published", value: "approved_published" },
             { label: "Pending Review", value: "pending_review" },
             { label: "Changes Requested", value: "changes_requested" },
             { label: "Drafts", value: "draft" },
             { label: "Rejected", value: "rejected" },
-          ].map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              onClick={() => setFilterStatus(f.value)}
-              className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                filterStatus === f.value
-                  ? "bg-[#191918] text-white border-[#191918]"
-                  : "bg-[#ffffff] text-[#615d59] border-black/[0.09] hover:border-black/[0.22]"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+          ]}
+        />
 
         {/* Mobile Stacked Dossier Cards (< md) */}
         <div className="md:hidden space-y-3">
           {filtered.map((inc) => (
             <div key={inc.id} className="paper-card p-5 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[11.5px] text-[#8a857f]">
+                <span className="font-mono text-[11.5px] text-subtle-stone">
                   {inc.dossierCode} · {inc.state}
                 </span>
                 <LifecycleStatusBadge status={inc.status} />
               </div>
 
               <div className="space-y-1.5">
-                <p className="text-[15px] font-semibold text-[#191918] leading-snug">
+                <p className="text-[15px] font-semibold text-ink leading-snug">
                   {inc.title}
                 </p>
-                <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#8a857f]">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-subtle-stone">
                   <VerificationBadge tier={inc.verificationTier} compact />
                   <span>· {formatDateNG(inc.incidentDate)}</span>
                 </div>
@@ -177,9 +168,9 @@ export default function AdminIncidentsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href={`/incidents/${inc.slug}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] border border-black/[0.12] text-[12.5px] font-medium text-[#191918] hover:bg-[#f6f5f4]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] border border-black/[0.12] text-[12.5px] font-medium text-ink hover:bg-canvas"
                   >
-                    View <ExternalLink className="w-3 h-3 text-[#8a857f]" />
+                    View <ExternalLink className="w-3 h-3 text-subtle-stone" />
                   </Link>
                   {inc.status === "approved_published" &&
                     inc.verificationTier !== "resolved_settled" && (
@@ -193,7 +184,7 @@ export default function AdminIncidentsPage() {
                           );
                           setNotice(`Marked ${inc.dossierCode} as Resolved / Settled.`);
                         }}
-                        className="px-3 py-1.5 rounded-[7px] bg-[#f4f3f1] text-[12.5px] font-medium text-[#191918] hover:bg-[#e9e7e3] cursor-pointer"
+                        className="px-3 py-1.5 rounded-[7px] bg-surface-tinted text-[12.5px] font-medium text-ink hover:bg-surface-elevated cursor-pointer"
                       >
                         Mark Settled
                       </button>
@@ -205,7 +196,7 @@ export default function AdminIncidentsPage() {
                     type="button"
                     onClick={() => setDeleteTarget(inc)}
                     title="Super Admin: Delete record permanently"
-                    className="calm-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium text-[#c43624] bg-[#fdf4f3] border border-[#c43624]/18 hover:bg-[#fae7e4] cursor-pointer"
+                    className="calm-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium text-status-danger bg-[#fdf4f3] border border-[#c43624]/18 hover:bg-[#fae7e4] cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete</span>
@@ -227,7 +218,7 @@ export default function AdminIncidentsPage() {
         <div className="hidden md:block paper-card overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-black/[0.07] bg-[#faf9f8] text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+              <tr className="border-b border-black/[0.07] bg-surface-tinted text-[11px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
                 <th className="py-3.5 px-5">Dossier</th>
                 <th className="py-3.5 px-4">State</th>
                 <th className="py-3.5 px-4">Lifecycle</th>
@@ -237,16 +228,16 @@ export default function AdminIncidentsPage() {
             </thead>
             <tbody className="divide-y divide-black/[0.06] text-[13.5px]">
               {filtered.map((inc) => (
-                <tr key={inc.id} className="hover:bg-[#faf9f8]/70">
+                <tr key={inc.id} className="hover:bg-surface-tinted/70">
                   <td className="py-4 px-5 max-w-[360px]">
-                    <p className="font-mono text-[11.5px] text-[#8a857f]">
+                    <p className="font-mono text-[11.5px] text-subtle-stone">
                       {inc.dossierCode} · {formatDateNG(inc.incidentDate)}
                     </p>
-                    <p className="font-semibold text-[#191918] line-clamp-1 mt-0.5">
+                    <p className="font-semibold text-ink line-clamp-1 mt-0.5">
                       {inc.title}
                     </p>
                   </td>
-                  <td className="py-4 px-4 text-[#615d59] whitespace-nowrap">
+                  <td className="py-4 px-4 text-muted-stone whitespace-nowrap">
                     {inc.state}
                   </td>
                   <td className="py-4 px-4">
@@ -259,9 +250,9 @@ export default function AdminIncidentsPage() {
                     <div className="inline-flex items-center gap-2">
                       <Link
                         href={`/incidents/${inc.slug}`}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[7px] border border-black/[0.12] text-[12px] text-[#191918] hover:bg-[#f6f5f4]"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[7px] border border-black/[0.12] text-[12px] text-ink hover:bg-canvas"
                       >
-                        View <ExternalLink className="w-3 h-3 text-[#8a857f]" />
+                        View <ExternalLink className="w-3 h-3 text-subtle-stone" />
                       </Link>
                       {inc.status === "approved_published" &&
                         inc.verificationTier !== "resolved_settled" && (
@@ -275,7 +266,7 @@ export default function AdminIncidentsPage() {
                               );
                               setNotice(`Marked ${inc.dossierCode} as Resolved / Settled.`);
                             }}
-                            className="px-3 py-1.5 rounded-[7px] bg-[#f4f3f1] text-[12px] font-medium text-[#191918] hover:bg-[#e9e7e3] cursor-pointer"
+                            className="px-3 py-1.5 rounded-[7px] bg-surface-tinted text-[12px] font-medium text-ink hover:bg-surface-elevated cursor-pointer"
                           >
                             Mark Settled
                           </button>
@@ -285,7 +276,7 @@ export default function AdminIncidentsPage() {
                           type="button"
                           onClick={() => setDeleteTarget(inc)}
                           title="Super Admin: Delete record permanently"
-                          className="calm-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium text-[#c43624] hover:bg-[#fdf2f0] border border-transparent hover:border-[#c43624]/20 cursor-pointer"
+                          className="calm-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium text-status-danger hover:bg-[#fdf2f0] border border-transparent hover:border-[#c43624]/20 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Delete</span>
@@ -321,14 +312,14 @@ export default function AdminIncidentsPage() {
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="calm-press px-4 py-2 rounded-[9px] bg-[#ffffff] border border-black/[0.12] text-[13.5px] font-medium text-[#42403d] hover:bg-[#f6f5f4] cursor-pointer"
+                className="calm-press px-4 py-2 rounded-[9px] bg-surface border border-black/[0.12] text-[13.5px] font-medium text-ink-soft hover:bg-canvas cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 form="create-curated-dossier-form"
-                className="calm-press px-5 py-2 rounded-[9px] bg-[#0075de] text-white text-[13.5px] font-medium hover:bg-[#0063bd] cursor-pointer"
+                className="calm-press px-5 py-2 rounded-[9px] bg-brand-gold-deep text-white text-[13.5px] font-medium hover:bg-brand-gold-hover cursor-pointer"
               >
                 Publish Curated Dossier
               </button>
@@ -341,7 +332,7 @@ export default function AdminIncidentsPage() {
             className="space-y-5"
           >
             <div>
-              <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+              <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                 Neutral Fact-Based Headline *
               </label>
               <input
@@ -398,7 +389,7 @@ export default function AdminIncidentsPage() {
               />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+              <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                 Attribution-Based Summary *
               </label>
               <textarea
@@ -412,7 +403,7 @@ export default function AdminIncidentsPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                   Primary Citation Title
                 </label>
                 <input
@@ -424,7 +415,7 @@ export default function AdminIncidentsPage() {
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                   Source URL
                 </label>
                 <input

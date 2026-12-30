@@ -162,24 +162,24 @@ function TwoFactorContent() {
     <div className="max-w-[480px] mx-auto px-4 py-14 space-y-6 animate-page-enter">
       <div className="paper-card p-7 sm:p-8 space-y-6">
         <div className="flex items-center justify-between">
-          <div className="w-11 h-11 rounded-[10px] bg-[#191918] text-white flex items-center justify-center">
+          <div className="w-11 h-11 rounded-[10px] bg-ink text-white flex items-center justify-center">
             <ShieldCheck className="w-5 h-5" />
           </div>
-          <span className="px-3 py-1 rounded-full text-[11.5px] font-medium bg-[#f4f3f1] text-[#42403d]">
+          <span className="px-3 py-1 rounded-full text-[11.5px] font-medium bg-surface-tinted text-ink-soft">
             {view === "demo" ? "Staff 2FA Preview" : "Supabase TOTP MFA"}
           </span>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-[9px] bg-[#faf9f8] border border-black/[0.09] border-l-2 border-l-[#c84b31] text-[13px] text-[#42403d] flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 text-[#c84b31] shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-[9px] bg-surface-tinted border border-black/[0.09] border-l-2 border-l-status-danger text-[13px] text-ink-soft flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-status-danger shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
         {view === "loading" && (
-          <div className="py-10 flex flex-col items-center gap-3 text-[13.5px] text-[#706c67]">
-            <Loader2 className="w-5 h-5 animate-spin text-[#0075de]" />
+          <div className="py-10 flex flex-col items-center gap-3 text-[13.5px] text-muted-stone">
+            <Loader2 className="w-5 h-5 animate-spin text-brand-gold-deep" />
             <span>Checking authenticator enrollment…</span>
           </div>
         )}
@@ -187,10 +187,10 @@ function TwoFactorContent() {
         {view === "enroll" && (
           <div className="space-y-5">
             <div className="space-y-1.5">
-              <h1 className="text-[24px] font-semibold text-[#191918] tracking-[-0.02em]">
+              <h1 className="text-[24px] font-semibold text-ink tracking-[-0.02em]">
                 Set up authenticator 2FA
               </h1>
-              <p className="text-[14px] text-[#615d59] leading-[1.6]">
+              <p className="text-[14px] text-muted-stone leading-[1.6]">
                 Protect Moderator and Super Admin actions with a TOTP authenticator app (Google Authenticator, Authy, 1Password, or Microsoft Authenticator).
               </p>
             </div>
@@ -198,7 +198,7 @@ function TwoFactorContent() {
               type="button"
               disabled={submitting}
               onClick={handleStartEnroll}
-              className="calm-press w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-50 cursor-pointer"
+              className="calm-press w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover disabled:opacity-50 cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -209,7 +209,7 @@ function TwoFactorContent() {
             </button>
             <Link
               href="/admin"
-              className="block text-center text-[13px] text-[#706c67] hover:text-[#191918]"
+              className="block text-center text-[13px] text-muted-stone hover:text-ink"
             >
               Skip for now and open Admin Console
             </Link>
@@ -219,12 +219,12 @@ function TwoFactorContent() {
         {(view === "verify" || view === "enrolled_ready") && (
           <>
             <div className="space-y-1.5">
-              <h1 className="text-[24px] font-semibold text-[#191918] tracking-[-0.02em]">
+              <h1 className="text-[24px] font-semibold text-ink tracking-[-0.02em]">
                 {view === "enrolled_ready"
                   ? "Scan QR code & confirm"
                   : "Two-factor verification"}
               </h1>
-              <p className="text-[14px] text-[#615d59] leading-[1.55]">
+              <p className="text-[14px] text-muted-stone leading-[1.55]">
                 {view === "enrolled_ready"
                   ? "Scan this QR code with your authenticator app, then enter the 6-digit code below to activate 2FA."
                   : "Enter the current 6-digit code from your enrolled authenticator app to access the Admin Console."}
@@ -232,7 +232,7 @@ function TwoFactorContent() {
             </div>
 
             {view === "enrolled_ready" && qrSvgUrl && (
-              <div className="p-5 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] flex flex-col items-center gap-3">
+              <div className="p-5 rounded-[10px] bg-surface-tinted border border-black/[0.08] flex flex-col items-center gap-3">
                 <img
                   src={qrSvgUrl}
                   alt="TOTP Authenticator QR Code"
@@ -240,10 +240,10 @@ function TwoFactorContent() {
                 />
                 {totpSecret && (
                   <div className="text-center space-y-1">
-                    <p className="text-[11px] uppercase tracking-[0.05em] text-[#8a857f]">
+                    <p className="text-[11px] uppercase tracking-[0.05em] text-subtle-stone">
                       Manual Setup Key
                     </p>
-                    <p className="font-mono text-[12px] text-[#191918] bg-[#ffffff] px-3 py-1.5 rounded-[6px] border border-black/[0.08] select-all break-all">
+                    <p className="font-mono text-[12px] text-ink bg-surface px-3 py-1.5 rounded-[6px] border border-black/[0.08] select-all break-all">
                       {totpSecret}
                     </p>
                   </div>
@@ -253,7 +253,7 @@ function TwoFactorContent() {
 
             <form onSubmit={handleVerifyLiveMfa} className="space-y-4">
               <div>
-                <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-[#757575] mb-1.5">
+                <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-muted-stone mb-1.5">
                   6-Digit Authenticator Code
                 </label>
                 <input
@@ -264,14 +264,14 @@ function TwoFactorContent() {
                   value={totp}
                   onChange={(e) => setTotp(e.target.value.replace(/\D/g, ""))}
                   placeholder="000000"
-                  className="w-full px-4 py-3 rounded-[8px] bg-[#f6f5f4] border border-black/[0.14] text-center font-mono text-[22px] tracking-[0.3em] text-[#191918] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                  className="w-full px-4 py-3 rounded-[8px] bg-canvas border border-black/[0.14] text-center font-mono text-[22px] tracking-[0.3em] text-ink focus:outline-none focus:bg-white focus:border-brand-gold"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting || totp.length < 6}
-                className="calm-press w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-45 cursor-pointer"
+                className="calm-press w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover disabled:opacity-45 cursor-pointer"
               >
                 {submitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -288,10 +288,10 @@ function TwoFactorContent() {
         {view === "demo" && (
           <>
             <div className="space-y-1.5">
-              <h1 className="text-[24px] font-semibold text-[#191918] tracking-[-0.02em]">
+              <h1 className="text-[24px] font-semibold text-ink tracking-[-0.02em]">
                 Two-factor verification required
               </h1>
-              <p className="text-[14px] text-[#615d59] leading-[1.55]">
+              <p className="text-[14px] text-muted-stone leading-[1.55]">
                 {targetRole === "super_admin"
                   ? "Super Admin"
                   : "Moderator / Editor"}{" "}
@@ -301,7 +301,7 @@ function TwoFactorContent() {
 
             <form onSubmit={handleDemoSubmit} className="space-y-4">
               <div>
-                <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-[#757575] mb-1.5">
+                <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-muted-stone mb-1.5">
                   {useBackup
                     ? "8-Character Recovery Backup Code"
                     : "6-Digit Authenticator Code"}
@@ -313,13 +313,13 @@ function TwoFactorContent() {
                   value={totp}
                   onChange={(e) => setTotp(e.target.value)}
                   placeholder={useBackup ? "CR-98K2-LP" : "294811"}
-                  className="w-full px-4 py-3 rounded-[8px] bg-[#f6f5f4] border border-black/[0.14] text-center font-mono text-[22px] tracking-[0.25em] text-[#191918] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                  className="w-full px-4 py-3 rounded-[8px] bg-canvas border border-black/[0.14] text-center font-mono text-[22px] tracking-[0.25em] text-ink focus:outline-none focus:bg-white focus:border-brand-gold"
                 />
                 <div className="mt-2 flex items-center justify-between text-[12px]">
                   <button
                     type="button"
                     onClick={() => setUseBackup(!useBackup)}
-                    className="text-[#615d59] hover:text-[#191918] inline-flex items-center gap-1 cursor-pointer"
+                    className="text-muted-stone hover:text-ink inline-flex items-center gap-1 cursor-pointer"
                   >
                     <KeyRound className="w-3.5 h-3.5" />
                     {useBackup ? "Use authenticator app" : "Use backup code"}
@@ -327,7 +327,7 @@ function TwoFactorContent() {
                   <button
                     type="button"
                     onClick={() => setTotp(useBackup ? "CR-98K2-LP" : "294811")}
-                    className="text-[#0075de] font-medium hover:underline cursor-pointer"
+                    className="text-brand-gold-deep font-medium hover:underline cursor-pointer"
                   >
                     Fill demo code
                   </button>
@@ -336,7 +336,7 @@ function TwoFactorContent() {
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover cursor-pointer"
               >
                 <span>Verify &amp; Enter Admin Console</span>
                 <ArrowRight className="w-4 h-4" />
@@ -348,7 +348,7 @@ function TwoFactorContent() {
         <div className="pt-3 border-t border-black/[0.08] text-center">
           <Link
             href="/auth/login"
-            className="text-[13px] text-[#615d59] hover:text-[#191918]"
+            className="text-[13px] text-muted-stone hover:text-ink"
           >
             Cancel and return to Sign In
           </Link>
@@ -362,7 +362,7 @@ export default function TwoFactorPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center text-[#757575]">Loading...</div>
+        <div className="p-12 text-center text-muted-stone">Loading...</div>
       }
     >
       <TwoFactorContent />

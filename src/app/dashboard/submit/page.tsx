@@ -565,19 +565,19 @@ function SubmitRecordContent() {
       >
         <div className="max-w-[680px] mx-auto px-5 py-14 animate-page-enter">
           <div className="paper-card p-8 sm:p-11 text-center space-y-6">
-            <div className="w-12 h-12 rounded-full bg-[#eef5fc] text-[#0075de] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-full bg-brand-champagne-soft text-brand-gold-deep flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div className="space-y-2">
-              <span className="inline-block font-mono text-[12px] px-3 py-1 rounded-full bg-[#f4f3f1] text-[#615d59]">
+              <span className="inline-block font-mono text-[12px] px-3 py-1 rounded-full bg-surface-tinted text-muted-stone">
                 {submittedSuccess.code}
               </span>
-              <h1 className="text-[24px] sm:text-[28px] font-semibold text-[#191918] tracking-[-0.02em]">
+              <h1 className="text-[24px] sm:text-[28px] font-semibold text-ink tracking-[-0.02em]">
                 {submittedSuccess.asDraft
                   ? "Draft saved privately"
                   : "Submitted for editorial review"}
               </h1>
-              <p className="text-[14.5px] text-[#615d59] max-w-md mx-auto leading-[1.6]">
+              <p className="text-[14.5px] text-muted-stone max-w-md mx-auto leading-[1.6]">
                 {submittedSuccess.asDraft
                   ? "Your draft is stored privately in your workspace. You can return anytime to finish adding details or evidence before submitting."
                   : "Moderators will verify your sources, check NDPA 2023 PII redaction, and publish the dossier once approved."}
@@ -586,7 +586,7 @@ function SubmitRecordContent() {
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link
                 href="/dashboard/submissions"
-                className="calm-press px-5 py-2.5 rounded-[9px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd]"
+                className="calm-press px-5 py-2.5 rounded-[9px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover"
               >
                 View My Submissions
               </Link>
@@ -606,7 +606,7 @@ function SubmitRecordContent() {
                   setSelectedFile(null);
                   setAttested(false);
                 }}
-                className="calm-press px-5 py-2.5 rounded-[9px] bg-[#ffffff] border border-black/[0.12] text-[14px] font-medium text-[#191918] hover:bg-[#f6f5f4] cursor-pointer"
+                className="calm-press px-5 py-2.5 rounded-[9px] bg-surface border border-black/[0.12] text-[14px] font-medium text-ink hover:bg-canvas cursor-pointer"
               >
                 Submit Another Record
               </button>
@@ -626,20 +626,20 @@ function SubmitRecordContent() {
       <div className="max-w-[780px] mx-auto px-5 sm:px-6 py-10 sm:py-12 space-y-7 animate-page-enter">
         {/* Calm Header */}
         <header className="space-y-2">
-          <p className="text-[12px] font-medium uppercase tracking-[0.07em] text-[#8a857f]">
+          <p className="text-[12px] font-medium uppercase tracking-[0.07em] text-subtle-stone">
             {existingRecord ? `Editing ${existingRecord.dossierCode}` : "Contributor Submission"}
           </p>
-          <h1 className="text-[28px] sm:text-[34px] font-semibold text-[#191918] tracking-[-0.025em]">
+          <h1 className="text-[28px] sm:text-[34px] font-semibold text-ink tracking-[-0.025em]">
             Submit an Accountability Record
           </h1>
-          <p className="text-[14.5px] text-[#615d59] leading-relaxed">
+          <p className="text-[14.5px] text-muted-stone leading-relaxed">
             Share a verifiable incident in one simple form. Every submission is reviewed by moderators for source credibility and NDPA 2023 privacy redaction before going public.
           </p>
         </header>
 
         {queueFull && (
-          <div className="paper-card border-l-2 border-l-[#c84b31] p-4 text-[13.5px] text-[#42403d]">
-            <strong className="text-[#c84b31]">Pending Queue Limit Reached:</strong>{" "}
+          <div className="paper-card border-l-2 border-l-status-danger p-4 text-[13.5px] text-ink-soft">
+            <strong className="text-status-danger">Pending Queue Limit Reached:</strong>{" "}
             You already have {activePendingCount} submissions awaiting review (max{" "}
             {settings.maxPendingPerContributor}). You can still save this as a private draft.
           </div>
@@ -656,23 +656,23 @@ function SubmitRecordContent() {
           <section className="paper-card p-6 sm:p-7 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-[16px] font-semibold text-[#191918]">
+                <h2 className="text-[16px] font-semibold text-ink">
                   1. Subject
                 </h2>
-                <p className="text-[13px] text-[#706c67]">
+                <p className="text-[13px] text-muted-stone">
                   Who is this record about — an individual or an organization?
                 </p>
               </div>
 
               {/* Clean 2-pill toggle */}
-              <div className="inline-flex p-1 rounded-[10px] bg-[#f4f3f1] border border-black/[0.06]">
+              <div className="inline-flex p-1 rounded-[10px] bg-surface-tinted border border-black/[0.06]">
                 <button
                   type="button"
                   onClick={() => handleToggleSubjectKind("organization")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12.5px] font-medium transition-all cursor-pointer ${
                     !isIndividual
-                      ? "bg-[#ffffff] text-[#191918] shadow-xs"
-                      : "text-[#615d59] hover:text-[#191918]"
+                      ? "bg-surface text-ink shadow-xs"
+                      : "text-muted-stone hover:text-ink"
                   }`}
                 >
                   <Building2 className="w-3.5 h-3.5" />
@@ -683,8 +683,8 @@ function SubmitRecordContent() {
                   onClick={() => handleToggleSubjectKind("individual")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12.5px] font-medium transition-all cursor-pointer ${
                     isIndividual
-                      ? "bg-[#ffffff] text-[#191918] shadow-xs"
-                      : "text-[#615d59] hover:text-[#191918]"
+                      ? "bg-surface text-ink shadow-xs"
+                      : "text-muted-stone hover:text-ink"
                   }`}
                 >
                   <User className="w-3.5 h-3.5" />
@@ -695,11 +695,11 @@ function SubmitRecordContent() {
 
             {/* Smart Subject Search / Entry */}
             <div className="relative space-y-2">
-              <label className="block text-[12px] font-medium text-[#615d59]">
+              <label className="block text-[12px] font-medium text-muted-stone">
                 {isIndividual ? "Full Name of Individual *" : "Organization / Institution Name *"}
               </label>
               <div className="relative">
-                <Search className="w-4 h-4 text-[#8a857f] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-subtle-stone absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   required
@@ -726,7 +726,7 @@ function SubmitRecordContent() {
                       setSubjectName("");
                     }}
                     title="Clear matched subject"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-[6px] text-[#8a857f] hover:text-[#191918] hover:bg-black/[0.06] cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-[6px] text-subtle-stone hover:text-ink hover:bg-black/[0.06] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -734,14 +734,14 @@ function SubmitRecordContent() {
               </div>
 
               {selectedEntity && (
-                <div className="p-3 rounded-[10px] bg-[#eef5fc]/65 border border-[#0075de]/18 flex items-center justify-between gap-3">
+                <div className="p-3 rounded-[10px] bg-brand-champagne-soft/65 border border-brand-gold/18 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <EntityAvatar entity={selectedEntity} size="sm" zoomable={false} />
                     <div className="min-w-0">
-                      <p className="text-[13px] font-semibold text-[#191918] truncate">
+                      <p className="text-[13px] font-semibold text-ink truncate">
                         Linked to existing profile: {selectedEntity.name}
                       </p>
-                      <p className="text-[11.5px] text-[#615d59] truncate">
+                      <p className="text-[11.5px] text-muted-stone truncate">
                         {ENTITY_TYPE_META[selectedEntity.entityType].label} · {selectedEntity.primaryState}
                         {selectedEntity.cacPrefix && selectedEntity.cacNumber
                           ? ` · ${selectedEntity.cacPrefix} ${selectedEntity.cacNumber}`
@@ -749,15 +749,15 @@ function SubmitRecordContent() {
                       </p>
                     </div>
                   </div>
-                  <span className="text-[11px] font-medium text-[#0075de] shrink-0">
+                  <span className="text-[11px] font-medium text-brand-gold-deep shrink-0">
                     Matched
                   </span>
                 </div>
               )}
 
               {showSuggestions && matchingEntities.length > 0 && (
-                <div className="absolute z-20 left-0 right-0 mt-1 bg-[#ffffff] rounded-[11px] border border-black/[0.11] popover-elevation overflow-hidden animate-popover-in">
-                  <p className="px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a857f] bg-[#faf9f8] border-b border-black/[0.06]">
+                <div className="absolute z-20 left-0 right-0 mt-1 bg-surface rounded-[11px] border border-black/[0.11] popover-elevation overflow-hidden animate-popover-in">
+                  <p className="px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.06em] text-subtle-stone bg-surface-tinted border-b border-black/[0.06]">
                     Existing Registry Profiles — click to link
                   </p>
                   {matchingEntities.map((ent) => (
@@ -775,14 +775,14 @@ function SubmitRecordContent() {
                         setSpecificEntityType(ent.entityType);
                         setShowSuggestions(false);
                       }}
-                      className="w-full px-3.5 py-2.5 flex items-center gap-3 text-left hover:bg-[#f6f5f4] transition-colors cursor-pointer"
+                      className="w-full px-3.5 py-2.5 flex items-center gap-3 text-left hover:bg-canvas transition-colors cursor-pointer"
                     >
                       <EntityAvatar entity={ent} size="xs" zoomable={false} />
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13.5px] font-medium text-[#191918] truncate">
+                        <p className="text-[13.5px] font-medium text-ink truncate">
                           {ent.name}
                         </p>
-                        <p className="text-[11.5px] text-[#8a857f] truncate">
+                        <p className="text-[11.5px] text-subtle-stone truncate">
                           {ENTITY_TYPE_META[ent.entityType].label} · {ent.primaryState}
                         </p>
                       </div>
@@ -796,13 +796,13 @@ function SubmitRecordContent() {
             {(!selectedEntity || canAccessAdmin(activeRole)) && (
               <div className="pt-2 border-t border-black/[0.06] space-y-3">
                 <div className="space-y-0.5">
-                  <label className="block text-[12.5px] font-medium text-[#191918]">
+                  <label className="block text-[12.5px] font-medium text-ink">
                     {isIndividual
                       ? "Photo of the Individual"
                       : "Logo of the Organization"}{" "}
-                    <span className="text-[#8a857f] font-normal">(optional)</span>
+                    <span className="text-subtle-stone font-normal">(optional)</span>
                   </label>
-                  <p className="text-[12px] text-[#706c67]">
+                  <p className="text-[12px] text-muted-stone">
                     {isIndividual
                       ? "Official public-record photo only (e.g. court or agency press release). Kept hidden publicly until verified by a moderator."
                       : "Upload the organization's official mark or logo if applicable."}
@@ -824,9 +824,9 @@ function SubmitRecordContent() {
 
                 {isIndividual && subjectMedia && (
                   <div>
-                    <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                    <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                       Photo Source / Attribution{" "}
-                      <span className="text-[#8a857f] font-normal">(optional)</span>
+                      <span className="text-subtle-stone font-normal">(optional)</span>
                     </label>
                     <input
                       type="text"
@@ -844,16 +844,16 @@ function SubmitRecordContent() {
           {/* SECTION 2: INCIDENT DETAILS & DATE */}
           <section className="paper-card p-6 sm:p-7 space-y-5">
             <div>
-              <h2 className="text-[16px] font-semibold text-[#191918]">
+              <h2 className="text-[16px] font-semibold text-ink">
                 2. Incident Details &amp; Date
               </h2>
-              <p className="text-[13px] text-[#706c67]">
+              <p className="text-[13px] text-muted-stone">
                 Describe what happened factually and neutrally, without personal phone numbers, NIN, BVN, or home addresses.
               </p>
             </div>
 
             <div>
-              <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+              <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                 Short Headline *
               </label>
               <input
@@ -867,7 +867,7 @@ function SubmitRecordContent() {
             </div>
 
             <div>
-              <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+              <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                 Incident Details *
               </label>
               <textarea
@@ -882,8 +882,8 @@ function SubmitRecordContent() {
 
             {/* Live Neutrality & NDPA PII Guardrails */}
             {toneWarnings.length > 0 && (
-              <div className="p-3.5 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] border-l-2 border-l-[#b88214] flex items-start gap-2.5 text-[12.5px] text-[#42403d]">
-                <AlertTriangle className="w-4 h-4 text-[#b88214] shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-[10px] bg-surface-tinted border border-black/[0.08] border-l-2 border-l-status-warning flex items-start gap-2.5 text-[12.5px] text-ink-soft">
+                <AlertTriangle className="w-4 h-4 text-status-warning shrink-0 mt-0.5" />
                 <span>
                   Neutral tone tip: consider rephrasing{" "}
                   <strong>{toneWarnings.join(", ")}</strong> using factual attribution (e.g. &ldquo;According to court records…&rdquo;).
@@ -893,7 +893,7 @@ function SubmitRecordContent() {
 
             {piiWarnings.length > 0 && (
               <div className="p-3.5 rounded-[10px] bg-[#fdf6f5] border border-[#c43624]/18 flex items-start gap-2.5 text-[12.5px] text-[#6d352c]">
-                <ShieldCheck className="w-4 h-4 text-[#c43624] shrink-0 mt-0.5" />
+                <ShieldCheck className="w-4 h-4 text-status-danger shrink-0 mt-0.5" />
                 <span>
                   NDPA 2023 privacy check: detected possible{" "}
                   <strong>{piiWarnings.join(" & ")}</strong>. Please remove private contact or identity numbers before submitting.
@@ -923,7 +923,7 @@ function SubmitRecordContent() {
                 options={NIGERIAN_STATES.map((s) => ({ value: s, label: s }))}
               />
               <div>
-                <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                   Incident Date *
                 </label>
                 <input
@@ -941,14 +941,14 @@ function SubmitRecordContent() {
           <section className="paper-card p-6 sm:p-7 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-[16px] font-semibold text-[#191918]">
+                <h2 className="text-[16px] font-semibold text-ink">
                   3. Evidence *
                 </h2>
-                <p className="text-[13px] text-[#706c67]">
+                <p className="text-[13px] text-muted-stone">
                   Add a newspaper article, social media link, official notice, or upload a document, image, or short video.
                 </p>
               </div>
-              <span className="font-mono text-[11.5px] text-[#8a857f]">
+              <span className="font-mono text-[11.5px] text-subtle-stone">
                 {totalEvidenceCount}/{settings.maxEvidenceFilesPerSubmission} attached
               </span>
             </div>
@@ -956,11 +956,11 @@ function SubmitRecordContent() {
             {/* Link + optional label */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
               <div className="sm:col-span-7">
-                <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                   Link (Newspaper, Social Media, Court or Regulator URL)
                 </label>
                 <div className="relative">
-                  <LinkIcon className="w-3.5 h-3.5 text-[#8a857f] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <LinkIcon className="w-3.5 h-3.5 text-subtle-stone absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="url"
                     value={evUrl}
@@ -971,9 +971,9 @@ function SubmitRecordContent() {
                 </div>
               </div>
               <div className="sm:col-span-5">
-                <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                   Short Label{" "}
-                  <span className="text-[#8a857f] font-normal">(optional)</span>
+                  <span className="text-subtle-stone font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -986,20 +986,20 @@ function SubmitRecordContent() {
             </div>
 
             {urlCredibility.isSecondaryForum && urlCredibility.warningMessage && (
-              <div className="p-3.5 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] border-l-2 border-l-[#b88214] flex items-start gap-2.5 text-[12.5px] text-[#42403d]">
-                <AlertTriangle className="w-4 h-4 text-[#b88214] shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-[10px] bg-surface-tinted border border-black/[0.08] border-l-2 border-l-status-warning flex items-start gap-2.5 text-[12.5px] text-ink-soft">
+                <AlertTriangle className="w-4 h-4 text-status-warning shrink-0 mt-0.5" />
                 <span>{urlCredibility.warningMessage}</span>
               </div>
             )}
 
             {/* Instant Live Preview for YouTube, Vimeo, TikTok, Instagram, Facebook, X, Drive, & direct image/video URLs */}
             {isDisplayableEmbedKind(liveUrlEmbed.kind) && (
-              <div className="p-2.5 sm:p-3.5 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] space-y-2.5 animate-page-enter">
+              <div className="p-2.5 sm:p-3.5 rounded-[12px] bg-surface-tinted border border-black/[0.08] space-y-2.5 animate-page-enter">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0075de]">
+                  <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-brand-gold-deep">
                     Live {liveUrlEmbed.label} Preview
                   </span>
-                  <span className="text-[11.5px] text-[#8a857f]">
+                  <span className="text-[11.5px] text-subtle-stone">
                     Will display &amp; play inline on the dossier
                   </span>
                 </div>
@@ -1030,7 +1030,7 @@ function SubmitRecordContent() {
             {/* Optional Add Another Evidence Button */}
             {(evUrl.trim() || selectedFile) && (
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <p className="text-[12px] text-[#706c67]">
+                <p className="text-[12px] text-muted-stone">
                   This item will be included automatically when you submit, or click to attach more items.
                 </p>
                 <button
@@ -1040,7 +1040,7 @@ function SubmitRecordContent() {
                     evidenceList.length >= settings.maxEvidenceFilesPerSubmission
                   }
                   onClick={handleAddEvidence}
-                  className="calm-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] bg-[#191918] text-white text-[12.5px] font-medium hover:bg-[#333330] disabled:opacity-40 cursor-pointer"
+                  className="calm-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] bg-ink text-white text-[12.5px] font-medium hover:bg-ink-soft disabled:opacity-40 cursor-pointer"
                 >
                   {addingEvidence ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1055,7 +1055,7 @@ function SubmitRecordContent() {
             {/* Attached Evidence List */}
             {evidenceList.length > 0 && (
               <div className="space-y-2.5 pt-2 border-t border-black/[0.06]">
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#8a857f]">
+                <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-subtle-stone">
                   Attached Evidence ({evidenceList.length})
                 </p>
                 {evidenceList.map((ev) => {
@@ -1069,14 +1069,14 @@ function SubmitRecordContent() {
                   return (
                     <div
                       key={ev.id}
-                      className="p-3.5 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] flex items-center justify-between gap-3"
+                      className="p-3.5 rounded-[10px] bg-surface-tinted border border-black/[0.07] flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         {canPreview ? (
                           <button
                             type="button"
                             onClick={() => setPreviewItem(ev)}
-                            className="relative w-11 h-11 rounded-[8px] overflow-hidden border border-black/[0.1] bg-[#191918] shrink-0 cursor-pointer"
+                            className="relative w-11 h-11 rounded-[8px] overflow-hidden border border-black/[0.1] bg-ink shrink-0 cursor-pointer"
                             title={isVideo ? "Play video" : "Preview image"}
                           >
                             {isVideo ? (
@@ -1090,21 +1090,21 @@ function SubmitRecordContent() {
                                 className="w-full h-full object-cover bg-white"
                               />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center bg-white text-[#615d59]">
+                              <div className="w-full h-full flex items-center justify-center bg-white text-muted-stone">
                                 <Eye className="w-4 h-4" />
                               </div>
                             )}
                           </button>
                         ) : (
-                          <div className="w-10 h-10 rounded-[8px] bg-[#ffffff] border border-black/[0.08] flex items-center justify-center text-[#615d59] shrink-0">
+                          <div className="w-10 h-10 rounded-[8px] bg-surface border border-black/[0.08] flex items-center justify-center text-muted-stone shrink-0">
                             <FileText className="w-4 h-4" />
                           </div>
                         )}
                         <div className="min-w-0">
-                          <p className="text-[13.5px] font-medium text-[#191918] truncate">
+                          <p className="text-[13.5px] font-medium text-ink truncate">
                             {ev.title}
                           </p>
-                          <p className="text-[12px] text-[#8a857f] truncate">
+                          <p className="text-[12px] text-subtle-stone truncate">
                             {ev.sourceType}
                             {ev.fileSizeBytes ? ` · ${formatBytes(ev.fileSizeBytes)}` : ""}
                             {ev.sourceUrl ? ` · ${ev.sourceUrl}` : ""}
@@ -1117,7 +1117,7 @@ function SubmitRecordContent() {
                           <button
                             type="button"
                             onClick={() => setPreviewItem(ev)}
-                            className="p-1.5 rounded-[7px] text-[#615d59] hover:text-[#191918] hover:bg-black/[0.05] cursor-pointer"
+                            className="p-1.5 rounded-[7px] text-muted-stone hover:text-ink hover:bg-black/[0.05] cursor-pointer"
                             title={isVideo ? "Play video" : "Preview"}
                           >
                             {isVideo ? (
@@ -1134,7 +1134,7 @@ function SubmitRecordContent() {
                               prev.filter((item) => item.id !== ev.id)
                             )
                           }
-                          className="p-1.5 rounded-[7px] text-[#8a857f] hover:text-[#c43624] hover:bg-[#fdf2f0] cursor-pointer"
+                          className="p-1.5 rounded-[7px] text-subtle-stone hover:text-status-danger hover:bg-[#fdf2f0] cursor-pointer"
                           title="Remove evidence"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1152,21 +1152,21 @@ function SubmitRecordContent() {
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
-              className="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-[#faf9f8] transition-colors cursor-pointer"
+              className="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-surface-tinted transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <Scale className="w-4 h-4 text-[#8a857f]" />
+                <Scale className="w-4 h-4 text-subtle-stone" />
                 <div>
-                  <p className="text-[14px] font-semibold text-[#191918]">
+                  <p className="text-[14px] font-semibold text-ink">
                     Optional Details{" "}
-                    <span className="font-normal text-[#8a857f]">
+                    <span className="font-normal text-subtle-stone">
                       (CAC number, court info, or timeline)
                     </span>
                   </p>
                 </div>
               </div>
               <ChevronDown
-                className={`w-4 h-4 text-[#8a857f] transition-transform duration-200 ${
+                className={`w-4 h-4 text-subtle-stone transition-transform duration-200 ${
                   showAdvanced ? "rotate-180" : ""
                 }`}
               />
@@ -1208,7 +1208,7 @@ function SubmitRecordContent() {
                           ]}
                         />
                         <div>
-                          <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                          <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                             CAC Number
                           </label>
                           <input
@@ -1223,7 +1223,7 @@ function SubmitRecordContent() {
                     ) : (
                       <>
                         <div>
-                          <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                          <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                             Professional Body
                           </label>
                           <input
@@ -1235,7 +1235,7 @@ function SubmitRecordContent() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                          <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                             Known Aliases
                           </label>
                           <input
@@ -1253,7 +1253,7 @@ function SubmitRecordContent() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                    <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                       Court / Tribunal / Issuing Body
                     </label>
                     <input
@@ -1270,7 +1270,7 @@ function SubmitRecordContent() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                    <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                       Suit / Charge / Reference Number
                     </label>
                     <input
@@ -1287,7 +1287,7 @@ function SubmitRecordContent() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                    <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                       Amount Involved
                     </label>
                     <input
@@ -1304,7 +1304,7 @@ function SubmitRecordContent() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                    <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                       Outcome / Sentence / Order
                     </label>
                     <input
@@ -1325,7 +1325,7 @@ function SubmitRecordContent() {
                 {/* Optional Timeline Events */}
                 <div className="space-y-2.5 pt-2 border-t border-black/[0.06]">
                   <div className="flex items-center justify-between">
-                    <p className="text-[12.5px] font-medium text-[#42403d]">
+                    <p className="text-[12.5px] font-medium text-ink-soft">
                       Timeline Milestones (optional)
                     </p>
                     <button
@@ -1341,7 +1341,7 @@ function SubmitRecordContent() {
                           },
                         ])
                       }
-                      className="text-[12px] font-medium text-[#0075de] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                      className="text-[12px] font-medium text-brand-gold-deep hover:underline inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Add milestone
                     </button>
@@ -1349,7 +1349,7 @@ function SubmitRecordContent() {
                   {timeline.map((ev, idx) => (
                     <div
                       key={ev.id}
-                      className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-[9px] bg-[#faf9f8] border border-black/[0.06]"
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-[9px] bg-surface-tinted border border-black/[0.06]"
                     >
                       <input
                         type="date"
@@ -1381,7 +1381,7 @@ function SubmitRecordContent() {
                         onClick={() =>
                           setTimeline((prev) => prev.filter((_, i) => i !== idx))
                         }
-                        className="sm:col-span-1 flex items-center justify-center p-2 text-[#8a857f] hover:text-[#c43624] cursor-pointer"
+                        className="sm:col-span-1 flex items-center justify-center p-2 text-subtle-stone hover:text-status-danger cursor-pointer"
                         title="Remove milestone"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1395,14 +1395,14 @@ function SubmitRecordContent() {
 
           {/* SECTION 5: SINGLE ATTESTATION CHECKBOX & SUBMIT */}
           <section className="paper-card p-6 sm:p-7 space-y-5">
-            <label className="flex items-start gap-3 p-4 rounded-[11px] bg-[#faf9f8] border border-black/[0.08] cursor-pointer">
+            <label className="flex items-start gap-3 p-4 rounded-[11px] bg-surface-tinted border border-black/[0.08] cursor-pointer">
               <input
                 type="checkbox"
                 checked={attested}
                 onChange={(e) => setAttested(e.target.checked)}
-                className="mt-0.5 w-4 h-4 accent-[#0075de] shrink-0"
+                className="mt-0.5 w-4 h-4 accent-brand-gold shrink-0"
               />
-              <span className="text-[13.5px] text-[#191918] leading-relaxed">
+              <span className="text-[13.5px] text-ink leading-relaxed">
                 <strong className="font-semibold">Factual &amp; Privacy Attestation:</strong>{" "}
                 I confirm this submission is accurate to the best of my knowledge, backed by verifiable evidence, written in neutral language, and excludes private personal identifiers (NIN, BVN, home address, personal phone or bank details) in compliance with NDPA 2023.
               </span>
@@ -1413,16 +1413,16 @@ function SubmitRecordContent() {
                 type="button"
                 disabled={!canSaveDraft}
                 onClick={() => void handlePersist(true)}
-                className="calm-press inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] bg-[#ffffff] border border-black/[0.13] text-[13.5px] font-medium text-[#42403d] hover:bg-[#f6f5f4] disabled:opacity-40 cursor-pointer"
+                className="calm-press inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] bg-surface border border-black/[0.13] text-[13.5px] font-medium text-ink-soft hover:bg-canvas disabled:opacity-40 cursor-pointer"
               >
-                <Save className="w-4 h-4 text-[#706c67]" />
+                <Save className="w-4 h-4 text-muted-stone" />
                 <span>Save as Draft</span>
               </button>
 
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="calm-press inline-flex items-center gap-2 px-6 py-2.5 rounded-[9px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-40 cursor-pointer"
+                className="calm-press inline-flex items-center gap-2 px-6 py-2.5 rounded-[9px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover disabled:opacity-40 cursor-pointer"
               >
                 {submitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -1457,7 +1457,7 @@ function SubmitRecordContent() {
           flushBody
         >
           {previewItem && (
-            <div className="p-5 sm:p-7 bg-[#f3f2ef]">
+            <div className="p-5 sm:p-7 bg-surface-tinted">
               <ResolvedEvidenceMedia
                 item={previewItem}
                 maxHeightClass="max-h-[64vh]"
@@ -1474,7 +1474,7 @@ export default function SubmitPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-[780px] mx-auto px-5 py-16 text-center text-[14px] text-[#8a857f]">
+        <div className="max-w-[780px] mx-auto px-5 py-16 text-center text-[14px] text-subtle-stone">
           Loading submission form…
         </div>
       }

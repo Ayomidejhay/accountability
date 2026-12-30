@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   LayoutDashboard,
   SplitSquareHorizontal,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { useRegistry } from "@/context/RegistryContext";
 import { RoleGuard } from "@/components/RoleGuard";
+import { TAB_INDICATOR_TRANSITION } from "@/components/MotionPrimitives";
 import { isSuperAdmin, ROLE_DEFINITIONS } from "@/data/rbac";
 import { UserRole } from "@/types/registry";
 
@@ -35,10 +37,10 @@ export function AdminShell({
   pageTitle = "Admin & Moderation Console",
 }: AdminShellProps) {
   const pathname = usePathname();
+  const prefersReduced = useReducedMotion();
   const { activeRole, currentUser, incidents, disputes } = useRegistry();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Close mobile sidebar drawer on route change or Escape
   useEffect(() => {
     setDrawerOpen(false);
   }, [pathname]);
@@ -92,31 +94,31 @@ export function AdminShell({
       }
     >
       {/* MOBILE / TABLET ADMIN SUB-HEADER & QUICK PILL RAIL (< lg) */}
-      <div className="lg:hidden sticky top-[68px] z-30 bg-[#f6f5f4]/95 backdrop-blur-md border-b border-black/[0.07]">
+      <div className="lg:hidden sticky top-[68px] z-30 bg-canvas/95 backdrop-blur-md border-b border-[rgba(31,27,20,0.08)]">
         <div className="px-4 py-2.5 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="calm-press inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] bg-[#ffffff] border border-black/[0.11] text-[13px] font-medium text-[#191918] cursor-pointer"
+            className="calm-press inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] bg-surface border border-[rgba(31,27,20,0.12)] hover:border-brand-gold/45 text-[13px] font-medium text-ink cursor-pointer"
             aria-label="Open Admin Console Menu"
           >
-            <PanelLeft className="w-4 h-4 text-[#615d59]" />
+            <PanelLeft className="w-4 h-4 text-brand-gold" />
             <span>Console Menu</span>
-            <span className="text-[#c4bfb8]">·</span>
-            <span className="text-[#615d59] font-normal truncate max-w-[120px]">
+            <span className="text-subtle-stone/60">·</span>
+            <span className="text-muted-stone font-normal truncate max-w-[120px]">
               {activeNav.shortLabel}
             </span>
           </button>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0075de]" />
-            <span className="text-[11.5px] font-medium px-2 py-0.5 rounded-full bg-[#ffffff] border border-black/[0.08] text-[#42403d]">
+            <ShieldCheck className="w-3.5 h-3.5 text-brand-gold" />
+            <span className="text-[11.5px] font-medium px-2.5 py-0.5 rounded-full bg-brand-champagne text-ink border border-brand-gold/35">
               {roleDef.shortTitle}
             </span>
           </div>
         </div>
 
-        {/* Fast Horizontal Quick-Tab Strip */}
+        {/* Fast Horizontal Quick-Tab Strip with Framer Motion layoutId Champagne Indicator */}
         <div className="px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {navItems.map(({ shortLabel, href, superOnly, badge }) => {
             const active = isNavActive(href);
@@ -125,28 +127,40 @@ export function AdminShell({
               <Link
                 key={href}
                 href={href}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] whitespace-nowrap border transition-colors shrink-0 ${
+                className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] whitespace-nowrap border transition-colors shrink-0 ${
                   active
-                    ? "bg-[#191918] text-white border-[#191918] font-medium"
+                    ? "text-ink border-brand-gold/40 font-medium"
                     : locked
-                      ? "bg-[#faf9f8] text-[#9b9690] border-black/[0.06]"
-                      : "bg-[#ffffff] text-[#615d59] border-black/[0.09] hover:text-[#191918]"
+                      ? "bg-surface-tinted text-subtle-stone border-[rgba(31,27,20,0.06)]"
+                      : "bg-surface text-muted-stone border-[rgba(31,27,20,0.09)] hover:text-ink hover:border-brand-gold/35"
                 }`}
               >
-                <span>{shortLabel}</span>
-                {locked ? (
-                  <Lock className="w-2.5 h-2.5 opacity-60" />
-                ) : badge > 0 ? (
-                  <span
-                    className={`font-mono text-[10.5px] px-1.5 rounded-full ${
-                      active
-                        ? "bg-white/20 text-white"
-                        : "bg-[#f1f0ee] text-[#191918]"
-                    }`}
-                  >
-                    {badge}
-                  </span>
-                ) : null}
+                {active && (
+                  <motion.span
+                    layoutId="admin-mobile-tab"
+                    transition={
+                      prefersReduced ? { duration: 0 } : TAB_INDICATOR_TRANSITION
+                    }
+                    className="absolute inset-0 rounded-full bg-brand-champagne"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <span>{shortLabel}</span>
+                  {locked ? (
+                    <Lock className="w-2.5 h-2.5 opacity-60" />
+                  ) : badge > 0 ? (
+                    <span
+                      className={`font-mono text-[10.5px] px-1.5 rounded-full ${
+                        active
+                          ? "bg-ink text-brand-champagne"
+                          : "bg-surface-tinted text-ink"
+                      }`}
+                    >
+                      {badge}
+                    </span>
+                  ) : null}
+                </span>
               </Link>
             );
           })}
@@ -162,41 +176,39 @@ export function AdminShell({
         }`}
         aria-hidden={!drawerOpen}
       >
-        {/* Backdrop */}
         <div
           onClick={() => setDrawerOpen(false)}
-          className="fixed inset-0 bg-[#191918]/28 backdrop-blur-[1px]"
+          className="fixed inset-0 bg-ink/30 backdrop-blur-[2px]"
         />
 
-        {/* Slide-in Panel */}
         <aside
-          className={`relative z-10 w-[290px] max-w-[84vw] h-full bg-[#ffffff] border-r border-black/[0.09] flex flex-col popover-elevation transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative z-10 w-[290px] max-w-[84vw] h-full bg-surface border-r border-[rgba(31,27,20,0.09)] flex flex-col popover-elevation transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           }`}
           aria-label="Mobile admin navigation"
         >
-          <div className="px-5 py-4 border-b border-black/[0.07] bg-[#faf9f8] flex items-start justify-between gap-3">
+          <div className="px-5 py-4 border-b border-[rgba(31,27,20,0.08)] bg-surface-tinted flex items-start justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#615d59]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#0075de]" />
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-stone">
+                  <ShieldCheck className="w-3.5 h-3.5 text-brand-gold" />
                   2FA Verified
                 </span>
-                <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-[#ffffff] border border-black/[0.09] text-[#191918]">
+                <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-brand-champagne text-ink border border-brand-gold/35">
                   {roleDef.shortTitle}
                 </span>
               </div>
-              <p className="text-[14.5px] font-semibold text-[#191918] truncate pt-0.5">
+              <p className="text-[14.5px] font-semibold text-ink truncate pt-0.5">
                 {currentUser?.fullName}
               </p>
-              <p className="text-[12px] text-[#8a857f] truncate">
+              <p className="text-[12px] text-subtle-stone truncate">
                 {currentUser?.email}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="p-1.5 rounded-[7px] text-[#706c67] hover:text-[#191918] hover:bg-black/[0.05] cursor-pointer"
+              className="p-1.5 rounded-[7px] text-muted-stone hover:text-ink hover:bg-brand-champagne-soft/75 cursor-pointer"
               aria-label="Close console menu"
             >
               <X className="w-4 h-4" />
@@ -222,20 +234,30 @@ export function AdminShell({
                       : "opacity-0 -translate-x-2"
                   } ${
                     active
-                      ? "bg-[#f3f2ef] text-[#191918] font-medium"
+                      ? "bg-brand-champagne text-ink font-medium border border-brand-gold/35"
                       : locked
-                        ? "text-[#9b9690] hover:bg-[#faf9f8]"
-                        : "text-[#615d59] hover:text-[#191918] hover:bg-[#faf9f8]"
+                        ? "text-subtle-stone hover:bg-surface-tinted"
+                        : "text-muted-stone hover:text-ink hover:bg-surface-tinted"
                   }`}
                 >
                   <span className="inline-flex items-center gap-3 min-w-0">
-                    <Icon className="w-4 h-4 shrink-0 text-[#8a857f]" />
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        active ? "text-ink" : "text-brand-gold"
+                      }`}
+                    />
                     <span className="truncate">{label}</span>
                   </span>
                   {locked ? (
                     <Lock className="w-3.5 h-3.5 shrink-0 opacity-60" />
                   ) : badge > 0 ? (
-                    <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-[#faf9f8] border border-black/[0.08] text-[#191918]">
+                    <span
+                      className={`font-mono text-[11px] px-2 py-0.5 rounded-full ${
+                        active
+                          ? "bg-ink text-brand-champagne"
+                          : "bg-surface-tinted border border-[rgba(31,27,20,0.08)] text-ink"
+                      }`}
+                    >
                       {badge}
                     </span>
                   ) : null}
@@ -244,7 +266,7 @@ export function AdminShell({
             })}
           </nav>
 
-          <div className="px-5 py-3.5 border-t border-black/[0.07] bg-[#faf9f8] text-[11.5px] text-[#8a857f]">
+          <div className="px-5 py-3.5 border-t border-[rgba(31,27,20,0.08)] bg-surface-tinted text-[11.5px] text-subtle-stone">
             All staff actions are recorded in immutable audit logs.
           </div>
         </aside>
@@ -255,20 +277,20 @@ export function AdminShell({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Desktop Editorial Left Sidebar (lg+) */}
           <aside className="hidden lg:block lg:col-span-3 paper-card p-4 space-y-5 lg:sticky lg:top-24">
-            <div className="px-2.5 pt-1 pb-4 border-b border-black/[0.06] space-y-1.5">
+            <div className="px-2.5 pt-1 pb-4 border-b border-[rgba(31,27,20,0.08)] space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#615d59]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#0075de]" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-stone">
+                  <ShieldCheck className="w-3.5 h-3.5 text-brand-gold" />
                   2FA Verified
                 </span>
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#f4f3f1] text-[#191918]">
+                <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand-champagne text-ink border border-brand-gold/35">
                   {roleDef.shortTitle}
                 </span>
               </div>
-              <p className="text-[14.5px] font-semibold text-[#191918] truncate pt-0.5">
+              <p className="text-[14.5px] font-semibold text-ink truncate pt-0.5">
                 {currentUser?.fullName}
               </p>
-              <p className="text-[12px] text-[#8a857f] truncate">
+              <p className="text-[12px] text-subtle-stone truncate">
                 {currentUser?.email}
               </p>
             </div>
@@ -281,22 +303,42 @@ export function AdminShell({
                   <Link
                     key={href}
                     href={href}
-                    className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-[8px] text-[13.5px] transition-all duration-200 ${
+                    className={`relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-[9px] text-[13.5px] transition-all duration-200 ${
                       active
-                        ? "bg-[#f3f2ef] text-[#191918] font-medium"
+                        ? "text-ink font-medium"
                         : locked
-                          ? "text-[#9b9690] hover:bg-[#faf9f8]"
-                          : "text-[#615d59] hover:text-[#191918] hover:bg-[#faf9f8] hover:translate-x-0.5"
+                          ? "text-subtle-stone hover:bg-surface-tinted"
+                          : "text-muted-stone hover:text-ink hover:bg-surface-tinted"
                     }`}
                   >
-                    <span className="inline-flex items-center gap-2.5 min-w-0">
-                      <Icon className="w-4 h-4 shrink-0 text-[#8a857f]" />
+                    {active && (
+                      <motion.span
+                        layoutId="admin-sidebar-active"
+                        transition={
+                          prefersReduced ? { duration: 0 } : TAB_INDICATOR_TRANSITION
+                        }
+                        className="absolute inset-0 rounded-[9px] bg-brand-champagne border border-brand-gold/35"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          active ? "text-ink" : "text-brand-gold"
+                        }`}
+                      />
                       <span className="truncate">{label}</span>
                     </span>
                     {locked ? (
-                      <Lock className="w-3 h-3 shrink-0 opacity-60" />
+                      <Lock className="relative z-10 w-3 h-3 shrink-0 opacity-60" />
                     ) : badge > 0 ? (
-                      <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-[#faf9f8] border border-black/[0.08] text-[#191918]">
+                      <span
+                        className={`relative z-10 font-mono text-[11px] px-2 py-0.5 rounded-full ${
+                          active
+                            ? "bg-ink text-brand-champagne"
+                            : "bg-surface-tinted border border-[rgba(31,27,20,0.08)] text-ink"
+                        }`}
+                      >
                         {badge}
                       </span>
                     ) : null}

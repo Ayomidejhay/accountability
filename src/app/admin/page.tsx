@@ -31,13 +31,13 @@ export default function AdminOverviewPage() {
     <AdminShell pageTitle="Admin & Moderation Overview">
       <div className="space-y-8">
         <header className="space-y-1.5">
-          <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+          <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
             Editorial Operations &amp; Governance
           </p>
-          <h1 className="text-[28px] sm:text-[34px] font-semibold text-[#191918] tracking-[-0.025em]">
+          <h1 className="text-[28px] sm:text-[34px] font-semibold text-ink tracking-[-0.025em]">
             Registry Moderation Console
           </h1>
-          <p className="text-[14.5px] text-[#615d59]">
+          <p className="text-[14.5px] text-muted-stone">
             All create, edit, redaction, approval, merge, and suspension actions write automatically to the immutable audit trail.
           </p>
         </header>
@@ -73,20 +73,20 @@ export default function AdminOverviewPage() {
             <Link
               key={kpi.label}
               href={kpi.href}
-              className={`p-5 sm:p-7 hover:bg-[#faf9f8] transition-colors flex flex-col justify-between gap-3 border-black/[0.07] ${
+              className={`p-5 sm:p-7 hover:bg-surface-tinted transition-colors flex flex-col justify-between gap-3 border-black/[0.07] ${
                 idx % 2 === 1 ? "border-l" : ""
               } ${idx >= 2 ? "border-t lg:border-t-0" : ""} ${
                 idx > 0 ? "lg:border-l" : ""
               }`}
             >
-              <span className="text-[12px] sm:text-[12.5px] text-[#8a857f]">
+              <span className="text-[12px] sm:text-[12.5px] text-subtle-stone">
                 {kpi.label}
               </span>
               <div>
-                <p className="text-[26px] sm:text-[28px] font-semibold text-[#191918] leading-none">
+                <p className="text-[26px] sm:text-[28px] font-semibold text-ink leading-none">
                   {kpi.value}
                 </p>
-                <p className="text-[11.5px] sm:text-[12px] text-[#706c67] mt-1.5">
+                <p className="text-[11.5px] sm:text-[12px] text-muted-stone mt-1.5">
                   {kpi.note}
                 </p>
               </div>
@@ -128,13 +128,13 @@ export default function AdminOverviewPage() {
               className="paper-card-hover p-5 sm:p-7 space-y-3 group"
             >
               <div className="flex items-center justify-between">
-                <Icon className="w-4 h-4 text-[#8a857f]" />
-                <ArrowRight className="w-4 h-4 text-[#8a857f] group-hover:text-[#0075de] transition-colors" />
+                <Icon className="w-4 h-4 text-subtle-stone" />
+                <ArrowRight className="w-4 h-4 text-subtle-stone group-hover:text-brand-gold-deep transition-colors" />
               </div>
-              <h2 className="text-[17px] font-semibold text-[#191918]">
+              <h2 className="text-[17px] font-semibold text-ink">
                 {title}
               </h2>
-              <p className="text-[13.5px] text-[#615d59] leading-[1.6]">
+              <p className="text-[13.5px] text-muted-stone leading-[1.6]">
                 {desc}
               </p>
             </Link>
@@ -145,20 +145,20 @@ export default function AdminOverviewPage() {
         <section className="paper-card overflow-hidden">
           <div className="px-6 py-4 border-b border-black/[0.07] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <ScrollText className="w-4 h-4 text-[#8a857f]" />
-              <h2 className="text-[15px] font-semibold text-[#191918]">
+              <ScrollText className="w-4 h-4 text-subtle-stone" />
+              <h2 className="text-[15px] font-semibold text-ink">
                 Recent Immutable Audit Trail
               </h2>
             </div>
             {isSuperAdmin(activeRole) ? (
               <Link
                 href="/admin/audit-logs"
-                className="text-[13px] font-medium text-[#0075de] hover:underline"
+                className="text-[13px] font-medium text-brand-gold-deep hover:underline"
               >
                 Full Audit Explorer →
               </Link>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[12px] text-[#8a857f]">
+              <span className="inline-flex items-center gap-1 text-[12px] text-subtle-stone">
                 <Lock className="w-3 h-3" /> Full explorer: Super Admin
               </span>
             )}
@@ -171,18 +171,18 @@ export default function AdminOverviewPage() {
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-mono text-[11.5px] px-2 py-0.5 rounded-[5px] bg-[#f4f3f1] text-[#42403d]">
+                    <span className="font-mono text-[11.5px] px-2 py-0.5 rounded-[5px] bg-surface-tinted text-ink-soft">
                       {log.action}
                     </span>
-                    <span className="font-medium text-[#191918]">
+                    <span className="font-medium text-ink">
                       {log.targetLabel}
                     </span>
                   </div>
-                  <p className="text-[12.5px] text-[#706c67] truncate">
+                  <p className="text-[12.5px] text-muted-stone truncate">
                     {log.actorName} — {log.metadata}
                   </p>
                 </div>
-                <span className="font-mono text-[11.5px] text-[#8a857f] shrink-0">
+                <span className="font-mono text-[11.5px] text-subtle-stone shrink-0">
                   {formatDateNG(log.createdAt)}
                 </span>
               </div>

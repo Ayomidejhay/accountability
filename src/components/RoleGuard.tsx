@@ -32,22 +32,22 @@ export function RoleGuard({
     <div className="max-w-[680px] mx-auto px-5 py-20 animate-page-enter">
       <div className="paper-card p-8 sm:p-10 space-y-7">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#faf9f8] border border-black/[0.09] text-[12px] font-medium text-[#615d59]">
-            <Lock className="w-3.5 h-3.5 text-[#8a857f]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-champagne-soft border border-brand-gold/35 text-[12px] font-medium text-ink">
+            <Lock className="w-3.5 h-3.5 text-brand-gold" />
             Access Restricted
           </div>
-          <h1 className="text-[26px] font-semibold text-[#191918] tracking-[-0.02em]">
+          <h1 className="text-[26px] font-semibold text-ink tracking-[-0.02em]">
             {areaName} requires authorized access
           </h1>
-          <p className="text-[15px] text-[#615d59] leading-[1.65]">
+          <p className="text-[15px] text-muted-stone leading-[1.65]">
             You are currently viewing ClearRecord as{" "}
-            <strong className="text-[#191918] font-medium">{activeDef.title}</strong>.{" "}
+            <strong className="text-ink font-medium">{activeDef.title}</strong>.{" "}
             {requirementNote}
           </p>
         </div>
 
-        <div className="p-5 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] space-y-2.5">
-          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+        <div className="p-5 rounded-[10px] bg-surface-tinted border border-[rgba(31,27,20,0.08)] space-y-2.5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-brand-gold">
             Permitted Roles
           </p>
           <div className="flex flex-wrap gap-2">
@@ -56,7 +56,7 @@ export function RoleGuard({
               return (
                 <span
                   key={r}
-                  className="inline-flex items-center px-3 py-1 rounded-full text-[12.5px] font-medium bg-[#ffffff] text-[#191918] border border-black/[0.1]"
+                  className="inline-flex items-center px-3 py-1 rounded-full text-[12.5px] font-medium bg-brand-champagne text-ink border border-brand-gold/35"
                 >
                   {def.title}
                 </span>
@@ -69,14 +69,14 @@ export function RoleGuard({
           {activeRole === "anonymous" && (
             <Link
               href="/auth/login"
-              className="px-5 py-2.5 rounded-[8px] text-[14px] font-medium bg-[#0075de] text-white hover:bg-[#0063bd] transition-colors"
+              className="calm-press px-5 py-2.5 rounded-[9px] text-[14px] font-medium bg-brand-gold-deep text-white border border-brand-gold/45 hover:bg-brand-gold-hover"
             >
               Sign In
             </Link>
           )}
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[8px] text-[14px] font-medium bg-[#ffffff] text-[#191918] border border-black/[0.14] hover:bg-[#f6f5f4] transition-colors"
+            className="calm-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[9px] text-[14px] font-medium bg-surface text-ink border border-[rgba(31,27,20,0.14)] hover:bg-surface-tinted hover:border-brand-gold/40"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Return to Public Registry

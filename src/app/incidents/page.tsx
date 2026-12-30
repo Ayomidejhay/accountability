@@ -251,13 +251,13 @@ function CatalogContent() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 border-b border-black/[0.07]">
         <div className="space-y-2">
-          <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+          <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
             Faceted Due-Diligence Registry
           </p>
-          <h1 className="text-[32px] sm:text-[42px] font-semibold text-[#191918] tracking-[-0.028em] leading-[1.12]">
+          <h1 className="text-[32px] sm:text-[42px] font-semibold text-ink tracking-[-0.028em] leading-[1.12]">
             Public Incident Catalog
           </h1>
-          <p className="font-serif text-[17.5px] text-[#615d59]">
+          <p className="font-serif text-[17.5px] text-muted-stone">
             Filter verified public records by canonical name, Nigerian state, entity classification, or verification status.
           </p>
         </div>
@@ -268,8 +268,8 @@ function CatalogContent() {
             onClick={() => updateParams({ saved: savedOnly ? null : "1" })}
             className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] text-[13px] font-medium border transition-colors cursor-pointer ${
               savedOnly
-                ? "bg-[#191918] text-white border-[#191918]"
-                : "bg-[#ffffff] text-[#42403d] border-black/[0.11] hover:border-black/[0.24]"
+                ? "bg-ink text-white border-ink"
+                : "bg-surface text-ink-soft border-black/[0.11] hover:border-black/[0.24]"
             }`}
           >
             <Bookmark className="w-3.5 h-3.5" />
@@ -279,16 +279,16 @@ function CatalogContent() {
           <button
             type="button"
             onClick={copyShareableUrl}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] text-[13px] font-medium bg-[#ffffff] text-[#42403d] border border-black/[0.11] hover:border-black/[0.24] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] text-[13px] font-medium bg-surface text-ink-soft border border-black/[0.11] hover:border-black/[0.24] transition-colors cursor-pointer"
           >
             {copiedUrl ? (
               <>
-                <Check className="w-3.5 h-3.5 text-[#0075de]" />
+                <Check className="w-3.5 h-3.5 text-brand-gold-deep" />
                 <span>URL Copied</span>
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-[#8a857f]" />
+                <Copy className="w-3.5 h-3.5 text-subtle-stone" />
                 <span>Share Filter URL</span>
               </>
             )}
@@ -301,11 +301,11 @@ function CatalogContent() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
           {/* Name Input with Live Autocomplete */}
           <div className="md:col-span-5 relative">
-            <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+            <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
               Name, Alias, or CAC Number
             </label>
-            <div className="flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-[10px] bg-[#faf9f8] border border-black/[0.11] hover:border-black/[0.22] focus-within:bg-[#ffffff] focus-within:border-[#0075de] focus-within:ring-2 focus-within:ring-[#0075de]/12 transition-all">
-              <Search className="w-4 h-4 text-[#8a857f] shrink-0" />
+            <div className="flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-[10px] bg-surface-tinted border border-black/[0.11] hover:border-black/[0.22] focus-within:bg-surface focus-within:border-brand-gold focus-within:ring-2 focus-within:ring-brand-gold/12 transition-all">
+              <Search className="w-4 h-4 text-subtle-stone shrink-0" />
               <input
                 type="text"
                 value={nameInput}
@@ -316,7 +316,7 @@ function CatalogContent() {
                 onFocus={() => setNameFocused(true)}
                 onBlur={() => setTimeout(() => setNameFocused(false), 160)}
                 placeholder="e.g. Crestline, Kester Nwosu, RC 1734910..."
-                className="w-full text-[14px] text-[#191918] placeholder:text-[#8a857f] bg-transparent focus:outline-none"
+                className="w-full text-[14px] text-ink placeholder:text-subtle-stone bg-transparent focus:outline-none"
               />
               {nameInput && (
                 <button
@@ -325,7 +325,7 @@ function CatalogContent() {
                     setNameInput("");
                     updateParams({ name: null });
                   }}
-                  className="text-[#8a857f] hover:text-[#191918] cursor-pointer"
+                  className="text-subtle-stone hover:text-ink cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -333,8 +333,8 @@ function CatalogContent() {
             </div>
 
             {nameFocused && nameAutocomplete.length > 0 && (
-              <div className="absolute left-0 right-0 mt-1.5 bg-[#ffffff] rounded-[12px] border border-black/[0.1] popover-elevation z-30 p-1.5 animate-popover-in">
-                <p className="px-3 py-1.5 text-[11px] font-medium text-[#8a857f]">
+              <div className="absolute left-0 right-0 mt-1.5 bg-surface rounded-[12px] border border-black/[0.1] popover-elevation z-30 p-1.5 animate-popover-in">
+                <p className="px-3 py-1.5 text-[11px] font-medium text-subtle-stone">
                   Canonical entities
                 </p>
                 {nameAutocomplete.map((ent) => (
@@ -345,12 +345,12 @@ function CatalogContent() {
                       setNameInput(ent.name);
                       updateParams({ name: ent.name });
                     }}
-                    className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-[#f6f5f4] text-[13.5px] flex items-center justify-between cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-canvas text-[13.5px] flex items-center justify-between cursor-pointer"
                   >
-                    <span className="font-medium text-[#191918] truncate">
+                    <span className="font-medium text-ink truncate">
                       {ent.name}
                     </span>
-                    <span className="text-[12px] text-[#8a857f] shrink-0 ml-2">
+                    <span className="text-[12px] text-subtle-stone shrink-0 ml-2">
                       {ent.primaryState}
                     </span>
                   </button>
@@ -409,8 +409,8 @@ function CatalogContent() {
                   onClick={() => toggleEntityType(type)}
                   className={`px-3 py-1.5 rounded-full text-[12.5px] font-medium border transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#191918] text-white border-[#191918]"
-                      : "bg-[#faf9f8] text-[#615d59] border-black/[0.09] hover:border-black/[0.22] hover:text-[#191918]"
+                      ? "bg-ink text-white border-ink"
+                      : "bg-surface-tinted text-muted-stone border-black/[0.09] hover:border-black/[0.22] hover:text-ink"
                   }`}
                 >
                   {ENTITY_TYPE_META[type].shortLabel}
@@ -475,9 +475,9 @@ function CatalogContent() {
 
       {/* Results Count + Calm Active Chips */}
       <div className="flex flex-wrap items-center gap-2.5">
-        <span className="text-[13.5px] text-[#615d59] mr-1">
+        <span className="text-[13.5px] text-muted-stone mr-1">
           Showing{" "}
-          <strong className="font-semibold text-[#191918]">
+          <strong className="font-semibold text-ink">
             {filteredIncidents.length}
           </strong>{" "}
           verified dossier{filteredIncidents.length === 1 ? "" : "s"}
@@ -488,10 +488,10 @@ function CatalogContent() {
             key={chip.label}
             type="button"
             onClick={chip.onRemove}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium bg-[#ffffff] text-[#191918] border border-black/[0.12] hover:border-black/[0.26] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium bg-surface text-ink border border-black/[0.12] hover:border-black/[0.26] transition-colors cursor-pointer"
           >
             <span>{chip.label}</span>
-            <X className="w-3 h-3 text-[#8a857f]" />
+            <X className="w-3 h-3 text-subtle-stone" />
           </button>
         ))}
 
@@ -499,7 +499,7 @@ function CatalogContent() {
           <button
             type="button"
             onClick={clearAll}
-            className="text-[12.5px] text-[#706c67] hover:text-[#191918] underline underline-offset-4 cursor-pointer ml-1"
+            className="text-[12.5px] text-muted-stone hover:text-ink underline underline-offset-4 cursor-pointer ml-1"
           >
             Clear all
           </button>
@@ -509,16 +509,16 @@ function CatalogContent() {
       {/* Generous Results Grid */}
       {filteredIncidents.length === 0 ? (
         <div className="paper-card p-12 text-center space-y-4">
-          <p className="text-[19px] font-semibold text-[#191918]">
+          <p className="text-[19px] font-semibold text-ink">
             No published dossiers match your current filters
           </p>
-          <p className="text-[14.5px] text-[#615d59] max-w-md mx-auto">
+          <p className="text-[14.5px] text-muted-stone max-w-md mx-auto">
             Try widening your Nigerian state selection, removing a status filter, or searching by partial name or CAC prefix.
           </p>
           <button
             type="button"
             onClick={clearAll}
-            className="mt-2 px-5 py-2.5 rounded-[8px] text-[14px] font-medium bg-[#0075de] text-white hover:bg-[#0063bd] cursor-pointer"
+            className="mt-2 px-5 py-2.5 rounded-[8px] text-[14px] font-medium bg-brand-gold-deep text-white hover:bg-brand-gold-hover cursor-pointer"
           >
             Reset All Filters
           </button>
@@ -544,7 +544,7 @@ export default function IncidentsCatalogPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-14 text-[14px] text-[#8a857f]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-14 text-[14px] text-subtle-stone">
           Loading incident catalog...
         </div>
       }

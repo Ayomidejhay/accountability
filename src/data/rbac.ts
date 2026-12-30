@@ -30,9 +30,9 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleProfileDefinition> = {
     authBadge: "Public access",
     summary:
       "Public due-diligence researcher browsing verified dossiers, canonical entity profiles, offline PWA caching, and public Right of Reply submissions.",
-    accentBg: "#ffffff",
-    accentText: "#42403d",
-    accentBorder: "rgba(25, 25, 24, 0.12)",
+    accentBg: "#FFFFFF",
+    accentText: "#3D362A",
+    accentBorder: "rgba(31, 27, 20, 0.12)",
     quickRoutes: [
       { label: "Homepage", href: "/" },
       { label: "Incident Catalog", href: "/incidents" },
@@ -47,9 +47,9 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleProfileDefinition> = {
     authBadge: "Verified email",
     summary:
       "Verified citizen, journalist, or compliance researcher submitting evidence-backed records through the 4-step wizard (max 3 active pending reviews). Cannot publish directly.",
-    accentBg: "#ffffff",
-    accentText: "#191918",
-    accentBorder: "rgba(25, 25, 24, 0.14)",
+    accentBg: "#FFFFFF",
+    accentText: "#1F1B14",
+    accentBorder: "rgba(147, 123, 37, 0.35)",
     demoUserId: "usr-contrib-1",
     quickRoutes: [
       { label: "Contributor Dashboard", href: "/dashboard" },
@@ -65,9 +65,9 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleProfileDefinition> = {
     authBadge: "2FA verified",
     summary:
       "Editorial verifier reviewing split-screen submission queues, applying NDPA 2023 PII redactions, publishing verified records, and resolving Right of Reply claims.",
-    accentBg: "#ffffff",
-    accentText: "#191918",
-    accentBorder: "rgba(25, 25, 24, 0.16)",
+    accentBg: "#F5ECDA",
+    accentText: "#1F1B14",
+    accentBorder: "rgba(147, 123, 37, 0.40)",
     demoUserId: "usr-mod-1",
     quickRoutes: [
       { label: "Admin Console", href: "/admin" },
@@ -83,9 +83,9 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleProfileDefinition> = {
     authBadge: "2FA • Governance",
     summary:
       "Full platform governance across incidents, canonical entity merging, contributor account suspensions, admin role assignment, immutable audit logs, and taxonomy settings.",
-    accentBg: "#191918",
-    accentText: "#ffffff",
-    accentBorder: "#191918",
+    accentBg: "#E6D1A4",
+    accentText: "#1F1B14",
+    accentBorder: "#937B25",
     demoUserId: "usr-super-1",
     quickRoutes: [
       { label: "Admin Overview", href: "/admin" },

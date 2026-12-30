@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, FilePlus2, ExternalLink } from "lucide-react";
 import { RoleGuard } from "@/components/RoleGuard";
+import { MotionTabStrip } from "@/components/MotionPrimitives";
 import { useRegistry } from "@/context/RegistryContext";
 import { LifecycleStatusBadge, formatDateNG } from "@/components/Badges";
 import { IncidentLifecycleStatus } from "@/types/registry";
@@ -37,51 +38,41 @@ export default function MySubmissionsPage() {
           <div className="space-y-1.5">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-[13px] text-[#615d59] hover:text-[#191918]"
+              className="inline-flex items-center gap-1.5 text-[13px] text-muted-stone hover:text-ink"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Contributor Portal
             </Link>
-            <h1 className="text-[30px] sm:text-[36px] font-semibold text-[#191918] tracking-[-0.025em]">
+            <h1 className="text-[30px] sm:text-[36px] font-semibold text-ink tracking-[-0.025em]">
               My Submissions Lifecycle
             </h1>
           </div>
           <Link
             href="/dashboard/submit"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover"
           >
             <FilePlus2 className="w-4 h-4" />
             New Submission
           </Link>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {TABS.map((t) => {
-            const count =
+        <MotionTabStrip
+          layoutId="submissions-status-tab"
+          activeValue={tab}
+          onChange={setTab}
+          items={TABS.map((t) => ({
+            value: t.value,
+            label: t.label,
+            count:
               t.value === "all"
                 ? myRecords.length
-                : myRecords.filter((i) => i.status === t.value).length;
-            const active = tab === t.value;
-            return (
-              <button
-                key={t.value}
-                type="button"
-                onClick={() => setTab(t.value)}
-                className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium border transition-colors cursor-pointer ${
-                  active
-                    ? "bg-[#191918] text-white border-[#191918]"
-                    : "bg-[#ffffff] text-[#615d59] border-black/[0.09] hover:border-black/[0.22]"
-                }`}
-              >
-                {t.label} ({count})
-              </button>
-            );
-          })}
-        </div>
+                : myRecords.filter((i) => i.status === t.value).length,
+          }))}
+        />
 
         <div className="space-y-4">
           {filtered.length === 0 ? (
-            <div className="paper-card p-10 text-center text-[14.5px] text-[#706c67]">
+            <div className="paper-card p-10 text-center text-[14.5px] text-muted-stone">
               No submissions in this status bucket.
             </div>
           ) : (
@@ -91,14 +82,14 @@ export default function MySubmissionsPage() {
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <LifecycleStatusBadge status={inc.status} />
-                      <span className="font-mono text-[12px] text-[#8a857f]">
+                      <span className="font-mono text-[12px] text-subtle-stone">
                         {inc.dossierCode}
                       </span>
-                      <span className="text-[12.5px] text-[#8a857f]">
+                      <span className="text-[12.5px] text-subtle-stone">
                         · {inc.state} · {formatDateNG(inc.incidentDate)}
                       </span>
                     </div>
-                    <h2 className="text-[18px] font-semibold text-[#191918] leading-snug">
+                    <h2 className="text-[18px] font-semibold text-ink leading-snug">
                       {inc.title}
                     </h2>
                   </div>
@@ -108,7 +99,7 @@ export default function MySubmissionsPage() {
                       inc.status === "changes_requested") && (
                       <Link
                         href={`/dashboard/submit?edit=${inc.id}`}
-                        className="px-4 py-2 rounded-[8px] text-[13px] font-medium bg-[#0075de] text-white hover:bg-[#0063bd]"
+                        className="px-4 py-2 rounded-[8px] text-[13px] font-medium bg-brand-gold-deep text-white hover:bg-brand-gold-hover"
                       >
                         {inc.status === "draft"
                           ? "Continue Editing"
@@ -118,22 +109,22 @@ export default function MySubmissionsPage() {
                     {inc.status === "approved_published" && (
                       <Link
                         href={`/incidents/${inc.slug}`}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] text-[13px] font-medium border border-black/[0.12] text-[#191918] hover:bg-[#f6f5f4]"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] text-[13px] font-medium border border-black/[0.12] text-ink hover:bg-canvas"
                       >
                         <span>View Published</span>
-                        <ExternalLink className="w-3.5 h-3.5 text-[#8a857f]" />
+                        <ExternalLink className="w-3.5 h-3.5 text-subtle-stone" />
                       </Link>
                     )}
                   </div>
                 </div>
 
-                <p className="text-[14.5px] text-[#615d59] leading-[1.6] line-clamp-2">
+                <p className="text-[14.5px] text-muted-stone leading-[1.6] line-clamp-2">
                   {inc.summary}
                 </p>
 
                 {inc.moderatorNotes && (
-                  <div className="p-4 rounded-[9px] bg-[#faf9f8] border border-black/[0.08] border-l-2 border-l-[#c84b31] text-[13.5px] text-[#42403d]">
-                    <strong className="text-[#c84b31]">Moderator Feedback:</strong>{" "}
+                  <div className="p-4 rounded-[9px] bg-surface-tinted border border-black/[0.08] border-l-2 border-l-status-danger text-[13.5px] text-ink-soft">
+                    <strong className="text-status-danger">Moderator Feedback:</strong>{" "}
                     {inc.moderatorNotes}
                   </div>
                 )}

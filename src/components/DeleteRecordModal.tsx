@@ -73,7 +73,7 @@ export function DeleteRecordModal({
             type="button"
             disabled={deleting}
             onClick={onClose}
-            className="calm-press px-4 py-2 rounded-[9px] bg-[#ffffff] border border-black/[0.12] text-[13.5px] font-medium text-[#42403d] hover:bg-[#f6f5f4] disabled:opacity-40 cursor-pointer"
+            className="calm-press px-4 py-2 rounded-[9px] bg-surface border border-[rgba(31,27,20,0.13)] text-[13.5px] font-medium text-ink-soft hover:bg-surface-tinted hover:border-brand-gold/40 disabled:opacity-40 cursor-pointer"
           >
             Cancel
           </button>
@@ -81,7 +81,7 @@ export function DeleteRecordModal({
             type="submit"
             form="permanent-delete-record-form"
             disabled={!matchesCode || deleting}
-            className="calm-press inline-flex items-center gap-2 px-4 py-2 rounded-[9px] bg-[#c43624] text-white text-[13.5px] font-medium hover:bg-[#a92c1d] disabled:opacity-40 cursor-pointer"
+            className="calm-press inline-flex items-center gap-2 px-4 py-2 rounded-[9px] bg-status-danger text-white text-[13.5px] font-medium hover:bg-[#992d1b] disabled:opacity-40 cursor-pointer"
           >
             {deleting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -99,18 +99,18 @@ export function DeleteRecordModal({
         className="space-y-5"
       >
         {/* Target Dossier Summary Card */}
-        <div className="p-4 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] space-y-2.5">
+        <div className="p-4 rounded-[12px] bg-surface-tinted border border-[rgba(31,27,20,0.09)] space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold text-[#191918] px-2.5 py-0.5 rounded-[6px] bg-[#ffffff] border border-black/[0.08]">
-              <FileText className="w-3 h-3 text-[#706c67]" />
+            <span className="inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold text-ink px-2.5 py-0.5 rounded-[6px] bg-surface border border-[rgba(31,27,20,0.09)]">
+              <FileText className="w-3 h-3 text-brand-gold" />
               {incident.dossierCode}
             </span>
             <LifecycleStatusBadge status={incident.status} />
           </div>
-          <p className="text-[14.5px] font-semibold text-[#191918] leading-snug">
+          <p className="text-[14.5px] font-semibold text-ink leading-snug">
             {incident.title}
           </p>
-          <p className="text-[12px] text-[#706c67]">
+          <p className="text-[12px] text-muted-stone">
             {incident.state} · Incident {formatDateNG(incident.incidentDate)} ·{" "}
             {incident.evidence.length} citation{incident.evidence.length === 1 ? "" : "s"}
             {linkedDisputesCount > 0
@@ -121,7 +121,7 @@ export function DeleteRecordModal({
 
         {/* Consequence Notice */}
         <div className="p-4 rounded-[12px] bg-[#fdf6f5] border border-[#c43624]/18 flex items-start gap-3 text-[13px] text-[#5c2c24] leading-relaxed">
-          <ShieldAlert className="w-4 h-4 text-[#c43624] shrink-0 mt-0.5" />
+          <ShieldAlert className="w-4 h-4 text-status-danger shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-semibold text-[#8c2317]">
               This action cannot be undone
@@ -151,9 +151,9 @@ export function DeleteRecordModal({
         <div className="space-y-1.5">
           <label
             htmlFor="delete-audit-reason"
-            className="block text-[12px] font-medium text-[#615d59]"
+            className="block text-[12px] font-medium text-muted-stone"
           >
-            Audit Log Reason <span className="text-[#8a857f] font-normal">(recommended)</span>
+            Audit Log Reason <span className="text-subtle-stone font-normal">(recommended)</span>
           </label>
           <input
             id="delete-audit-reason"
@@ -171,10 +171,10 @@ export function DeleteRecordModal({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="confirm-dossier-code"
-              className="text-[12.5px] font-medium text-[#42403d]"
+              className="text-[12.5px] font-medium text-ink-soft"
             >
               Type{" "}
-              <code className="px-1.5 py-0.5 rounded-[5px] bg-[#f4f3f1] border border-black/[0.08] font-mono text-[12px] text-[#191918] select-all">
+              <code className="px-1.5 py-0.5 rounded-[5px] bg-surface-tinted border border-black/[0.08] font-mono text-[12px] text-ink select-all">
                 {expectedCode}
               </code>{" "}
               to confirm
@@ -183,7 +183,7 @@ export function DeleteRecordModal({
               type="button"
               onClick={() => setConfirmInput(expectedCode)}
               disabled={deleting}
-              className="text-[11.5px] font-medium text-[#0075de] hover:underline cursor-pointer"
+              className="text-[11.5px] font-medium text-brand-gold-deep hover:underline cursor-pointer"
             >
               Auto-fill code
             </button>

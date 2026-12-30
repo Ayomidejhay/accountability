@@ -121,13 +121,13 @@ function EmbedFooterBar({
 }) {
   if (!originalUrl) return null;
   return (
-    <div className="px-3.5 py-2.5 bg-[#faf9f8] border-t border-black/[0.06] flex items-center justify-between gap-2 text-[11.5px] text-[#706c67]">
-      <span className="font-medium text-[#42403d] truncate">{label}</span>
+    <div className="px-3.5 py-2.5 bg-surface-tinted border-t border-[rgba(31,27,20,0.08)] flex items-center justify-between gap-2 text-[11.5px] text-muted-stone">
+      <span className="font-medium text-ink-soft truncate">{label}</span>
       <a
         href={originalUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-[#0075de] font-medium hover:underline shrink-0"
+        className="inline-flex items-center gap-1 text-brand-gold-deep font-medium hover:underline shrink-0"
       >
         <span>Open original</span>
         <ExternalLink className="w-3 h-3" />
@@ -149,7 +149,7 @@ function ScaledSocialEmbed({
   naturalWidth,
   naturalHeight,
   maxDisplayWidth,
-  bgClass = "bg-[#ffffff]",
+  bgClass = "bg-surface",
   allow = "autoplay; encrypted-media; picture-in-picture; fullscreen",
 }: {
   src: string;
@@ -194,7 +194,7 @@ function ScaledSocialEmbed({
 
   return (
     <div
-      className="w-full mx-auto rounded-[14px] overflow-hidden border border-black/[0.09] bg-[#ffffff] shadow-[0_2px_12px_-6px_rgba(25,25,24,0.08)]"
+      className="w-full mx-auto rounded-[14px] overflow-hidden border border-black/[0.09] bg-surface shadow-[0_2px_12px_-6px_rgba(25,25,24,0.08)]"
       style={{ maxWidth: `${maxDisplayWidth}px` }}
     >
       <div
@@ -247,8 +247,8 @@ export function ResolvedEvidenceMedia({
 
   if (loading && !detected.renderUrl) {
     return (
-      <div className="p-6 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] flex items-center justify-center gap-2 text-[12.5px] text-[#706c67]">
-        <Loader2 className="w-4 h-4 animate-spin text-[#0075de]" />
+      <div className="p-6 rounded-[12px] bg-surface-tinted border border-[rgba(31,27,20,0.09)] flex items-center justify-center gap-2 text-[12.5px] text-muted-stone">
+        <Loader2 className="w-4 h-4 animate-spin text-brand-gold" />
         <span>
           {item.storagePath
             ? "Securing signed preview link…"
@@ -260,15 +260,15 @@ export function ResolvedEvidenceMedia({
 
   if (detected.needsShortlinkResolve && !detected.renderUrl && detected.originalUrl) {
     return (
-      <div className="p-4 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-[#615d59]">
+      <div className="p-4 rounded-[12px] bg-surface-tinted border border-[rgba(31,27,20,0.09)] flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-muted-stone">
         <span>
-          <strong className="text-[#191918]">{detected.label}</strong> — open directly to view this short link:
+          <strong className="text-ink">{detected.label}</strong> — open directly to view this short link:
         </span>
         <a
           href={detected.originalUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-medium text-[#0075de] hover:underline shrink-0"
+          className="inline-flex items-center gap-1 font-medium text-brand-gold-deep hover:underline shrink-0"
         >
           Open {detected.label} <ExternalLink className="w-3 h-3" />
         </a>
@@ -280,10 +280,10 @@ export function ResolvedEvidenceMedia({
 
   if (detected.kind === "pdf") {
     return (
-      <div className="p-4 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 rounded-[12px] bg-surface-tinted border border-[rgba(31,27,20,0.09)] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <FileText className="w-4 h-4 text-[#615d59] shrink-0" />
-          <span className="font-mono text-[12px] text-[#191918] truncate">
+          <FileText className="w-4 h-4 text-brand-gold shrink-0" />
+          <span className="font-mono text-[12px] text-ink truncate">
             {item.fileName || "Attached PDF Document"}
           </span>
         </div>
@@ -291,7 +291,7 @@ export function ResolvedEvidenceMedia({
           href={detected.renderUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="calm-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] bg-[#191918] text-white text-[12px] font-medium hover:bg-[#333330]"
+          className="calm-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] bg-ink text-white text-[12px] font-medium hover:bg-brand-gold-deep"
         >
           <span>{item.storagePath ? "Open Signed PDF" : "Open PDF"}</span>
           <ExternalLink className="w-3 h-3" />
@@ -307,8 +307,8 @@ export function ResolvedEvidenceMedia({
     detected.kind === "google_drive"
   ) {
     return (
-      <div className="rounded-[14px] overflow-hidden border border-black/[0.09] bg-[#ffffff] shadow-[0_2px_12px_-6px_rgba(25,25,24,0.08)]">
-        <div className="aspect-video w-full bg-[#191918]">
+      <div className="rounded-[14px] overflow-hidden border border-black/[0.09] bg-surface shadow-[0_2px_12px_-6px_rgba(25,25,24,0.08)]">
+        <div className="aspect-video w-full bg-ink">
           <iframe
             src={detected.renderUrl}
             title={item.title || detected.label}
@@ -335,7 +335,7 @@ export function ResolvedEvidenceMedia({
         naturalWidth={560}
         naturalHeight={315}
         maxDisplayWidth={640}
-        bgClass="bg-[#191918]"
+        bgClass="bg-ink"
       />
     );
   }
@@ -351,7 +351,7 @@ export function ResolvedEvidenceMedia({
         naturalWidth={340}
         naturalHeight={600}
         maxDisplayWidth={360}
-        bgClass="bg-[#191918]"
+        bgClass="bg-ink"
       />
     );
   }
@@ -367,7 +367,7 @@ export function ResolvedEvidenceMedia({
         naturalWidth={360}
         naturalHeight={detected.isVertical ? 580 : 500}
         maxDisplayWidth={420}
-        bgClass="bg-[#ffffff]"
+        bgClass="bg-surface"
       />
     );
   }
@@ -383,7 +383,7 @@ export function ResolvedEvidenceMedia({
         naturalWidth={380}
         naturalHeight={500}
         maxDisplayWidth={520}
-        bgClass="bg-[#ffffff]"
+        bgClass="bg-surface"
       />
     );
   }
@@ -399,7 +399,7 @@ export function ResolvedEvidenceMedia({
         naturalWidth={500}
         naturalHeight={470}
         maxDisplayWidth={520}
-        bgClass="bg-[#ffffff]"
+        bgClass="bg-surface"
       />
     );
   }
@@ -408,13 +408,13 @@ export function ResolvedEvidenceMedia({
   if (detected.kind === "video") {
     if (mediaLoadError) {
       return detected.originalUrl ? (
-        <div className="p-3.5 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] flex items-center justify-between gap-3 text-[12.5px] text-[#615d59]">
+        <div className="p-3.5 rounded-[12px] bg-surface-tinted border border-[rgba(31,27,20,0.09)] flex items-center justify-between gap-3 text-[12.5px] text-muted-stone">
           <span>This video host does not permit direct inline playback.</span>
           <a
             href={detected.originalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-medium text-[#0075de] hover:underline shrink-0"
+            className="inline-flex items-center gap-1 font-medium text-brand-gold-deep hover:underline shrink-0"
           >
             Open video <ExternalLink className="w-3 h-3" />
           </a>
@@ -423,7 +423,7 @@ export function ResolvedEvidenceMedia({
     }
 
     return (
-      <div className="rounded-[14px] overflow-hidden border border-black/[0.1] bg-[#191918] shadow-[0_2px_12px_-6px_rgba(25,25,24,0.12)]">
+      <div className="rounded-[14px] overflow-hidden border border-black/[0.1] bg-ink shadow-[0_2px_12px_-6px_rgba(25,25,24,0.12)]">
         <video
           src={detected.renderUrl}
           controls
@@ -439,13 +439,13 @@ export function ResolvedEvidenceMedia({
   // Image (uploaded, signed vault, or direct external image URL)
   if (mediaLoadError) {
     return detected.originalUrl ? (
-      <div className="p-3.5 rounded-[12px] bg-[#faf9f8] border border-black/[0.08] flex items-center justify-between gap-3 text-[12.5px] text-[#615d59]">
+      <div className="p-3.5 rounded-[12px] bg-surface-tinted border border-[rgba(31,27,20,0.09)] flex items-center justify-between gap-3 text-[12.5px] text-muted-stone">
         <span>External host blocked inline image preview.</span>
         <a
           href={detected.originalUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-medium text-[#0075de] hover:underline shrink-0"
+          className="inline-flex items-center gap-1 font-medium text-brand-gold-deep hover:underline shrink-0"
         >
           View image <ExternalLink className="w-3 h-3" />
         </a>
@@ -454,7 +454,7 @@ export function ResolvedEvidenceMedia({
   }
 
   return (
-    <div className="rounded-[14px] overflow-hidden border border-black/[0.08] bg-[#f6f5f4] flex justify-center p-2 sm:p-3">
+    <div className="rounded-[14px] overflow-hidden border border-[rgba(31,27,20,0.09)] bg-surface-tinted flex justify-center p-2 sm:p-3">
       <img
         src={detected.renderUrl}
         alt={item.title}

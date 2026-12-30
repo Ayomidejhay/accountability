@@ -119,34 +119,34 @@ function ForgotPasswordContent() {
         {step === "request" && (
           <>
             <div className="space-y-1.5">
-              <h1 className="text-[24px] font-semibold text-[#191918] tracking-[-0.02em]">
+              <h1 className="text-[24px] font-semibold text-ink tracking-[-0.02em]">
                 Reset your password
               </h1>
-              <p className="text-[14px] text-[#615d59]">
+              <p className="text-[14px] text-muted-stone">
                 Enter the email associated with your ClearRecord account and we&apos;ll send a secure one-time recovery link.
               </p>
             </div>
             <form onSubmit={handleRequestReset} className="space-y-4">
               <div>
-                <label className="block text-[13px] font-medium text-[#191918] mb-1">
+                <label className="block text-[13px] font-medium text-ink mb-1">
                   Account Email
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-[#757575] absolute left-3 top-3" />
+                  <Mail className="w-4 h-4 text-muted-stone absolute left-3 top-3" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@domain.ng"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-canvas border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-brand-gold"
                   />
                 </div>
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-50 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover disabled:opacity-50 cursor-pointer"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>Send Recovery Link</span>
@@ -157,13 +157,13 @@ function ForgotPasswordContent() {
 
         {step === "sent" && (
           <div className="text-center space-y-4 py-2">
-            <CheckCircle2 className="w-9 h-9 text-[#0075de] mx-auto" />
-            <h1 className="text-[22px] font-semibold text-[#191918]">
+            <CheckCircle2 className="w-9 h-9 text-brand-gold-deep mx-auto" />
+            <h1 className="text-[22px] font-semibold text-ink">
               Check your inbox
             </h1>
-            <p className="text-[14px] text-[#615d59] leading-relaxed">
+            <p className="text-[14px] text-muted-stone leading-relaxed">
               We sent a password recovery link to{" "}
-              <strong className="text-[#191918]">{email}</strong>. Click the link in your email to return here and set a new password.
+              <strong className="text-ink">{email}</strong>. Click the link in your email to return here and set a new password.
             </p>
           </div>
         )}
@@ -171,17 +171,17 @@ function ForgotPasswordContent() {
         {step === "reset" && (
           <>
             <div className="space-y-1.5">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#eef5fc] text-[#0075de] text-[12px] font-medium">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-brand-champagne-soft text-brand-gold-deep text-[12px] font-medium">
                 Recovery Link Verified
               </span>
-              <h1 className="text-[24px] font-semibold text-[#191918] tracking-[-0.02em]">
+              <h1 className="text-[24px] font-semibold text-ink tracking-[-0.02em]">
                 Choose a new password
               </h1>
-              <p className="text-[14px] text-[#615d59]">
+              <p className="text-[14px] text-muted-stone">
                 {email ? (
                   <>
                     Updating credentials for{" "}
-                    <strong className="text-[#191918]">{email}</strong>.
+                    <strong className="text-ink">{email}</strong>.
                   </>
                 ) : (
                   "Enter and confirm your new password below."
@@ -190,11 +190,11 @@ function ForgotPasswordContent() {
             </div>
             <form onSubmit={handleUpdatePassword} className="space-y-4">
               <div>
-                <label className="block text-[13px] font-medium text-[#191918] mb-1">
+                <label className="block text-[13px] font-medium text-ink mb-1">
                   New Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-[#757575] absolute left-3 top-3" />
+                  <Lock className="w-4 h-4 text-muted-stone absolute left-3 top-3" />
                   <input
                     type="password"
                     required
@@ -202,16 +202,16 @@ function ForgotPasswordContent() {
                     value={newPass}
                     onChange={(e) => setNewPass(e.target.value)}
                     placeholder="Minimum 6 characters"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-canvas border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-brand-gold"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-[13px] font-medium text-[#191918] mb-1">
+                <label className="block text-[13px] font-medium text-ink mb-1">
                   Confirm New Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-[#757575] absolute left-3 top-3" />
+                  <Lock className="w-4 h-4 text-muted-stone absolute left-3 top-3" />
                   <input
                     type="password"
                     required
@@ -219,14 +219,14 @@ function ForgotPasswordContent() {
                     value={confirmPass}
                     onChange={(e) => setConfirmPass(e.target.value)}
                     placeholder="Re-enter new password"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-canvas border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-brand-gold"
                   />
                 </div>
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-50 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover disabled:opacity-50 cursor-pointer"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>Update Password</span>
@@ -237,16 +237,16 @@ function ForgotPasswordContent() {
 
         {step === "done" && (
           <div className="text-center space-y-4 py-2">
-            <CheckCircle2 className="w-9 h-9 text-[#0075de] mx-auto" />
-            <h1 className="text-[22px] font-semibold text-[#191918]">
+            <CheckCircle2 className="w-9 h-9 text-brand-gold-deep mx-auto" />
+            <h1 className="text-[22px] font-semibold text-ink">
               Password updated
             </h1>
-            <p className="text-[14px] text-[#615d59]">
+            <p className="text-[14px] text-muted-stone">
               Your credentials have been reset. You may now sign in with your new password.
             </p>
             <Link
               href="/auth/login"
-              className="inline-block px-5 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium"
+              className="inline-block px-5 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium"
             >
               Proceed to Sign In
             </Link>
@@ -256,7 +256,7 @@ function ForgotPasswordContent() {
         <div className="pt-3 border-t border-black/[0.08]">
           <Link
             href="/auth/login"
-            className="inline-flex items-center gap-1.5 text-[13px] text-[#615d59] hover:text-[#191918]"
+            className="inline-flex items-center gap-1.5 text-[13px] text-muted-stone hover:text-ink"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Sign In
@@ -271,7 +271,7 @@ export default function ForgotPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center text-[#757575]">Loading...</div>
+        <div className="p-12 text-center text-muted-stone">Loading...</div>
       }
     >
       <ForgotPasswordContent />

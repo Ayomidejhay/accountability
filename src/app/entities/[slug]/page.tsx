@@ -61,19 +61,19 @@ export default function EntityProfilePage() {
     return (
       <div className="max-w-[760px] mx-auto px-5 py-20">
         <div className="paper-card p-10 text-center space-y-5">
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#f4f3f1] text-[12px] font-mono text-[#706c67]">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-tinted text-[12px] font-mono text-muted-stone">
             HTTP 404 · NOINDEX — VISIBILITY RULE
           </span>
-          <h1 className="text-[26px] font-semibold text-[#191918]">
+          <h1 className="text-[26px] font-semibold text-ink">
             Entity profile is not publicly indexed
           </h1>
-          <p className="text-[15px] text-[#615d59] max-w-md mx-auto leading-[1.6]">
+          <p className="text-[15px] text-muted-stone max-w-md mx-auto leading-[1.6]">
             Under ClearRecord&apos;s Publication Visibility Rule, canonical entity pages remain hidden until at least one linked incident reaches published status.
           </p>
           <div className="pt-2">
             <Link
               href="/entities"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Entity Directory
@@ -111,7 +111,7 @@ export default function EntityProfilePage() {
     <div className="max-w-[1060px] mx-auto px-5 sm:px-8 py-12 space-y-8 print-sheet animate-page-enter">
       <Link
         href="/entities"
-        className="no-print inline-flex items-center gap-1.5 text-[13.5px] text-[#615d59] hover:text-[#191918]"
+        className="no-print inline-flex items-center gap-1.5 text-[13.5px] text-muted-stone hover:text-ink"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         Back to Entity Directory
@@ -133,33 +133,33 @@ export default function EntityProfilePage() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <EntityTypeBadge type={entity.entityType} />
                 {entity.cacPrefix && entity.cacNumber && (
-                  <span className="font-mono text-[12px] px-2.5 py-0.5 rounded-[6px] bg-[#faf9f8] text-[#42403d] border border-black/[0.08]">
+                  <span className="font-mono text-[12px] px-2.5 py-0.5 rounded-[6px] bg-surface-tinted text-ink-soft border border-black/[0.08]">
                     CAC {entity.cacPrefix} {entity.cacNumber}
                   </span>
                 )}
                 {entity.professionalBody && (
-                  <span className="font-mono text-[12px] px-2.5 py-0.5 rounded-[6px] bg-[#faf9f8] text-[#42403d] border border-black/[0.08]">
+                  <span className="font-mono text-[12px] px-2.5 py-0.5 rounded-[6px] bg-surface-tinted text-ink-soft border border-black/[0.08]">
                     {entity.professionalBody}
                     {entity.licenseNumber ? ` · ${entity.licenseNumber}` : ""}
                   </span>
                 )}
               </div>
 
-              <h1 className="text-[28px] sm:text-[38px] font-semibold text-[#191918] tracking-[-0.028em] leading-[1.14]">
+              <h1 className="text-[28px] sm:text-[38px] font-semibold text-ink tracking-[-0.028em] leading-[1.14]">
                 {entity.name}
               </h1>
 
               {entity.aliases.length > 0 && (
-                <p className="text-[13.5px] text-[#8a857f]">
+                <p className="text-[13.5px] text-subtle-stone">
                   Known aliases:{" "}
-                  <span className="text-[#42403d] font-medium">
+                  <span className="text-ink-soft font-medium">
                     {entity.aliases.join(" · ")}
                   </span>
                 </p>
               )}
 
               {entity.photoUrl && entity.photoVerified && entity.photoSource && (
-                <p className="text-[12px] text-[#706c67]">
+                <p className="text-[12px] text-muted-stone">
                   Verified public-record portrait · Source: {entity.photoSource}
                 </p>
               )}
@@ -172,9 +172,9 @@ export default function EntityProfilePage() {
             />
             <Link
               href="/dispute"
-              className="calm-press inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium bg-[#ffffff] border border-black/[0.13] text-[#191918] hover:border-black/[0.28]"
+              className="calm-press inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium bg-surface border border-black/[0.13] text-ink hover:border-black/[0.28]"
             >
-              <MessageSquareWarning className="w-3.5 h-3.5 text-[#8a857f]" />
+              <MessageSquareWarning className="w-3.5 h-3.5 text-subtle-stone" />
               Right of Reply
             </Link>
           </div>
@@ -182,13 +182,13 @@ export default function EntityProfilePage() {
 
         <p className="editorial-prose">{entity.summary}</p>
 
-        <div className="flex flex-wrap items-center gap-6 pt-2 text-[13.5px] text-[#615d59]">
+        <div className="flex flex-wrap items-center gap-6 pt-2 text-[13.5px] text-muted-stone">
           <span className="inline-flex items-center gap-2">
-            <Briefcase className="w-3.5 h-3.5 text-[#8a857f]" />
+            <Briefcase className="w-3.5 h-3.5 text-subtle-stone" />
             <span>{entity.industry}</span>
           </span>
           <span className="inline-flex items-center gap-2">
-            <MapPin className="w-3.5 h-3.5 text-[#8a857f]" />
+            <MapPin className="w-3.5 h-3.5 text-subtle-stone" />
             <span>
               {entity.city ? `${entity.city}, ` : ""}
               {entity.primaryState}
@@ -201,26 +201,26 @@ export default function EntityProfilePage() {
       <ScrollReveal distance="sm">
         <section className="print-avoid-break paper-card grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-black/[0.07]">
         <div className="p-6 sm:p-7">
-          <p className="text-[12.5px] text-[#8a857f]">Published Incidents</p>
-          <p className="text-[28px] font-semibold text-[#191918] mt-1.5">
+          <p className="text-[12.5px] text-subtle-stone">Published Incidents</p>
+          <p className="text-[28px] font-semibold text-ink mt-1.5">
             {linkedIncidents.length}
           </p>
         </div>
         <div className="p-6 sm:p-7">
-          <p className="text-[12.5px] text-[#8a857f]">Resolved / Settled</p>
-          <p className="text-[28px] font-semibold text-[#191918] mt-1.5">
+          <p className="text-[12.5px] text-subtle-stone">Resolved / Settled</p>
+          <p className="text-[28px] font-semibold text-ink mt-1.5">
             {resolvedCount}
           </p>
         </div>
         <div className="p-6 sm:p-7">
-          <p className="text-[12.5px] text-[#8a857f]">Active Disputes</p>
-          <p className="text-[28px] font-semibold text-[#191918] mt-1.5">
+          <p className="text-[12.5px] text-subtle-stone">Active Disputes</p>
+          <p className="text-[28px] font-semibold text-ink mt-1.5">
             {activeDisputesCount}
           </p>
         </div>
         <div className="p-6 sm:p-7">
-          <p className="text-[12.5px] text-[#8a857f]">Most Recent Record</p>
-          <p className="text-[20px] font-semibold text-[#191918] mt-2">
+          <p className="text-[12.5px] text-subtle-stone">Most Recent Record</p>
+          <p className="text-[20px] font-semibold text-ink mt-2">
             {formatDateNG(mostRecentDate)}
           </p>
         </div>
@@ -230,7 +230,7 @@ export default function EntityProfilePage() {
       {/* LINKED INCIDENTS FEED */}
       <section className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <h2 className="text-[20px] font-semibold text-[#191918]">
+          <h2 className="text-[20px] font-semibold text-ink">
             Linked Published Dossiers ({filteredIncidents.length})
           </h2>
           <div className="no-print grid grid-cols-1 sm:grid-cols-2 gap-3 sm:w-[400px]">
@@ -267,7 +267,7 @@ export default function EntityProfilePage() {
         </div>
 
         {filteredIncidents.length === 0 ? (
-          <div className="paper-card p-10 text-center text-[14.5px] text-[#706c67]">
+          <div className="paper-card p-10 text-center text-[14.5px] text-muted-stone">
             {linkedIncidents.length === 0
               ? "No published incidents linked to this entity yet (visible only to staff)."
               : "No linked incidents match the selected filters."}
@@ -287,23 +287,23 @@ export default function EntityProfilePage() {
                     <div className="flex flex-wrap items-center gap-2.5">
                       <VerificationBadge tier={inc.verificationTier} compact />
                       {link && (
-                        <span className="text-[12.5px] text-[#706c67]">
+                        <span className="text-[12.5px] text-muted-stone">
                           · {ROLE_LABELS[link.role]}
                         </span>
                       )}
                     </div>
-                    <span className="text-[12.5px] text-[#8a857f]">
+                    <span className="text-[12.5px] text-subtle-stone">
                       {formatDateNG(inc.incidentDate)} · {inc.state}
                     </span>
                   </div>
-                  <h3 className="text-[19px] font-semibold text-[#191918] group-hover:text-[#0075de] transition-colors inline-flex items-center gap-1 leading-snug">
+                  <h3 className="text-[19px] font-semibold text-ink group-hover:text-brand-gold-deep transition-colors inline-flex items-center gap-1 leading-snug">
                     <span>{inc.title}</span>
-                    <ArrowUpRight className="no-print w-4 h-4 shrink-0 text-[#8a857f] nudge-up-right" />
+                    <ArrowUpRight className="no-print w-4 h-4 shrink-0 text-subtle-stone nudge-up-right" />
                   </h3>
-                  <p className="text-[14.5px] text-[#615d59] leading-[1.6] line-clamp-2 print:line-clamp-none">
+                  <p className="text-[14.5px] text-muted-stone leading-[1.6] line-clamp-2 print:line-clamp-none">
                     {inc.summary}
                   </p>
-                  <div className="flex items-center gap-2.5 text-[12.5px] text-[#8a857f] pt-1">
+                  <div className="flex items-center gap-2.5 text-[12.5px] text-subtle-stone pt-1">
                     <span className="font-mono">{inc.dossierCode}</span>
                     {cat && <span>· {cat.name}</span>}
                     <span>· {inc.evidence.length} citations</span>

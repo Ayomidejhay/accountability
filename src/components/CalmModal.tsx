@@ -36,9 +36,9 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
 };
 
 const ICON_TONE_CLASSES: Record<ModalTone, string> = {
-  neutral: "bg-[#f3f2ef] text-[#42403d] border-black/[0.06]",
-  brand: "bg-[#eef5fc] text-[#0075de] border-[#0075de]/15",
-  danger: "bg-[#fdf2f0] text-[#c43624] border-[#c43624]/15",
+  neutral: "bg-surface-tinted text-ink-soft border-[rgba(31,27,20,0.08)]",
+  brand: "bg-brand-champagne text-ink border-brand-gold/40",
+  danger: "bg-[#fdf2f0] text-status-danger border-status-danger/20",
 };
 
 let activeModalCount = 0;
@@ -104,28 +104,28 @@ export function CalmModal({
         e.stopPropagation();
         if (!busy) onClose();
       }}
-      className={`fixed inset-0 ${zIndexClass} flex items-end sm:items-center justify-center p-2.5 sm:p-6 bg-[#191918]/42 backdrop-blur-[6px] animate-backdrop-in ${wrapperClassName}`}
+      className={`fixed inset-0 ${zIndexClass} flex items-end sm:items-center justify-center p-2.5 sm:p-6 bg-ink/42 backdrop-blur-[6px] animate-backdrop-in ${wrapperClassName}`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full ${SIZE_CLASSES[size]} max-h-[90vh] sm:max-h-[88vh] flex flex-col bg-[#ffffff] rounded-[20px] sm:rounded-[18px] modal-elevation overflow-hidden animate-modal-in`}
+        className={`w-full ${SIZE_CLASSES[size]} max-h-[90vh] sm:max-h-[88vh] flex flex-col bg-surface rounded-[20px] sm:rounded-[18px] modal-elevation overflow-hidden animate-modal-in`}
       >
         {/* Subtle top accent hairline for danger / brand dialogs */}
         {tone === "danger" && (
           <div
             aria-hidden="true"
-            className="h-[3px] w-full bg-gradient-to-r from-[#c43624]/85 via-[#d86655]/70 to-[#c43624]/30 shrink-0"
+            className="h-[3px] w-full bg-gradient-to-r from-[#B43824]/85 via-[#D0624D]/70 to-[#B43824]/30 shrink-0"
           />
         )}
         {tone === "brand" && (
           <div
             aria-hidden="true"
-            className="h-[3px] w-full bg-gradient-to-r from-[#0075de]/85 via-[#4ea0ec]/70 to-[#0075de]/20 shrink-0"
+            className="h-[3px] w-full bg-gradient-to-r from-[#937B25] via-[#E6D1A4] to-[#937B25]/35 shrink-0"
           />
         )}
 
         {/* Calm Editorial Header */}
-        <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-black/[0.06] bg-[#fcfbfa] flex items-start justify-between gap-4 shrink-0">
+        <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-[rgba(31,27,20,0.08)] bg-canvas flex items-start justify-between gap-4 shrink-0">
           <div className="flex items-start gap-3.5 min-w-0">
             {icon && (
               <div
@@ -139,10 +139,10 @@ export function CalmModal({
                 <p
                   className={`text-[10.5px] font-semibold uppercase tracking-[0.08em] ${
                     tone === "danger"
-                      ? "text-[#c43624]"
+                      ? "text-status-danger"
                       : tone === "brand"
-                        ? "text-[#0075de]"
-                        : "text-[#8a857f]"
+                        ? "text-brand-gold"
+                        : "text-subtle-stone"
                   }`}
                 >
                   {eyebrow}
@@ -150,12 +150,12 @@ export function CalmModal({
               )}
               <h2
                 id={titleId}
-                className="text-[16.5px] sm:text-[17.5px] font-semibold text-[#191918] tracking-[-0.015em] leading-snug break-words"
+                className="text-[16.5px] sm:text-[17.5px] font-semibold text-ink tracking-[-0.015em] leading-snug break-words"
               >
                 {title}
               </h2>
               {subtitle && (
-                <div className="text-[12.5px] text-[#706c67] leading-relaxed">
+                <div className="text-[12.5px] text-muted-stone leading-relaxed">
                   {subtitle}
                 </div>
               )}
@@ -172,7 +172,7 @@ export function CalmModal({
             }}
             aria-label="Close modal"
             title="Close (Esc)"
-            className="calm-press w-8 h-8 rounded-[9px] flex items-center justify-center text-[#706c67] hover:text-[#191918] hover:bg-black/[0.06] disabled:opacity-40 cursor-pointer shrink-0 -mr-1"
+            className="calm-press w-8 h-8 rounded-[9px] flex items-center justify-center text-muted-stone hover:text-ink hover:bg-brand-champagne-soft/80 disabled:opacity-40 cursor-pointer shrink-0 -mr-1"
           >
             <X className="w-4 h-4" />
           </button>
@@ -189,7 +189,7 @@ export function CalmModal({
 
         {/* Optional Pinned Footer */}
         {footer && (
-          <div className="px-5 sm:px-6 py-4 border-t border-black/[0.06] bg-[#fcfbfa] shrink-0">
+          <div className="px-5 sm:px-6 py-4 border-t border-[rgba(31,27,20,0.08)] bg-canvas shrink-0">
             {footer}
           </div>
         )}

@@ -21,7 +21,7 @@ export default function RegisterPage() {
 
   const strength =
     password.length >= 10
-      ? { label: "Strong", color: "#0075de", width: "100%" }
+      ? { label: "Strong", color: "#937B25", width: "100%" }
       : password.length >= 6
         ? { label: "Moderate", color: "#e89d01", width: "60%" }
         : password.length > 0
@@ -97,7 +97,7 @@ export default function RegisterPage() {
         <h1 className="text-[28px] font-semibold text-[#000000] tracking-[-0.025em] pt-2">
           Create a Contributor account
         </h1>
-        <p className="text-[14px] text-[#615d59]">
+        <p className="text-[14px] text-muted-stone">
           Verified email required to submit documented records for editorial moderation.
         </p>
       </div>
@@ -108,7 +108,7 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={handleGoogleOAuth}
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-[8px] border border-black/[0.14] bg-[#ffffff] hover:bg-[#f6f5f4] text-[14px] font-medium text-[#111111] transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-[8px] border border-black/[0.14] bg-surface hover:bg-canvas text-[14px] font-medium text-ink transition-colors cursor-pointer"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path
@@ -133,7 +133,7 @@ export default function RegisterPage() {
 
             <div className="relative flex items-center justify-center">
               <div className="border-t border-black/[0.08] w-full" />
-              <span className="bg-[#ffffff] px-3 text-[12px] text-[#757575] absolute">
+              <span className="bg-surface px-3 text-[12px] text-muted-stone absolute">
                 or register with email
               </span>
             </div>
@@ -147,48 +147,48 @@ export default function RegisterPage() {
             </div>
           )}
           <div>
-            <label className="block text-[13px] font-medium text-[#111111] mb-1">
+            <label className="block text-[13px] font-medium text-ink mb-1">
               Full Legal Name *
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-[#757575] absolute left-3 top-3" />
+              <User className="w-4 h-4 text-muted-stone absolute left-3 top-3" />
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Chinedu Okafor"
-                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-canvas border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-brand-gold"
               />
             </div>
-            <p className="text-[11px] text-[#757575] mt-1">
+            <p className="text-[11px] text-muted-stone mt-1">
               Stored confidentially for moderation accountability; never published publicly.
             </p>
           </div>
 
           <div>
-            <label className="block text-[13px] font-medium text-[#111111] mb-1">
+            <label className="block text-[13px] font-medium text-ink mb-1">
               Email Address *
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#757575] absolute left-3 top-3" />
+              <Mail className="w-4 h-4 text-muted-stone absolute left-3 top-3" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@domain.ng"
-                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-canvas border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-brand-gold"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[13px] font-medium text-[#111111] mb-1">
+            <label className="block text-[13px] font-medium text-ink mb-1">
               Password *
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#757575] absolute left-3 top-3" />
+              <Lock className="w-4 h-4 text-muted-stone absolute left-3 top-3" />
               <input
                 type="password"
                 required
@@ -196,12 +196,12 @@ export default function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters recommended"
-                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                className="w-full pl-9 pr-3 py-2.5 rounded-[8px] bg-canvas border border-black/[0.12] text-[14px] focus:outline-none focus:bg-white focus:border-brand-gold"
               />
             </div>
             {strength && (
               <div className="mt-2 space-y-1">
-                <div className="h-1.5 rounded-full bg-[#f1f0ee] overflow-hidden">
+                <div className="h-1.5 rounded-full bg-surface-tinted overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-200"
                     style={{
@@ -223,15 +223,15 @@ export default function RegisterPage() {
               required
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-1 rounded border-black/20 accent-[#0075de]"
+              className="mt-1 rounded border-black/20 accent-brand-gold"
             />
-            <span className="text-[12px] text-[#615d59] leading-[1.5]">
+            <span className="text-[12px] text-muted-stone leading-[1.5]">
               I agree to the{" "}
-              <Link href="/terms" className="text-[#0075de] underline">
+              <Link href="/terms" className="text-brand-gold-deep underline">
                 Terms of Use
               </Link>{" "}
               and{" "}
-              <Link href="/privacy" className="text-[#0075de] underline">
+              <Link href="/privacy" className="text-brand-gold-deep underline">
                 NDPA 2023 Privacy Policy
               </Link>
               , and understand that all submissions undergo editorial moderation (max 3 active pending submissions).
@@ -241,7 +241,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-50 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover disabled:opacity-50 transition-colors cursor-pointer"
           >
             {loading ? (
               <>
@@ -258,17 +258,17 @@ export default function RegisterPage() {
         </form>
       </div>
 
-      <div className="p-4 rounded-[10px] bg-[#ffffff] border border-black/[0.08] flex items-start gap-2.5 text-[12px] text-[#615d59]">
-        <CheckCircle2 className="w-4 h-4 text-[#0075de] shrink-0 mt-0.5" />
+      <div className="p-4 rounded-[10px] bg-surface border border-black/[0.08] flex items-start gap-2.5 text-[12px] text-muted-stone">
+        <CheckCircle2 className="w-4 h-4 text-brand-gold-deep shrink-0 mt-0.5" />
         <span>
           <strong>Neutral Public Attribution:</strong> Approved dossiers display{" "}
           <em>&ldquo;Community Submission • Verified by Editorial Team&rdquo;</em> — never your personal account details.
         </span>
       </div>
 
-      <p className="text-center text-[13px] text-[#615d59]">
+      <p className="text-center text-[13px] text-muted-stone">
         Already have an account?{" "}
-        <Link href="/auth/login" className="text-[#0075de] font-medium hover:underline">
+        <Link href="/auth/login" className="text-brand-gold-deep font-medium hover:underline">
           Sign in
         </Link>
       </p>

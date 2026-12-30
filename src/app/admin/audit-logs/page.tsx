@@ -33,28 +33,28 @@ export default function AdminAuditLogsPage() {
       <div className="space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
               Append-Only Governance Ledger
             </p>
-            <h1 className="text-[26px] sm:text-[32px] font-semibold text-[#191918] tracking-[-0.025em]">
+            <h1 className="text-[26px] sm:text-[32px] font-semibold text-ink tracking-[-0.025em]">
               Immutable Audit Logs ({auditLogs.length})
             </h1>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#ffffff] border border-black/[0.1] text-[#42403d] text-[12px] font-medium">
-            <Lock className="w-3.5 h-3.5 text-[#8a857f]" />
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface border border-black/[0.1] text-ink-soft text-[12px] font-medium">
+            <Lock className="w-3.5 h-3.5 text-subtle-stone" />
             Append-Only · Read-Only Table
           </span>
         </header>
 
         <div className="paper-card p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="sm:col-span-2 flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-[10px] bg-[#faf9f8] border border-black/[0.11] focus-within:bg-[#ffffff] focus-within:border-[#0075de]">
-            <Search className="w-4 h-4 text-[#8a857f]" />
+          <div className="sm:col-span-2 flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-[10px] bg-surface-tinted border border-black/[0.11] focus-within:bg-surface focus-within:border-brand-gold">
+            <Search className="w-4 h-4 text-subtle-stone" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter by action, actor, dossier code, or metadata..."
-              className="w-full bg-transparent text-[14px] text-[#191918] placeholder:text-[#8a857f] focus:outline-none"
+              className="w-full bg-transparent text-[14px] text-ink placeholder:text-subtle-stone focus:outline-none"
             />
           </div>
           <CalmSelect
@@ -80,26 +80,26 @@ export default function AdminAuditLogsPage() {
             <div key={log.id} className="p-4 sm:p-6 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
-                  <ScrollText className="w-3.5 h-3.5 text-[#8a857f] shrink-0" />
-                  <span className="font-mono text-[11.5px] sm:text-[12px] font-medium px-2 py-0.5 rounded-[5px] bg-[#f4f3f1] text-[#191918] break-all">
+                  <ScrollText className="w-3.5 h-3.5 text-subtle-stone shrink-0" />
+                  <span className="font-mono text-[11.5px] sm:text-[12px] font-medium px-2 py-0.5 rounded-[5px] bg-surface-tinted text-ink break-all">
                     {log.action}
                   </span>
-                  <span className="font-mono text-[11.5px] text-[#8a857f]">
+                  <span className="font-mono text-[11.5px] text-subtle-stone">
                     {log.targetTable}
                   </span>
-                  <span className="text-[13px] sm:text-[13.5px] font-semibold text-[#191918] break-words">
+                  <span className="text-[13px] sm:text-[13.5px] font-semibold text-ink break-words">
                     {log.targetLabel}
                   </span>
                 </div>
-                <span className="font-mono text-[11.5px] text-[#8a857f] shrink-0">
+                <span className="font-mono text-[11.5px] text-subtle-stone shrink-0">
                   {formatDateNG(log.createdAt)}
                 </span>
               </div>
-              <p className="text-[13.5px] text-[#615d59] leading-relaxed break-words">
+              <p className="text-[13.5px] text-muted-stone leading-relaxed break-words">
                 {log.metadata}
               </p>
-              <p className="text-[12px] text-[#8a857f] break-all">
-                Actor: <strong className="text-[#42403d] font-medium">{log.actorName}</strong> (
+              <p className="text-[12px] text-subtle-stone break-all">
+                Actor: <strong className="text-ink-soft font-medium">{log.actorName}</strong> (
                 {log.actorRole}) · <span className="font-mono">{log.id}</span>
               </p>
             </div>

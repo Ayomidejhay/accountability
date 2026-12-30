@@ -80,12 +80,12 @@ export function RoleAccessPanel() {
         <button
           type="button"
           onClick={() => setRolePanelOpen(true)}
-          className="no-print fixed bottom-6 right-6 z-40 group calm-press inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#ffffff] text-[#191918] text-[13px] font-medium border border-black/[0.12] popover-elevation hover:-translate-y-0.5 hover:border-black/[0.26] cursor-pointer"
+          className="no-print fixed bottom-6 right-6 z-40 group calm-press inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-surface text-ink text-[13px] font-medium border border-black/[0.12] popover-elevation hover:-translate-y-0.5 hover:border-black/[0.26] cursor-pointer"
           aria-label="Open Role Access Switcher"
         >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#615d59] transition-transform duration-300 group-hover:rotate-12" />
+          <SlidersHorizontal className="w-3.5 h-3.5 text-muted-stone transition-transform duration-300 group-hover:rotate-12" />
           <span>Role: {activeDef.shortTitle}</span>
-          <span className="text-[11px] font-mono text-[#8a857f] pl-1 border-l border-black/[0.1]">
+          <span className="text-[11px] font-mono text-subtle-stone pl-1 border-l border-black/[0.1]">
             {allowedCount}/{ROLE_CAPABILITIES.length}
           </span>
         </button>
@@ -95,22 +95,22 @@ export function RoleAccessPanel() {
       {rolePanelOpen && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
-            className="fixed inset-0 bg-[#191918]/20 backdrop-blur-[1px] animate-backdrop-in"
+            className="fixed inset-0 bg-ink/20 backdrop-blur-[1px] animate-backdrop-in"
             onClick={() => setRolePanelOpen(false)}
           />
 
           <aside
-            className="relative z-10 w-full max-w-[480px] bg-[#f6f5f4] h-full border-l border-black/[0.09] flex flex-col popover-elevation animate-drawer-in"
+            className="relative z-10 w-full max-w-[480px] bg-canvas h-full border-l border-black/[0.09] flex flex-col popover-elevation animate-drawer-in"
             aria-label="Role-Based Access Control Panel"
           >
             {/* Header */}
-            <div className="bg-[#ffffff] px-6 py-5 border-b border-black/[0.07] flex items-start justify-between gap-4">
+            <div className="bg-surface px-6 py-5 border-b border-black/[0.07] flex items-start justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
                     Role-Based Access Sandbox
                   </p>
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#faf9f8] border border-black/[0.08] text-[10.5px] font-medium text-[#534f4b]">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-tinted border border-black/[0.08] text-[10.5px] font-medium text-ink-soft">
                     <span
                       className="w-1.5 h-1.5 rounded-full"
                       style={{
@@ -118,8 +118,8 @@ export function RoleAccessPanel() {
                           backendStatus === "live"
                             ? "#21996e"
                             : backendStatus === "connecting"
-                              ? "#b88214"
-                              : "#8a857f",
+                              ? "#A66E14"
+                              : "#827866",
                       }}
                     />
                     {backendStatus === "live"
@@ -131,10 +131,10 @@ export function RoleAccessPanel() {
                         : "Offline Mock"}
                   </span>
                 </div>
-                <h2 className="text-[19px] font-semibold text-[#191918] tracking-[-0.015em]">
+                <h2 className="text-[19px] font-semibold text-ink tracking-[-0.015em]">
                   Switch Role &amp; Permissions
                 </h2>
-                <p className="text-[13px] text-[#615d59]">
+                <p className="text-[13px] text-muted-stone">
                   {isLiveAuthSession
                     ? "Signed into a live Supabase account — Postgres RLS enforces your assigned profile role on database writes."
                     : "Preview live access boundaries across all four user tiers. Sign in via /auth/login to persist writes to Supabase."}
@@ -143,7 +143,7 @@ export function RoleAccessPanel() {
               <button
                 type="button"
                 onClick={() => setRolePanelOpen(false)}
-                className="p-2 rounded-[8px] text-[#706c67] hover:text-[#191918] hover:bg-[#f6f5f4] cursor-pointer"
+                className="p-2 rounded-[8px] text-muted-stone hover:text-ink hover:bg-canvas cursor-pointer"
                 aria-label="Close Role Panel"
               >
                 <X className="w-4 h-4" />
@@ -165,30 +165,30 @@ export function RoleAccessPanel() {
                       onClick={() => switchRole(role)}
                       className={`calm-press text-left p-4 rounded-[10px] border cursor-pointer ${
                         isSelected
-                          ? "bg-[#ffffff] border-[#191918] ring-1 ring-[#191918]"
-                          : "bg-[#ffffff] border-black/[0.08] hover:border-black/[0.24] hover:-translate-y-0.5"
+                          ? "bg-surface border-ink ring-1 ring-ink"
+                          : "bg-surface border-black/[0.08] hover:border-black/[0.24] hover:-translate-y-0.5"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span
                           className={`inline-flex items-center justify-center w-7 h-7 rounded-[6px] ${
                             isSelected
-                              ? "bg-[#191918] text-white"
-                              : "bg-[#f4f3f1] text-[#615d59]"
+                              ? "bg-ink text-white"
+                              : "bg-surface-tinted text-muted-stone"
                           }`}
                         >
                           <Icon className="w-3.5 h-3.5" />
                         </span>
                         {isSelected && (
-                          <span className="text-[11px] font-medium text-[#0075de]">
+                          <span className="text-[11px] font-medium text-brand-gold-deep">
                             Active
                           </span>
                         )}
                       </div>
-                      <p className="text-[14px] font-semibold text-[#191918] mt-3 leading-tight">
+                      <p className="text-[14px] font-semibold text-ink mt-3 leading-tight">
                         {def.shortTitle}
                       </p>
-                      <p className="text-[12px] text-[#8a857f] mt-1">
+                      <p className="text-[12px] text-subtle-stone mt-1">
                         {def.authBadge}
                       </p>
                     </button>
@@ -200,32 +200,32 @@ export function RoleAccessPanel() {
               <div className="paper-card p-5 space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#8a857f]">
+                    <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-subtle-stone">
                       Active Persona
                     </p>
-                    <p className="text-[15px] font-semibold text-[#191918] mt-1">
+                    <p className="text-[15px] font-semibold text-ink mt-1">
                       {currentUser ? currentUser.fullName : "Public Unauthenticated Visitor"}
                     </p>
-                    <p className="text-[12.5px] text-[#706c67] mt-0.5">
+                    <p className="text-[12.5px] text-muted-stone mt-0.5">
                       {currentUser
                         ? currentUser.email
                         : "Public archive read & Right of Reply"}
                     </p>
                   </div>
-                  <span className="text-[12px] font-mono text-[#615d59] px-2.5 py-1 rounded-full bg-[#f6f5f4] border border-black/[0.06]">
+                  <span className="text-[12px] font-mono text-muted-stone px-2.5 py-1 rounded-full bg-canvas border border-black/[0.06]">
                     {allowedCount}/{ROLE_CAPABILITIES.length}
                   </span>
                 </div>
 
-                <p className="text-[13.5px] text-[#615d59] leading-[1.55]">
+                <p className="text-[13.5px] text-muted-stone leading-[1.55]">
                   {activeDef.summary}
                 </p>
 
                 {/* Animated Capability Coverage Meter */}
                 <div className="space-y-1.5">
-                  <div className="h-1 rounded-full bg-[#f1f0ee] overflow-hidden">
+                  <div className="h-1 rounded-full bg-surface-tinted overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#191918] transition-all duration-500 ease-out"
+                      className="h-full rounded-full bg-ink transition-all duration-500 ease-out"
                       style={{
                         width: `${Math.round((allowedCount / ROLE_CAPABILITIES.length) * 100)}%`,
                       }}
@@ -234,7 +234,7 @@ export function RoleAccessPanel() {
                 </div>
 
                 <div className="pt-3 border-t border-black/[0.06]">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#8a857f] mb-2.5">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-subtle-stone mb-2.5">
                     Jump to {activeDef.shortTitle} Views
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -246,10 +246,10 @@ export function RoleAccessPanel() {
                           router.push(r.href);
                           setRolePanelOpen(false);
                         }}
-                        className="group calm-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12.5px] font-medium bg-[#f6f5f4] text-[#191918] border border-black/[0.07] hover:border-black/[0.22] cursor-pointer"
+                        className="group calm-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12.5px] font-medium bg-canvas text-ink border border-black/[0.07] hover:border-black/[0.22] cursor-pointer"
                       >
                         <span>{r.label}</span>
-                        <ArrowRight className="w-3 h-3 text-[#8a857f] nudge-right" />
+                        <ArrowRight className="w-3 h-3 text-subtle-stone nudge-right" />
                       </button>
                     ))}
                   </div>
@@ -264,8 +264,8 @@ export function RoleAccessPanel() {
                   className="paper-card-hover p-4 flex items-center justify-between"
                 >
                   <div>
-                    <p className="text-[12px] text-[#8a857f]">Moderation Queue</p>
-                    <p className="text-[20px] font-semibold text-[#191918] mt-0.5">
+                    <p className="text-[12px] text-subtle-stone">Moderation Queue</p>
+                    <p className="text-[20px] font-semibold text-ink mt-0.5">
                       {pendingReviews}
                     </p>
                   </div>
@@ -277,8 +277,8 @@ export function RoleAccessPanel() {
                   className="paper-card-hover p-4 flex items-center justify-between"
                 >
                   <div>
-                    <p className="text-[12px] text-[#8a857f]">Open Disputes</p>
-                    <p className="text-[20px] font-semibold text-[#191918] mt-0.5">
+                    <p className="text-[12px] text-subtle-stone">Open Disputes</p>
+                    <p className="text-[20px] font-semibold text-ink mt-0.5">
                       {openDisputes}
                     </p>
                   </div>
@@ -289,10 +289,10 @@ export function RoleAccessPanel() {
               {/* Permission Matrix */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#615d59]">
+                  <h3 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-stone">
                     Live Access Matrix
                   </h3>
-                  <span className="text-[11.5px] text-[#8a857f]">
+                  <span className="text-[11.5px] text-subtle-stone">
                     Check = Permitted · Lock = Restricted
                   </span>
                 </div>
@@ -301,11 +301,11 @@ export function RoleAccessPanel() {
                   const caps = ROLE_CAPABILITIES.filter((c) => c.group === group);
                   return (
                     <div key={group} className="paper-card overflow-hidden">
-                      <div className="px-4 py-2.5 bg-[#faf9f8] border-b border-black/[0.06] flex items-center justify-between">
-                        <span className="text-[12.5px] font-medium text-[#191918]">
+                      <div className="px-4 py-2.5 bg-surface-tinted border-b border-black/[0.06] flex items-center justify-between">
+                        <span className="text-[12.5px] font-medium text-ink">
                           {group}
                         </span>
-                        <span className="font-mono text-[11px] text-[#8a857f]">
+                        <span className="font-mono text-[11px] text-subtle-stone">
                           {caps.filter((c) => roleHasPermission(activeRole, c.id)).length}/{caps.length}
                         </span>
                       </div>
@@ -321,8 +321,8 @@ export function RoleAccessPanel() {
                                 <span
                                   className={`mt-0.5 inline-flex items-center justify-center w-4 h-4 rounded-full shrink-0 ${
                                     allowed
-                                      ? "bg-[#eef5fc] text-[#0075de]"
-                                      : "bg-[#f4f3f1] text-[#9b9690]"
+                                      ? "bg-brand-champagne-soft text-brand-gold-deep"
+                                      : "bg-surface-tinted text-subtle-stone"
                                   }`}
                                 >
                                   {allowed ? (
@@ -335,13 +335,13 @@ export function RoleAccessPanel() {
                                   <p
                                     className={`text-[13px] leading-snug ${
                                       allowed
-                                        ? "text-[#191918] font-medium"
-                                        : "text-[#8a857f]"
+                                        ? "text-ink font-medium"
+                                        : "text-subtle-stone"
                                     }`}
                                   >
                                     {cap.label}
                                   </p>
-                                  <p className="text-[11.5px] text-[#8a857f] leading-snug mt-0.5">
+                                  <p className="text-[11.5px] text-subtle-stone leading-snug mt-0.5">
                                     {cap.description}
                                   </p>
                                 </div>
@@ -352,8 +352,8 @@ export function RoleAccessPanel() {
                                   onClick={() => setRolePanelOpen(false)}
                                   className={`text-[11.5px] font-medium shrink-0 px-2.5 py-1 rounded-[6px] border transition-colors ${
                                     allowed
-                                      ? "border-black/[0.1] text-[#191918] hover:bg-[#f6f5f4]"
-                                      : "border-black/[0.07] text-[#8a857f] hover:text-[#191918]"
+                                      ? "border-black/[0.1] text-ink hover:bg-canvas"
+                                      : "border-black/[0.07] text-subtle-stone hover:text-ink"
                                   }`}
                                 >
                                   {allowed ? "Open" : "Guard"}
@@ -370,18 +370,18 @@ export function RoleAccessPanel() {
             </div>
 
             {/* Footer */}
-            <div className="bg-[#ffffff] px-6 py-4 border-t border-black/[0.07] flex items-center justify-between gap-2">
+            <div className="bg-surface px-6 py-4 border-t border-black/[0.07] flex items-center justify-between gap-2">
               <Link
                 href="/auth/login"
                 onClick={() => setRolePanelOpen(false)}
-                className="text-[13px] font-medium text-[#0075de] hover:underline"
+                className="text-[13px] font-medium text-brand-gold-deep hover:underline"
               >
                 Test Auth &amp; 2FA Flows →
               </Link>
               <button
                 type="button"
                 onClick={resetDemoData}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium border border-black/[0.12] text-[#615d59] hover:text-[#191918] hover:bg-[#f6f5f4] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium border border-black/[0.12] text-muted-stone hover:text-ink hover:bg-canvas cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset Demo Data

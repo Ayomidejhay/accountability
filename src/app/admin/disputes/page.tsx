@@ -80,24 +80,24 @@ export default function AdminDisputesPage() {
     <AdminShell pageTitle="Dispute & Right of Reply Manager">
       <div className="space-y-6">
         <header className="space-y-1">
-          <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+          <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
             Fairness &amp; Right of Reply Desk
           </p>
-          <h1 className="text-[26px] sm:text-[32px] font-semibold text-[#191918] tracking-[-0.025em]">
+          <h1 className="text-[26px] sm:text-[32px] font-semibold text-ink tracking-[-0.025em]">
             Dispute &amp; Official Response Manager
           </h1>
         </header>
 
         {banner && (
-          <div className="paper-card border-l-2 border-l-[#0075de] p-4 text-[13.5px] text-[#191918] flex items-center justify-between">
+          <div className="paper-card border-l-2 border-l-brand-gold p-4 text-[13.5px] text-ink flex items-center justify-between">
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#0075de]" />
+              <CheckCircle2 className="w-4 h-4 text-brand-gold-deep" />
               {banner}
             </span>
             <button
               type="button"
               onClick={() => setBanner("")}
-              className="text-[12px] text-[#706c67] underline cursor-pointer"
+              className="text-[12px] text-muted-stone underline cursor-pointer"
             >
               Dismiss
             </button>
@@ -111,8 +111,8 @@ export default function AdminDisputesPage() {
             onClick={() => setMobileView("list")}
             className={`py-2.5 px-3 rounded-[8px] text-[13px] font-medium transition-colors cursor-pointer ${
               mobileView === "list"
-                ? "bg-[#191918] text-white"
-                : "text-[#615d59] hover:text-[#191918]"
+                ? "bg-ink text-white"
+                : "text-muted-stone hover:text-ink"
             }`}
           >
             Claims Queue ({disputes.length})
@@ -122,8 +122,8 @@ export default function AdminDisputesPage() {
             onClick={() => setMobileView("detail")}
             className={`py-2.5 px-3 rounded-[8px] text-[13px] font-medium transition-colors cursor-pointer ${
               mobileView === "detail"
-                ? "bg-[#191918] text-white"
-                : "text-[#615d59] hover:text-[#191918]"
+                ? "bg-ink text-white"
+                : "text-muted-stone hover:text-ink"
             }`}
           >
             Inspect Claim
@@ -146,23 +146,23 @@ export default function AdminDisputesPage() {
                   onClick={() => handleSelect(d.id)}
                   className={`w-full text-left p-4 sm:p-5 rounded-[12px] border transition-colors cursor-pointer space-y-2 ${
                     isSelected
-                      ? "bg-[#ffffff] border-[#191918] ring-1 ring-[#191918]"
-                      : "bg-[#ffffff] border-black/[0.08] hover:border-black/[0.22]"
+                      ? "bg-surface border-ink ring-1 ring-ink"
+                      : "bg-surface border-black/[0.08] hover:border-black/[0.22]"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11.5px] text-[#706c67]">
+                    <span className="font-mono text-[11.5px] text-muted-stone">
                       {d.trackingCode}
                     </span>
                     <DisputeStatusBadge status={d.status} />
                   </div>
-                  <p className="text-[14.5px] font-semibold text-[#191918]">
+                  <p className="text-[14.5px] font-semibold text-ink">
                     {d.claimType}
                   </p>
-                  <p className="text-[13px] text-[#615d59] line-clamp-2 sm:line-clamp-1">
+                  <p className="text-[13px] text-muted-stone line-clamp-2 sm:line-clamp-1">
                     {d.incidentTitle}
                   </p>
-                  <p className="text-[12px] text-[#8a857f]">
+                  <p className="text-[12px] text-subtle-stone">
                     {d.requesterName} · {formatDateNG(d.createdAt)}
                   </p>
                 </button>
@@ -180,7 +180,7 @@ export default function AdminDisputesPage() {
               <button
                 type="button"
                 onClick={() => setMobileView("list")}
-                className="xl:hidden inline-flex items-center gap-1.5 text-[13px] font-medium text-[#615d59] hover:text-[#191918] cursor-pointer"
+                className="xl:hidden inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-stone hover:text-ink cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Back to Claims Queue
@@ -188,42 +188,42 @@ export default function AdminDisputesPage() {
               <div className="flex flex-wrap items-start justify-between gap-3 pb-5 border-b border-black/[0.07]">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2.5">
-                    <span className="font-mono text-[12px] text-[#615d59]">
+                    <span className="font-mono text-[12px] text-muted-stone">
                       {active.trackingCode}
                     </span>
                     <DisputeStatusBadge status={active.status} />
                   </div>
-                  <h2 className="text-[20px] font-semibold text-[#191918]">
+                  <h2 className="text-[20px] font-semibold text-ink">
                     {active.claimType}
                   </h2>
                 </div>
                 {linkedIncident && (
                   <Link
                     href={`/incidents/${linkedIncident.slug}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] text-[12.5px] font-medium bg-[#f4f3f1] text-[#191918] hover:bg-[#e9e7e3]"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] text-[12.5px] font-medium bg-surface-tinted text-ink hover:bg-surface-elevated"
                   >
                     Open Dossier <ExternalLink className="w-3.5 h-3.5" />
                   </Link>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13.5px] p-5 rounded-[10px] bg-[#faf9f8] border border-black/[0.07]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13.5px] p-5 rounded-[10px] bg-surface-tinted border border-black/[0.07]">
                 <div className="space-y-0.5">
-                  <p className="text-[11px] text-[#8a857f] uppercase tracking-[0.05em]">
+                  <p className="text-[11px] text-subtle-stone uppercase tracking-[0.05em]">
                     Requester
                   </p>
-                  <p className="font-medium text-[#191918]">{active.requesterName}</p>
-                  <p className="text-[12.5px] text-[#706c67]">{active.requesterCapacity}</p>
+                  <p className="font-medium text-ink">{active.requesterName}</p>
+                  <p className="text-[12.5px] text-muted-stone">{active.requesterCapacity}</p>
                 </div>
                 <div className="space-y-0.5">
-                  <p className="text-[11px] text-[#8a857f] uppercase tracking-[0.05em]">
+                  <p className="text-[11px] text-subtle-stone uppercase tracking-[0.05em]">
                     Official Email
                   </p>
-                  <p className="font-mono text-[12.5px] text-[#191918]">
+                  <p className="font-mono text-[12.5px] text-ink">
                     {active.requesterEmail}
                   </p>
                   {active.proofFileName && (
-                    <p className="inline-flex items-center gap-1 text-[12.5px] text-[#0075de] pt-1">
+                    <p className="inline-flex items-center gap-1 text-[12.5px] text-brand-gold-deep pt-1">
                       <FileText className="w-3.5 h-3.5" /> {active.proofFileName}
                     </p>
                   )}
@@ -231,22 +231,22 @@ export default function AdminDisputesPage() {
               </div>
 
               <div className="space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8a857f]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-subtle-stone">
                   Submitted Claim / Statement
                 </p>
                 <p className="editorial-prose text-[16.5px]">{active.details}</p>
               </div>
 
               {/* Publish Official Response Controls */}
-              <div className="p-5 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] space-y-4">
-                <label className="flex items-center gap-2.5 text-[13.5px] font-medium text-[#191918] cursor-pointer">
+              <div className="p-5 rounded-[10px] bg-surface-tinted border border-black/[0.07] space-y-4">
+                <label className="flex items-center gap-2.5 text-[13.5px] font-medium text-ink cursor-pointer">
                   <input
                     type="checkbox"
                     checked={attachStatement}
                     onChange={(e) => setAttachStatement(e.target.checked)}
-                    className="accent-[#0075de]"
+                    className="accent-brand-gold"
                   />
-                  <MessageSquareText className="w-4 h-4 text-[#8a857f]" />
+                  <MessageSquareText className="w-4 h-4 text-subtle-stone" />
                   Attach Official Entity Response directly onto live dossier
                 </label>
 
@@ -256,7 +256,7 @@ export default function AdminDisputesPage() {
                       rows={3}
                       value={statementText || active.details}
                       onChange={(e) => setStatementText(e.target.value)}
-                      className="calm-input bg-[#ffffff] text-[13.5px]"
+                      className="calm-input bg-surface text-[13.5px]"
                     />
                     <CalmSelect
                       label="Update Dossier Verification Badge"
@@ -273,7 +273,7 @@ export default function AdminDisputesPage() {
                 )}
 
                 <div>
-                  <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+                  <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
                     Resolution / Audit Note
                   </label>
                   <input
@@ -281,7 +281,7 @@ export default function AdminDisputesPage() {
                     value={resolutionNote}
                     onChange={(e) => setResolutionNote(e.target.value)}
                     placeholder="Document verification check or reason for decision..."
-                    className="calm-input bg-[#ffffff] text-[13.5px]"
+                    className="calm-input bg-surface text-[13.5px]"
                   />
                 </div>
               </div>
@@ -290,21 +290,21 @@ export default function AdminDisputesPage() {
                 <button
                   type="button"
                   onClick={() => handleAction("resolved_updated")}
-                  className="calm-press px-5 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[13.5px] font-medium hover:bg-[#0063bd] cursor-pointer"
+                  className="calm-press px-5 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[13.5px] font-medium hover:bg-brand-gold-hover cursor-pointer"
                 >
                   Resolve &amp; Publish Update
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAction("under_review")}
-                  className="calm-press px-4 py-2.5 rounded-[8px] bg-[#ffffff] text-[#191918] border border-black/[0.14] text-[13.5px] font-medium hover:bg-[#f6f5f4] cursor-pointer"
+                  className="calm-press px-4 py-2.5 rounded-[8px] bg-surface text-ink border border-black/[0.14] text-[13.5px] font-medium hover:bg-canvas cursor-pointer"
                 >
                   Mark Under Review
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAction("declined")}
-                  className="calm-press px-4 py-2.5 rounded-[8px] text-[#706c67] hover:text-[#191918] text-[13.5px] font-medium cursor-pointer"
+                  className="calm-press px-4 py-2.5 rounded-[8px] text-muted-stone hover:text-ink text-[13.5px] font-medium cursor-pointer"
                 >
                   Decline Claim
                 </button>

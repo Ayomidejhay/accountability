@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
 import { CalmSelect } from "@/components/CalmSelect";
+import { MotionTabStrip } from "@/components/MotionPrimitives";
 import { useRegistry } from "@/context/RegistryContext";
 import { isSuperAdmin } from "@/data/rbac";
 import { formatDateNG } from "@/components/Badges";
@@ -292,13 +293,13 @@ export default function AdminBulkImportPage() {
         {/* Header */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
               Safe Staging · NDPA PII Pre-Scan · Deduplication
             </p>
-            <h1 className="text-[26px] sm:text-[32px] font-semibold text-[#191918] tracking-[-0.025em]">
+            <h1 className="text-[26px] sm:text-[32px] font-semibold text-ink tracking-[-0.025em]">
               Bulk Data Ingestion Studio
             </h1>
-            <p className="text-[14.5px] text-[#615d59]">
+            <p className="text-[14.5px] text-muted-stone">
               Import Nigerian regulatory watchlists (FCCPC, SEC, BPP, LPDC) via CSV or JSON with automated PII blocking, entity matching, and one-click rollback.
             </p>
           </div>
@@ -307,15 +308,15 @@ export default function AdminBulkImportPage() {
             <button
               type="button"
               onClick={handleDownloadTemplate}
-              className="calm-press inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-[8px] bg-[#ffffff] border border-black/[0.12] text-[13px] font-medium text-[#191918] hover:border-black/[0.26] cursor-pointer"
+              className="calm-press inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-[8px] bg-surface border border-black/[0.12] text-[13px] font-medium text-ink hover:border-black/[0.26] cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-[#615d59]" />
+              <Download className="w-3.5 h-3.5 text-muted-stone" />
               CSV Template
             </button>
             <button
               type="button"
               onClick={handleLoadSampleBatch}
-              className="calm-press inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[8px] bg-[#191918] text-white text-[13px] font-medium hover:bg-[#333330] cursor-pointer"
+              className="calm-press inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[8px] bg-ink text-white text-[13px] font-medium hover:bg-ink-soft cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               Sample Batch
@@ -325,9 +326,9 @@ export default function AdminBulkImportPage() {
 
         {/* Live Feedback Banner */}
         {banner && (
-          <div className="paper-card border-l-2 border-l-[#0075de] p-4 text-[13.5px] text-[#191918] flex flex-wrap items-center justify-between gap-3 animate-page-enter">
+          <div className="paper-card border-l-2 border-l-brand-gold p-4 text-[13.5px] text-ink flex flex-wrap items-center justify-between gap-3 animate-page-enter">
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#0075de] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-brand-gold-deep shrink-0" />
               {banner}
             </span>
             <div className="flex items-center gap-3">
@@ -337,14 +338,14 @@ export default function AdminBulkImportPage() {
                     ? "/incidents"
                     : "/admin/queue"
                 }
-                className="text-[12.5px] font-medium text-[#0075de] hover:underline inline-flex items-center gap-1"
+                className="text-[12.5px] font-medium text-brand-gold-deep hover:underline inline-flex items-center gap-1"
               >
                 Inspect Imported Records <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <button
                 type="button"
                 onClick={() => setBanner("")}
-                className="text-[12px] text-[#706c67] underline cursor-pointer"
+                className="text-[12px] text-muted-stone underline cursor-pointer"
               >
                 Dismiss
               </button>
@@ -355,8 +356,8 @@ export default function AdminBulkImportPage() {
         {/* STAGE 1: DROPZONE INTAKE */}
         <section className="paper-card p-6 sm:p-7 space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[16px] font-semibold text-[#191918] flex items-center gap-2">
-              <FileSpreadsheet className="w-4 h-4 text-[#8a857f]" />
+            <h2 className="text-[16px] font-semibold text-ink flex items-center gap-2">
+              <FileSpreadsheet className="w-4 h-4 text-subtle-stone" />
               1. Upload Batch File (.CSV or .JSON)
             </h2>
             {fileName && (
@@ -367,7 +368,7 @@ export default function AdminBulkImportPage() {
                   setFileName("");
                   setParseError(null);
                 }}
-                className="inline-flex items-center gap-1 text-[12.5px] text-[#706c67] hover:text-[#191918] cursor-pointer"
+                className="inline-flex items-center gap-1 text-[12.5px] text-muted-stone hover:text-ink cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" /> Clear file
               </button>
@@ -404,8 +405,8 @@ export default function AdminBulkImportPage() {
             }}
             className={`rounded-[10px] border border-dashed px-6 py-8 text-center transition-all duration-200 cursor-pointer ${
               isDragging
-                ? "border-[#0075de] bg-[#eef5fc]/65 scale-[1.005]"
-                : "border-black/[0.16] bg-[#faf9f8] hover:border-black/[0.3] hover:bg-[#ffffff]"
+                ? "border-brand-gold bg-brand-champagne-soft/65 scale-[1.005]"
+                : "border-black/[0.16] bg-surface-tinted hover:border-black/[0.3] hover:bg-surface"
             }`}
           >
             <input
@@ -423,37 +424,37 @@ export default function AdminBulkImportPage() {
               <div
                 className={`w-10 h-10 rounded-[9px] flex items-center justify-center ${
                   isDragging
-                    ? "bg-[#0075de] text-white"
-                    : "bg-[#ffffff] border border-black/[0.08] text-[#615d59]"
+                    ? "bg-brand-gold-deep text-white"
+                    : "bg-surface border border-black/[0.08] text-muted-stone"
                 }`}
               >
                 <Upload className="w-4 h-4" />
               </div>
-              <p className="text-[14px] font-medium text-[#191918]">
+              <p className="text-[14px] font-medium text-ink">
                 {fileName
                   ? `Loaded: ${fileName} (${rawRows.length} rows parsed) — drop another file to replace`
                   : "Drag & drop a CSV or JSON regulatory dataset here, or click to browse"}
               </p>
-              <p className="text-[12.5px] text-[#8a857f]">
+              <p className="text-[12.5px] text-subtle-stone">
                 Dry-run validation runs locally first — nothing is written until you review every row and confirm.
               </p>
             </div>
           </div>
 
           {parseError && (
-            <div className="p-3.5 rounded-[9px] bg-[#faf9f8] border border-black/[0.09] border-l-2 border-l-[#c84b31] flex items-start gap-2.5 text-[13px] text-[#42403d]">
-              <AlertCircle className="w-4 h-4 text-[#c84b31] shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-[9px] bg-surface-tinted border border-black/[0.09] border-l-2 border-l-status-danger flex items-start gap-2.5 text-[13px] text-ink-soft">
+              <AlertCircle className="w-4 h-4 text-status-danger shrink-0 mt-0.5" />
               <span>{parseError}</span>
             </div>
           )}
 
           {/* Simplified CSV Columns Reference */}
-          <div className="p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] space-y-2.5">
+          <div className="p-4 rounded-[10px] bg-surface-tinted border border-black/[0.07] space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[12px] font-semibold text-[#191918]">
+              <p className="text-[12px] font-semibold text-ink">
                 Simplified 10-Column CSV Format
               </p>
-              <span className="text-[11.5px] text-[#8a857f]">
+              <span className="text-[11.5px] text-subtle-stone">
                 Legacy 22-column files are also auto-mapped
               </span>
             </div>
@@ -474,17 +475,17 @@ export default function AdminBulkImportPage() {
                   key={item.col}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] font-mono text-[11.5px] border ${
                     item.req
-                      ? "bg-[#ffffff] border-black/[0.12] text-[#191918]"
-                      : "bg-[#f4f3f1] border-black/[0.06] text-[#706c67]"
+                      ? "bg-surface border-black/[0.12] text-ink"
+                      : "bg-surface-tinted border-black/[0.06] text-muted-stone"
                   }`}
                 >
                   {item.col}
-                  {item.req && <span className="text-[#0075de]">*</span>}
+                  {item.req && <span className="text-brand-gold-deep">*</span>}
                 </span>
               ))}
             </div>
-            <p className="text-[12px] text-[#706c67]">
-              <span className="text-[#0075de] font-semibold">*</span> Required (or provide{" "}
+            <p className="text-[12px] text-muted-stone">
+              <span className="text-brand-gold-deep font-semibold">*</span> Required (or provide{" "}
               <code className="font-mono text-[11.5px]">evidence_media_url</code> instead of{" "}
               <code className="font-mono text-[11.5px]">evidence_url</code>). Blank{" "}
               <code className="font-mono text-[11.5px]">state</code> defaults to Federal / Nationwide;{" "}
@@ -499,11 +500,11 @@ export default function AdminBulkImportPage() {
             {/* Summary Strip */}
             <div className="paper-card grid grid-cols-2 sm:grid-cols-5 overflow-hidden">
               {[
-                { label: "Total Parsed", value: validatedRows.length, dot: "#191918" },
-                { label: "Clean Valid", value: counts.valid, dot: "#0075de" },
-                { label: "Warnings", value: counts.warning, dot: "#b88214" },
-                { label: "Blocked", value: counts.blocked, dot: "#c84b31" },
-                { label: "Matched Entities", value: counts.matched, dot: "#615d59" },
+                { label: "Total Parsed", value: validatedRows.length, dot: "#1F1B14" },
+                { label: "Clean Valid", value: counts.valid, dot: "#937B25" },
+                { label: "Warnings", value: counts.warning, dot: "#A66E14" },
+                { label: "Blocked", value: counts.blocked, dot: "#B43824" },
+                { label: "Matched Entities", value: counts.matched, dot: "#635B4C" },
               ].map((s, idx) => (
                 <div
                   key={s.label}
@@ -513,14 +514,14 @@ export default function AdminBulkImportPage() {
                     idx >= 2 && idx < 4 ? "border-t sm:border-t-0" : ""
                   } ${idx > 0 ? "sm:border-l" : ""}`}
                 >
-                  <p className="text-[11.5px] sm:text-[12px] text-[#8a857f] flex items-center gap-1.5">
+                  <p className="text-[11.5px] sm:text-[12px] text-subtle-stone flex items-center gap-1.5">
                     <span
                       className="w-1.5 h-1.5 rounded-full"
                       style={{ backgroundColor: s.dot }}
                     />
                     {s.label}
                   </p>
-                  <p className="text-[22px] sm:text-[24px] font-semibold text-[#191918]">
+                  <p className="text-[22px] sm:text-[24px] font-semibold text-ink">
                     {s.value}
                   </p>
                 </div>
@@ -529,15 +530,15 @@ export default function AdminBulkImportPage() {
 
             {/* NDPA Auto-Redact Action Bar when PII hits exist */}
             {counts.piiBlocked > 0 && (
-              <div className="paper-card border-l-2 border-l-[#c84b31] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="paper-card border-l-2 border-l-status-danger p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <ShieldCheck className="w-5 h-5 text-[#c84b31] shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-5 h-5 text-status-danger shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
-                    <p className="text-[14px] font-semibold text-[#191918]">
+                    <p className="text-[14px] font-semibold text-ink">
                       NDPA 2023 PII Guard blocked {counts.piiBlocked} row
                       {counts.piiBlocked === 1 ? "" : "s"}
                     </p>
-                    <p className="text-[13px] text-[#615d59]">
+                    <p className="text-[13px] text-muted-stone">
                       Unredacted Nigerian phone numbers, NIN/BVN sequences, or bank account numbers were detected. Auto-redact them cleanly before committing.
                     </p>
                   </div>
@@ -545,7 +546,7 @@ export default function AdminBulkImportPage() {
                 <button
                   type="button"
                   onClick={handleAutoRedactPii}
-                  className="calm-press inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] bg-[#191918] text-white text-[13px] font-medium hover:bg-[#333330] shrink-0 cursor-pointer"
+                  className="calm-press inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] bg-ink text-white text-[13px] font-medium hover:bg-ink-soft shrink-0 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   Auto-Redact Detected PII
@@ -555,43 +556,31 @@ export default function AdminBulkImportPage() {
 
             {/* Filter Pills + Table */}
             <div className="paper-card overflow-hidden">
-              <div className="px-6 py-4 border-b border-black/[0.07] bg-[#faf9f8] flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-[15px] font-semibold text-[#191918]">
+              <div className="px-6 py-4 border-b border-black/[0.07] bg-surface-tinted flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-[15px] font-semibold text-ink">
                   2. Pre-Flight Validation Preview ({counts.selected} selected for import)
                 </h2>
-                <div className="flex flex-wrap gap-1.5">
-                  {(
-                    [
-                      { id: "all", label: `All (${validatedRows.length})` },
-                      { id: "valid", label: `Valid (${counts.valid})` },
-                      { id: "warning", label: `Warnings (${counts.warning})` },
-                      { id: "blocked", label: `Blocked (${counts.blocked})` },
-                    ] as const
-                  ).map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setRowFilter(f.id)}
-                      className={`px-3 py-1 rounded-full text-[12px] font-medium border transition-colors cursor-pointer ${
-                        rowFilter === f.id
-                          ? "bg-[#191918] text-white border-[#191918]"
-                          : "bg-[#ffffff] text-[#615d59] border-black/[0.09] hover:border-black/[0.22]"
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
+                <MotionTabStrip
+                  layoutId="bulk-import-filter-tab"
+                  activeValue={rowFilter}
+                  onChange={setRowFilter}
+                  items={[
+                    { value: "all", label: "All", count: validatedRows.length },
+                    { value: "valid", label: "Valid", count: counts.valid },
+                    { value: "warning", label: "Warnings", count: counts.warning },
+                    { value: "blocked", label: "Blocked", count: counts.blocked },
+                  ]}
+                />
               </div>
 
               <div className="divide-y divide-black/[0.06]">
                 {displayedRows.map((row) => {
                   const statusDot =
                     row.status === "valid"
-                      ? "#0075de"
+                      ? "#937B25"
                       : row.status === "warning"
-                        ? "#b88214"
-                        : "#c84b31";
+                        ? "#A66E14"
+                        : "#B43824";
                   const statusLabel =
                     row.status === "valid"
                       ? "Ready"
@@ -603,7 +592,7 @@ export default function AdminBulkImportPage() {
                     <div
                       key={row.rowNumber}
                       className={`p-5 sm:px-6 space-y-3 transition-colors ${
-                        row.status === "blocked" ? "bg-[#faf9f8]/75" : "bg-[#ffffff]"
+                        row.status === "blocked" ? "bg-surface-tinted/75" : "bg-surface"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-4">
@@ -613,15 +602,15 @@ export default function AdminBulkImportPage() {
                             disabled={row.status === "blocked"}
                             checked={row.selected}
                             onChange={() => toggleRowSelection(row.rowNumber)}
-                            className="mt-1 accent-[#0075de] disabled:opacity-40 cursor-pointer"
+                            className="mt-1 accent-brand-gold disabled:opacity-40 cursor-pointer"
                             aria-label={`Include row ${row.rowNumber}`}
                           />
                           <div className="min-w-0 space-y-1.5">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-mono text-[11.5px] text-[#8a857f]">
+                              <span className="font-mono text-[11.5px] text-subtle-stone">
                                 Row #{row.rowNumber}
                               </span>
-                              <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium bg-[#faf9f8] border border-black/[0.09] text-[#191918]">
+                              <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium bg-surface-tinted border border-black/[0.09] text-ink">
                                 <span
                                   className="w-1.5 h-1.5 rounded-full"
                                   style={{ backgroundColor: statusDot }}
@@ -630,34 +619,34 @@ export default function AdminBulkImportPage() {
                               </span>
 
                               {row.matchedEntity ? (
-                                <span className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11.5px] font-medium bg-[#eef5fc] text-[#0075de]">
+                                <span className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11.5px] font-medium bg-brand-champagne-soft text-brand-gold-deep">
                                   <GitMerge className="w-3 h-3" />
                                   {row.matchReason}: {row.matchedEntity.name}
                                 </span>
                               ) : (
-                                <span className="rounded-[6px] px-2 py-0.5 text-[11.5px] bg-[#f4f3f1] text-[#615d59]">
+                                <span className="rounded-[6px] px-2 py-0.5 text-[11.5px] bg-surface-tinted text-muted-stone">
                                   New {row.resolvedEntityType} entity
                                 </span>
                               )}
 
                               {row.raw.logo_url?.trim() && (
-                                <span className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] bg-[#faf9f8] border border-black/[0.08] text-[#42403d]">
-                                  <ImageIcon className="w-3 h-3 text-[#8a857f]" />
+                                <span className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] bg-surface-tinted border border-black/[0.08] text-ink-soft">
+                                  <ImageIcon className="w-3 h-3 text-subtle-stone" />
                                   Logo URL
                                 </span>
                               )}
                               {row.raw.photo_url?.trim() && (
-                                <span className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] bg-[#faf9f8] border border-black/[0.08] text-[#42403d]">
-                                  <UserCheck className="w-3 h-3 text-[#b88214]" />
+                                <span className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] bg-surface-tinted border border-black/[0.08] text-ink-soft">
+                                  <UserCheck className="w-3 h-3 text-status-warning" />
                                   Portrait URL (Pending Verify)
                                 </span>
                               )}
                               {row.raw.media_url?.trim() && (
-                                <span className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] bg-[#faf9f8] border border-black/[0.08] text-[#42403d]">
+                                <span className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] bg-surface-tinted border border-black/[0.08] text-ink-soft">
                                   {row.resolvedMediaKind === "video" ? (
-                                    <Film className="w-3 h-3 text-[#0075de]" />
+                                    <Film className="w-3 h-3 text-brand-gold-deep" />
                                   ) : (
-                                    <ImageIcon className="w-3 h-3 text-[#0075de]" />
+                                    <ImageIcon className="w-3 h-3 text-brand-gold-deep" />
                                   )}
                                   {row.resolvedMediaKind === "video"
                                     ? "Hosted Video"
@@ -668,13 +657,13 @@ export default function AdminBulkImportPage() {
                               )}
                             </div>
 
-                            <p className="text-[15px] font-semibold text-[#191918] leading-snug">
+                            <p className="text-[15px] font-semibold text-ink leading-snug">
                               {row.raw.title || "(Missing headline)"}
                             </p>
-                            <p className="text-[13px] text-[#615d59] leading-relaxed">
+                            <p className="text-[13px] text-muted-stone leading-relaxed">
                               {row.raw.summary}
                             </p>
-                            <p className="text-[12px] text-[#8a857f] font-mono">
+                            <p className="text-[12px] text-subtle-stone font-mono">
                               {row.raw.entity_name}
                               {row.raw.cac_prefix && row.raw.cac_number
                                 ? ` · ${row.raw.cac_prefix} ${row.raw.cac_number}`
@@ -690,15 +679,15 @@ export default function AdminBulkImportPage() {
                           {row.issues.map((issue, i) => (
                             <div
                               key={i}
-                              className="flex items-start gap-2 text-[12.5px] text-[#534f4b]"
+                              className="flex items-start gap-2 text-[12.5px] text-ink-soft"
                             >
                               {issue.severity === "error" ? (
-                                <AlertCircle className="w-3.5 h-3.5 text-[#c84b31] shrink-0 mt-0.5" />
+                                <AlertCircle className="w-3.5 h-3.5 text-status-danger shrink-0 mt-0.5" />
                               ) : (
-                                <AlertTriangle className="w-3.5 h-3.5 text-[#b88214] shrink-0 mt-0.5" />
+                                <AlertTriangle className="w-3.5 h-3.5 text-status-warning shrink-0 mt-0.5" />
                               )}
                               <span>
-                                <strong className="font-mono text-[11px] uppercase mr-1.5 text-[#706c67]">
+                                <strong className="font-mono text-[11px] uppercase mr-1.5 text-muted-stone">
                                   [{issue.code}]
                                 </strong>
                                 {issue.message}
@@ -716,11 +705,11 @@ export default function AdminBulkImportPage() {
             {/* STAGE 3: COMMIT CONTROLS & ATTESTATION */}
             <div className="paper-card p-6 sm:p-7 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-[16px] font-semibold text-[#191918]">
+                <h2 className="text-[16px] font-semibold text-ink">
                   3. Commit Validated Batch
                 </h2>
                 {!superAdmin && (
-                  <span className="inline-flex items-center gap-1.5 text-[12px] text-[#706c67]">
+                  <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-stone">
                     <Lock className="w-3.5 h-3.5" /> Direct publish restricted to Super Admin
                   </span>
                 )}
@@ -751,21 +740,21 @@ export default function AdminBulkImportPage() {
                   ]}
                 />
 
-                <div className="p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] flex flex-col justify-center">
-                  <p className="text-[12px] text-[#8a857f]">Commit Summary</p>
-                  <p className="text-[14px] font-semibold text-[#191918] mt-1">
+                <div className="p-4 rounded-[10px] bg-surface-tinted border border-black/[0.07] flex flex-col justify-center">
+                  <p className="text-[12px] text-subtle-stone">Commit Summary</p>
+                  <p className="text-[14px] font-semibold text-ink mt-1">
                     {counts.selected} dossiers will be imported ·{" "}
                     {validatedRows.length - counts.selected} skipped/blocked
                   </p>
                 </div>
               </div>
 
-              <label className="flex items-start gap-3 p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.08] text-[13px] text-[#191918] cursor-pointer">
+              <label className="flex items-start gap-3 p-4 rounded-[10px] bg-surface-tinted border border-black/[0.08] text-[13px] text-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={attested}
                   onChange={(e) => setAttested(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 accent-[#0075de] shrink-0"
+                  className="mt-0.5 w-4 h-4 accent-brand-gold shrink-0"
                 />
                 <span className="leading-relaxed">
                   <strong className="font-semibold">Batch Attestation:</strong> I confirm these records come from verifiable sources with neutral attribution prose and exclude unredacted private personal identifiers (NIN, BVN, home addresses, personal phone or bank details) in compliance with NDPA 2023.
@@ -777,7 +766,7 @@ export default function AdminBulkImportPage() {
                   type="button"
                   disabled={counts.selected === 0 || !attested}
                   onClick={handleCommitBatch}
-                  className="calm-press inline-flex items-center gap-2 px-6 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-40 cursor-pointer"
+                  className="calm-press inline-flex items-center gap-2 px-6 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover disabled:opacity-40 cursor-pointer"
                 >
                   <ShieldCheck className="w-4 h-4" />
                   <span>
@@ -792,19 +781,19 @@ export default function AdminBulkImportPage() {
 
         {/* BATCH HISTORY & ONE-CLICK ROLLBACK */}
         <section className="paper-card overflow-hidden">
-          <div className="px-6 py-4 border-b border-black/[0.07] bg-[#faf9f8] flex items-center justify-between gap-3">
-            <h2 className="text-[15px] font-semibold text-[#191918]">
+          <div className="px-6 py-4 border-b border-black/[0.07] bg-surface-tinted flex items-center justify-between gap-3">
+            <h2 className="text-[15px] font-semibold text-ink">
               Import Batch History &amp; Rollback ({importBatches.length})
             </h2>
-            <span className="text-[12px] text-[#8a857f]">
+            <span className="text-[12px] text-subtle-stone">
               Every batch logs to immutable audit_logs
             </span>
           </div>
 
           {importBatches.length === 0 ? (
-            <div className="p-8 text-center text-[13.5px] text-[#8a857f]">
+            <div className="p-8 text-center text-[13.5px] text-subtle-stone">
               No bulk batches imported in this session yet. Click{" "}
-              <strong className="text-[#191918]">Load Sample 5-Row Batch</strong>{" "}
+              <strong className="text-ink">Load Sample 5-Row Batch</strong>{" "}
               above to test pre-flight validation, NDPA auto-redaction, deduplication, and rollback.
             </div>
           ) : (
@@ -816,18 +805,18 @@ export default function AdminBulkImportPage() {
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-[12px] font-semibold text-[#191918]">
+                      <span className="font-mono text-[12px] font-semibold text-ink">
                         {batch.batchCode}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium bg-[#faf9f8] border border-black/[0.09] text-[#42403d]">
+                      <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium bg-surface-tinted border border-black/[0.09] text-ink-soft">
                         <span
                           className="w-1.5 h-1.5 rounded-full"
                           style={{
                             backgroundColor: batch.rolledBackAt
-                              ? "#8a857f"
+                              ? "#827866"
                               : batch.targetStatus === "approved_published"
-                                ? "#0075de"
-                                : "#b88214",
+                                ? "#937B25"
+                                : "#A66E14",
                           }}
                         />
                         {batch.rolledBackAt
@@ -836,17 +825,17 @@ export default function AdminBulkImportPage() {
                             ? "Published"
                             : "Staged in Queue"}
                       </span>
-                      <span className="font-mono text-[11.5px] text-[#8a857f] truncate">
+                      <span className="font-mono text-[11.5px] text-subtle-stone truncate">
                         {batch.fileName}
                       </span>
                     </div>
-                    <p className="text-[13px] text-[#615d59]">
+                    <p className="text-[13px] text-muted-stone">
                       {batch.importedIncidentIds.length} dossiers ·{" "}
                       {batch.createdEntityIds.length} new entities ·{" "}
                       {batch.matchedEntityCount} deduplicated ·{" "}
                       {batch.skippedCount} skipped
                     </p>
-                    <p className="text-[12px] text-[#8a857f]">
+                    <p className="text-[12px] text-subtle-stone">
                       Imported by {batch.importedBy} · {formatDateNG(batch.importedAt)}
                     </p>
                   </div>
@@ -862,13 +851,13 @@ export default function AdminBulkImportPage() {
                               `Rolled back batch ${batch.batchCode}: removed ${batch.importedIncidentIds.length} dossiers and ${batch.createdEntityIds.length} newly created entities.`
                             );
                           }}
-                          className="calm-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] border border-[#c43624]/30 text-[#c43624] text-[12.5px] font-medium hover:bg-[#faf5f4] cursor-pointer"
+                          className="calm-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] border border-[#c43624]/30 text-status-danger text-[12.5px] font-medium hover:bg-[#faf5f4] cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           Roll Back Batch
                         </button>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[12px] text-[#8a857f]">
+                        <span className="inline-flex items-center gap-1 text-[12px] text-subtle-stone">
                           <Lock className="w-3 h-3" /> Rollback: Super Admin
                         </span>
                       )}

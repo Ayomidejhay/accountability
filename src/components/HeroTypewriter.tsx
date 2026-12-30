@@ -63,7 +63,7 @@ export function HeroTypewriter() {
 
   return (
     <span
-      className="font-serif italic font-normal bg-[#eef5fc] text-[#0075de] border border-[#0075de]/15 px-3.5 sm:px-5 py-0.5 rounded-[12px] inline-flex items-baseline align-baseline min-w-[1.8ch]"
+      className="font-serif italic font-normal bg-brand-champagne text-ink border border-brand-gold/40 px-3.5 sm:px-5 py-0.5 rounded-[12px] inline-flex items-baseline align-baseline min-w-[1.8ch]"
       aria-live="polite"
       aria-atomic="true"
     >
@@ -71,7 +71,7 @@ export function HeroTypewriter() {
       {!reducedMotion && (
         <span
           aria-hidden="true"
-          className="inline-block w-[2px] h-[0.78em] bg-[#0075de] ml-1 translate-y-[0.04em] rounded-full animate-caret-blink"
+          className="inline-block w-[2px] h-[0.78em] bg-brand-gold ml-1 translate-y-[0.04em] rounded-full animate-caret-blink"
         />
       )}
     </span>

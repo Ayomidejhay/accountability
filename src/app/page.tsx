@@ -14,6 +14,11 @@ import { EntityTypeBadge, VerificationBadge } from "@/components/Badges";
 import { HeroTypewriter } from "@/components/HeroTypewriter";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import {
+  MotionButton,
+  MotionCard,
+  MotionLinkButton,
+} from "@/components/MotionPrimitives";
 import { REGULATORY_BODIES } from "@/data/nigeria";
 
 export default function HomePage() {
@@ -93,19 +98,19 @@ export default function HomePage() {
   return (
     <div className="pb-20">
       {/* SERENE EDITORIAL HERO */}
-      <section className="border-b border-black/[0.07] bg-[#f6f5f4]">
+      <section className="border-b border-[rgba(31,27,20,0.08)] bg-canvas">
         <div className="max-w-[1380px] mx-auto px-5 sm:px-8 pt-20 pb-24 sm:pt-28 sm:pb-28">
           <div className="max-w-[820px] mx-auto text-center space-y-8 animate-page-enter">
-            <p className="text-[12.5px] font-medium tracking-[0.06em] uppercase text-[#8a857f]">
+            <p className="text-[12.5px] font-semibold tracking-[0.08em] uppercase text-brand-gold">
               Nigeria Public Accountability Registry · 36 States &amp; FCT Abuja
             </p>
 
-            {/* Architectural Display Headline with Blue Typewriter */}
-            <h1 className="text-[42px] sm:text-[60px] lg:text-[70px] font-semibold text-[#191918] leading-[1.1] tracking-[-0.035em]">
+            {/* Architectural Display Headline with Champagne Typewriter */}
+            <h1 className="text-[42px] sm:text-[60px] lg:text-[70px] font-semibold text-ink leading-[1.1] tracking-[-0.035em]">
               Verify any <HeroTypewriter /> before you commit.
             </h1>
 
-            <p className="font-serif text-[18px] sm:text-[20px] text-[#615d59] leading-[1.62] max-w-[640px] mx-auto">
+            <p className="font-serif text-[18px] sm:text-[20px] text-muted-stone leading-[1.62] max-w-[640px] mx-auto">
               A calm, attribution-first public archive indexing verified court
               rulings, regulatory notices, and documented commercial filings
               across individuals, professionals, organizations, and institutions.
@@ -115,10 +120,10 @@ export default function HomePage() {
             <div className="relative max-w-[680px] mx-auto pt-2 text-left">
               <form
                 onSubmit={handleSearchSubmit}
-                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 bg-[#ffffff] rounded-[12px] border border-black/[0.12] focus-within:border-[#0075de] focus-within:ring-2 focus-within:ring-[#0075de]/12 transition-all duration-200"
+                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 bg-surface rounded-[13px] border border-[rgba(31,27,20,0.13)] hover:border-brand-gold/45 focus-within:border-brand-gold focus-within:ring-2 focus-within:ring-brand-gold/15 transition-all duration-200"
               >
                 <div className="flex items-center gap-3 flex-1 px-3 py-2">
-                  <Search className="w-4 h-4 text-[#8a857f] shrink-0" />
+                  <Search className="w-4 h-4 text-brand-gold shrink-0" />
                   <input
                     type="text"
                     value={query}
@@ -126,31 +131,32 @@ export default function HomePage() {
                     onFocus={() => setFocused(true)}
                     onBlur={() => setTimeout(() => setFocused(false), 180)}
                     placeholder="Search person, company, CAC (RC/BN/IT/LP), license, or state..."
-                    className="w-full text-[15px] text-[#191918] placeholder:text-[#8a857f] bg-transparent focus:outline-none"
+                    className="w-full text-[15px] text-ink placeholder:text-subtle-stone bg-transparent focus:outline-none"
                     aria-label="Search registry records"
                   />
                 </div>
-                <button
+                <MotionButton
                   type="submit"
-                  className="calm-press px-6 py-2.5 rounded-[9px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] shrink-0 cursor-pointer"
+                  variant="primary"
+                  className="px-6 py-2.5 text-[14px] shrink-0"
                 >
                   Search Archive
-                </button>
+                </MotionButton>
               </form>
 
               {/* Autocomplete Popover */}
               {focused && query.trim().length > 0 && (
-                <div className="absolute left-0 right-0 mt-2 bg-[#ffffff] rounded-[12px] border border-black/[0.1] popover-elevation z-30 overflow-hidden animate-popover-in">
+                <div className="absolute left-0 right-0 mt-2 bg-surface rounded-[12px] border border-black/[0.1] popover-elevation z-30 overflow-hidden animate-popover-in">
                   {suggestions.entities.length === 0 &&
                   suggestions.incidents.length === 0 ? (
-                    <div className="p-5 text-[14px] text-[#615d59] flex items-center justify-between">
+                    <div className="p-5 text-[14px] text-muted-stone flex items-center justify-between">
                       <span>No instant match for &ldquo;{query}&rdquo;.</span>
                       <button
                         type="button"
                         onMouseDown={() =>
                           router.push(`/incidents?name=${encodeURIComponent(query)}`)
                         }
-                        className="text-[#0075de] font-medium hover:underline cursor-pointer"
+                        className="text-brand-gold-deep font-medium hover:underline cursor-pointer"
                       >
                         Search full catalog →
                       </button>
@@ -159,7 +165,7 @@ export default function HomePage() {
                     <div className="divide-y divide-black/[0.06]">
                       {suggestions.entities.length > 0 && (
                         <div className="p-2.5">
-                          <p className="px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+                          <p className="px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
                             Canonical Entities
                           </p>
                           {suggestions.entities.map((ent) => (
@@ -167,13 +173,13 @@ export default function HomePage() {
                               key={ent.id}
                               type="button"
                               onMouseDown={() => router.push(`/entities/${ent.slug}`)}
-                              className="w-full text-left px-3 py-2.5 rounded-[8px] hover:bg-[#f6f5f4] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                              className="w-full text-left px-3 py-2.5 rounded-[8px] hover:bg-canvas flex items-center justify-between gap-3 transition-colors cursor-pointer"
                             >
                               <div className="min-w-0">
-                                <p className="text-[14px] font-medium text-[#191918] truncate">
+                                <p className="text-[14px] font-medium text-ink truncate">
                                   {ent.name}
                                 </p>
-                                <p className="text-[12px] text-[#8a857f] truncate mt-0.5">
+                                <p className="text-[12px] text-subtle-stone truncate mt-0.5">
                                   {ent.primaryState}
                                   {ent.cacPrefix && ent.cacNumber
                                     ? ` · ${ent.cacPrefix} ${ent.cacNumber}`
@@ -190,7 +196,7 @@ export default function HomePage() {
 
                       {suggestions.incidents.length > 0 && (
                         <div className="p-2.5">
-                          <p className="px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+                          <p className="px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
                             Published Dossiers
                           </p>
                           {suggestions.incidents.map((inc) => (
@@ -198,13 +204,13 @@ export default function HomePage() {
                               key={inc.id}
                               type="button"
                               onMouseDown={() => router.push(`/incidents/${inc.slug}`)}
-                              className="w-full text-left px-3 py-2.5 rounded-[8px] hover:bg-[#f6f5f4] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                              className="w-full text-left px-3 py-2.5 rounded-[8px] hover:bg-canvas flex items-center justify-between gap-3 transition-colors cursor-pointer"
                             >
                               <div className="min-w-0">
-                                <p className="text-[14px] font-medium text-[#191918] truncate">
+                                <p className="text-[14px] font-medium text-ink truncate">
                                   {inc.title}
                                 </p>
-                                <p className="text-[12px] text-[#8a857f] mt-0.5">
+                                <p className="text-[12px] text-subtle-stone mt-0.5">
                                   {inc.dossierCode} · {inc.state}
                                 </p>
                               </div>
@@ -219,7 +225,7 @@ export default function HomePage() {
               )}
 
               {/* Subtle Sample Queries */}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[12.5px] text-[#8a857f]">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[12.5px] text-subtle-stone">
                 <span>Common lookups:</span>
                 {[
                   { label: "RC 1489204", q: "RC 1489204" },
@@ -234,7 +240,7 @@ export default function HomePage() {
                       setQuery(sample.q);
                       setFocused(true);
                     }}
-                    className="text-[#615d59] hover:text-[#191918] underline decoration-black/20 underline-offset-4 transition-colors cursor-pointer"
+                    className="text-muted-stone hover:text-ink underline decoration-black/20 underline-offset-4 transition-colors cursor-pointer"
                   >
                     {sample.label}
                   </button>
@@ -276,8 +282,8 @@ export default function HomePage() {
               },
             ].map((stat, idx) => (
               <div key={stat.label} className="p-6 sm:p-8 space-y-1.5">
-                <p className="text-[12.5px] text-[#8a857f]">{stat.label}</p>
-                <p className="text-[30px] font-semibold text-[#191918] tracking-[-0.025em]">
+                <p className="text-[12.5px] text-subtle-stone">{stat.label}</p>
+                <p className="text-[30px] font-semibold text-ink tracking-[-0.025em]">
                   <AnimatedCounter
                     target={stat.target}
                     suffix={stat.suffix}
@@ -285,7 +291,7 @@ export default function HomePage() {
                     delayMs={idx * 100}
                   />
                 </p>
-                <p className="text-[12.5px] text-[#706c67]">{stat.note}</p>
+                <p className="text-[12.5px] text-muted-stone">{stat.note}</p>
               </div>
             ))}
           </div>
@@ -297,27 +303,29 @@ export default function HomePage() {
         <ScrollReveal>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div className="space-y-1.5">
-              <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-brand-gold">
                 Public Record Ledger
               </p>
-              <h2 className="text-[28px] sm:text-[34px] font-semibold text-[#191918] tracking-[-0.025em]">
+              <h2 className="text-[28px] sm:text-[34px] font-semibold text-ink tracking-[-0.025em]">
                 Featured &amp; recently verified dossiers
               </h2>
             </div>
             <div className="flex items-center gap-3">
-              <Link
+              <MotionLinkButton
                 href="/entities"
-                className="px-4 py-2 rounded-[8px] text-[14px] font-medium bg-[#ffffff] border border-black/[0.11] text-[#191918] hover:border-black/[0.24] transition-colors"
+                variant="outline"
+                className="px-4 py-2 text-[14px]"
               >
                 Entity Directory
-              </Link>
-              <Link
+              </MotionLinkButton>
+              <MotionLinkButton
                 href="/incidents"
-                className="group inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] text-[14px] font-medium text-[#0075de] hover:bg-[#eef5fc] transition-colors"
+                variant="champagne"
+                className="group px-4 py-2 text-[14px]"
               >
-                View all ({publishedIncidents.length})
+                <span>View all ({publishedIncidents.length})</span>
                 <ArrowRight className="w-4 h-4 nudge-right" />
-              </Link>
+              </MotionLinkButton>
             </div>
           </div>
         </ScrollReveal>
@@ -336,16 +344,16 @@ export default function HomePage() {
         <ScrollReveal>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div className="space-y-1.5">
-              <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8a857f]">
+              <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-subtle-stone">
                 Structured Taxonomy
               </p>
-              <h2 className="text-[28px] sm:text-[34px] font-semibold text-[#191918] tracking-[-0.025em]">
+              <h2 className="text-[28px] sm:text-[34px] font-semibold text-ink tracking-[-0.025em]">
                 Browse by misconduct domain
               </h2>
             </div>
             <Link
               href="/incidents"
-              className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-[#615d59] hover:text-[#191918] transition-colors"
+              className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-muted-stone hover:text-ink transition-colors"
             >
               Open faceted catalog
               <ArrowRight className="w-4 h-4 nudge-right" />
@@ -360,30 +368,32 @@ export default function HomePage() {
             ).length;
             return (
               <ScrollReveal key={cat.id} delayMs={(idx % 3) * 80} className="h-full">
-                <Link
-                  href={`/incidents?category=${cat.slug}`}
-                  className="paper-card-hover p-7 h-full flex flex-col justify-between gap-6 group"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[12px] text-[#8a857f]">
-                      <span className="font-mono transition-colors group-hover:text-[#0075de]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span>
-                        {count} record{count === 1 ? "" : "s"}
-                      </span>
+                <MotionCard className="h-full">
+                  <Link
+                    href={`/incidents?category=${cat.slug}`}
+                    className="p-7 h-full flex flex-col justify-between gap-6 group"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between text-[12px] text-subtle-stone">
+                        <span className="font-mono font-semibold text-brand-gold">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span>
+                          {count} record{count === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                      <h3 className="text-[18px] font-semibold text-ink leading-snug group-hover:text-brand-gold-deep transition-colors">
+                        {cat.name}
+                      </h3>
+                      <p className="text-[14px] text-muted-stone leading-[1.6]">
+                        {cat.description}
+                      </p>
                     </div>
-                    <h3 className="text-[18px] font-semibold text-[#191918] leading-snug group-hover:text-[#0075de] transition-colors">
-                      {cat.name}
-                    </h3>
-                    <p className="text-[14px] text-[#615d59] leading-[1.6]">
-                      {cat.description}
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#615d59] group-hover:text-[#0075de] transition-colors">
-                    Explore domain <ArrowUpRight className="w-3.5 h-3.5 nudge-up-right" />
-                  </span>
-                </Link>
+                    <span className="inline-flex items-center gap-1 text-[13px] font-medium text-ink-soft group-hover:text-brand-gold-deep transition-colors">
+                      Explore domain <ArrowUpRight className="w-3.5 h-3.5 text-brand-gold nudge-up-right" />
+                    </span>
+                  </Link>
+                </MotionCard>
               </ScrollReveal>
             );
           })}
@@ -392,7 +402,7 @@ export default function HomePage() {
         {/* Quiet Regulatory Index Line */}
         <ScrollReveal delayMs={100} distance="sm">
           <div className="mt-10 pt-8 border-t border-black/[0.07] flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <p className="text-[13px] text-[#706c67]">
+            <p className="text-[13px] text-muted-stone">
               Primary regulatory &amp; statutory bodies indexed across Nigeria:
             </p>
             <div className="flex flex-wrap gap-2">
@@ -400,7 +410,7 @@ export default function HomePage() {
                 <Link
                   key={body}
                   href={`/incidents?name=${encodeURIComponent(body)}`}
-                  className="px-2.5 py-1 rounded-[6px] bg-[#ffffff] border border-black/[0.08] text-[12px] font-mono text-[#615d59] hover:border-black/[0.24] hover:text-[#191918] transition-colors"
+                  className="px-2.5 py-1 rounded-[6px] bg-surface border border-black/[0.08] text-[12px] font-mono text-muted-stone hover:border-black/[0.24] hover:text-ink transition-colors"
                 >
                   {body}
                 </Link>
@@ -413,13 +423,13 @@ export default function HomePage() {
       {/* CALM EDITORIAL TRUST MONOGRAPH */}
       <section className="max-w-[1380px] mx-auto px-5 sm:px-8 pt-24">
         <ScrollReveal>
-          <div className="rounded-[14px] bg-[#eeece8] border border-black/[0.07] p-8 sm:p-14">
+          <div className="rounded-[16px] bg-surface-elevated border border-brand-gold/25 p-8 sm:p-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               <div className="lg:col-span-6 space-y-5">
-                <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#706c67]">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-brand-gold">
                   Core Editorial Rule
                 </p>
-                <h2 className="text-[28px] sm:text-[36px] font-semibold text-[#191918] tracking-[-0.025em] leading-[1.18]">
+                <h2 className="text-[28px] sm:text-[36px] font-semibold text-ink tracking-[-0.025em] leading-[1.18]">
                   Attribution-first public records. Never uncorroborated rumors.
                 </h2>
                 <p className="editorial-prose">
@@ -430,18 +440,20 @@ export default function HomePage() {
                   Right of Reply.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <Link
+                  <MotionLinkButton
                     href="/editorial-standards"
-                    className="calm-press px-5 py-2.5 rounded-[8px] text-[14px] font-medium bg-[#191918] text-white hover:bg-[#333330]"
+                    variant="primary"
+                    className="px-5 py-2.5 text-[14px]"
                   >
                     Editorial Standards
-                  </Link>
-                  <Link
+                  </MotionLinkButton>
+                  <MotionLinkButton
                     href="/dispute"
-                    className="calm-press px-5 py-2.5 rounded-[8px] text-[14px] font-medium bg-[#ffffff] text-[#191918] border border-black/[0.12] hover:border-black/[0.26]"
+                    variant="champagne"
+                    className="px-5 py-2.5 text-[14px]"
                   >
                     Submit Right of Reply
-                  </Link>
+                  </MotionLinkButton>
                 </div>
               </div>
 
@@ -469,17 +481,17 @@ export default function HomePage() {
                   },
                 ].map((item, idx) => (
                   <ScrollReveal key={item.num} delayMs={idx * 75} distance="sm">
-                    <div className="bg-[#ffffff] rounded-[12px] border border-black/[0.07] p-6 h-full space-y-2.5">
-                      <span className="font-mono text-[11.5px] text-[#8a857f]">
+                    <MotionCard className="p-6 h-full space-y-2.5">
+                      <span className="font-mono text-[11.5px] font-semibold text-brand-gold">
                         {item.num}
                       </span>
-                      <h3 className="text-[15px] font-semibold text-[#191918]">
+                      <h3 className="text-[15px] font-semibold text-ink">
                         {item.title}
                       </h3>
-                      <p className="text-[13.5px] text-[#615d59] leading-[1.6]">
+                      <p className="text-[13.5px] text-muted-stone leading-[1.6]">
                         {item.desc}
                       </p>
-                    </div>
+                    </MotionCard>
                   </ScrollReveal>
                 ))}
               </div>

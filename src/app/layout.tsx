@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f5f4",
+  themeColor: "#FAF8F3",
   width: "device-width",
   initialScale: 1,
 };
@@ -49,7 +49,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#f6f5f4] text-[#111111] antialiased min-h-screen flex flex-col">
+      <body className="bg-canvas text-ink antialiased min-h-screen flex flex-col selection:bg-brand-champagne selection:text-ink">
         <RegistryProvider>
           <Navbar />
           <main className="flex-1">{children}</main>

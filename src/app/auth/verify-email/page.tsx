@@ -153,40 +153,40 @@ function VerifyEmailContent() {
   return (
     <div className="max-w-[480px] mx-auto px-4 py-14 space-y-6 animate-page-enter">
       <div className="paper-card p-7 sm:p-8 space-y-6">
-        <div className="w-11 h-11 rounded-[10px] bg-[#eef5fc] text-[#0075de] flex items-center justify-center">
+        <div className="w-11 h-11 rounded-[10px] bg-brand-champagne-soft text-brand-gold-deep flex items-center justify-center">
           <MailCheck className="w-5 h-5" />
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-[24px] font-semibold text-[#191918] tracking-[-0.02em]">
+          <h1 className="text-[24px] font-semibold text-ink tracking-[-0.02em]">
             Check your email to verify
           </h1>
-          <p className="text-[14.5px] text-[#615d59] leading-[1.6]">
+          <p className="text-[14.5px] text-muted-stone leading-[1.6]">
             We sent a confirmation link to{" "}
-            <strong className="text-[#191918]">
+            <strong className="text-ink">
               {email || "your registered email address"}
             </strong>
             . Click the link inside that email to activate your Contributor account and open the submission portal.
           </p>
         </div>
 
-        <ol className="p-4 rounded-[10px] bg-[#faf9f8] border border-black/[0.07] space-y-2 text-[13px] text-[#534f4b]">
+        <ol className="p-4 rounded-[10px] bg-surface-tinted border border-black/[0.07] space-y-2 text-[13px] text-ink-soft">
           <li className="flex items-start gap-2.5">
-            <span className="font-mono text-[11.5px] text-[#0075de] font-semibold mt-0.5">
+            <span className="font-mono text-[11.5px] text-brand-gold-deep font-semibold mt-0.5">
               1.
             </span>
             <span>Open the verification email sent to your inbox.</span>
           </li>
           <li className="flex items-start gap-2.5">
-            <span className="font-mono text-[11.5px] text-[#0075de] font-semibold mt-0.5">
+            <span className="font-mono text-[11.5px] text-brand-gold-deep font-semibold mt-0.5">
               2.
             </span>
             <span>
-              Click the <strong className="text-[#191918]">Confirm your mail</strong> link — you&apos;ll be signed in automatically.
+              Click the <strong className="text-ink">Confirm your mail</strong> link — you&apos;ll be signed in automatically.
             </span>
           </li>
           <li className="flex items-start gap-2.5">
-            <span className="font-mono text-[11.5px] text-[#0075de] font-semibold mt-0.5">
+            <span className="font-mono text-[11.5px] text-brand-gold-deep font-semibold mt-0.5">
               3.
             </span>
             <span>
@@ -196,15 +196,15 @@ function VerifyEmailContent() {
         </ol>
 
         {statusMessage && (
-          <div className="p-3.5 rounded-[9px] bg-[#faf9f8] border border-black/[0.09] border-l-2 border-l-[#0075de] text-[13px] text-[#42403d] flex items-start gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-[#0075de] shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-[9px] bg-surface-tinted border border-black/[0.09] border-l-2 border-l-brand-gold text-[13px] text-ink-soft flex items-start gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-brand-gold-deep shrink-0 mt-0.5" />
             <span>{statusMessage}</span>
           </div>
         )}
 
         {errorMessage && (
-          <div className="p-3.5 rounded-[9px] bg-[#faf9f8] border border-black/[0.09] border-l-2 border-l-[#c84b31] text-[13px] text-[#42403d] flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 text-[#c84b31] shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-[9px] bg-surface-tinted border border-black/[0.09] border-l-2 border-l-status-danger text-[13px] text-ink-soft flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-status-danger shrink-0 mt-0.5" />
             <span>{errorMessage}</span>
           </div>
         )}
@@ -214,7 +214,7 @@ function VerifyEmailContent() {
             type="button"
             disabled={checking}
             onClick={handleCheckStatus}
-            className="calm-press w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium hover:bg-[#0063bd] disabled:opacity-50 cursor-pointer"
+            className="calm-press w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium hover:bg-brand-gold-hover disabled:opacity-50 cursor-pointer"
           >
             {checking ? (
               <>
@@ -232,7 +232,7 @@ function VerifyEmailContent() {
 
           <Link
             href="/auth/login"
-            className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-[8px] border border-black/[0.12] bg-[#ffffff] text-[13.5px] font-medium text-[#191918] hover:bg-[#faf9f8]"
+            className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-[8px] border border-black/[0.12] bg-surface text-[13.5px] font-medium text-ink hover:bg-surface-tinted"
           >
             Already confirmed on another device? Sign in
           </Link>
@@ -244,7 +244,7 @@ function VerifyEmailContent() {
             <button
               type="button"
               onClick={() => setShowOtpFallback((prev) => !prev)}
-              className="w-full flex items-center justify-between text-[12.5px] text-[#706c67] hover:text-[#191918] cursor-pointer"
+              className="w-full flex items-center justify-between text-[12.5px] text-muted-stone hover:text-ink cursor-pointer"
             >
               <span>Received a 6-digit code instead of a link?</span>
               <ChevronDown
@@ -264,12 +264,12 @@ function VerifyEmailContent() {
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
                   placeholder="Enter 6-digit code"
-                  className="w-full px-4 py-2.5 rounded-[8px] bg-[#f6f5f4] border border-black/[0.14] text-center font-mono text-[18px] tracking-[0.25em] text-[#191918] focus:outline-none focus:bg-white focus:border-[#0075de]"
+                  className="w-full px-4 py-2.5 rounded-[8px] bg-canvas border border-black/[0.14] text-center font-mono text-[18px] tracking-[0.25em] text-ink focus:outline-none focus:bg-white focus:border-brand-gold"
                 />
                 <button
                   type="submit"
                   disabled={verifyingOtp || otpCode.length < 6}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#191918] text-white text-[13px] font-medium hover:bg-[#333330] disabled:opacity-40 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-ink text-white text-[13px] font-medium hover:bg-ink-soft disabled:opacity-40 cursor-pointer"
                 >
                   {verifyingOtp && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Verify 6-Digit Code</span>
@@ -284,7 +284,7 @@ function VerifyEmailContent() {
             type="button"
             disabled={!email || resending || cooldown > 0}
             onClick={handleResend}
-            className="inline-flex items-center gap-1.5 text-[#615d59] hover:text-[#191918] disabled:opacity-45 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-muted-stone hover:text-ink disabled:opacity-45 cursor-pointer"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${resending ? "animate-spin" : ""}`}
@@ -297,7 +297,7 @@ function VerifyEmailContent() {
           </button>
           <Link
             href="/auth/register"
-            className="text-[#0075de] font-medium hover:underline"
+            className="text-brand-gold-deep font-medium hover:underline"
           >
             Use a different email
           </Link>
@@ -311,7 +311,7 @@ export default function VerifyEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center text-[#757575]">
+        <div className="p-12 text-center text-muted-stone">
           Loading verification status...
         </div>
       }

@@ -11,10 +11,10 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const TIER_DOT: Record<VerificationTier, string> = {
-  verified_public_record: "#0075de",
-  reported_sourced: "#b88214",
-  disputed_response_attached: "#c84b31",
-  resolved_settled: "#78746e",
+  verified_public_record: "#937B25",
+  reported_sourced: "#A66E14",
+  disputed_response_attached: "#B43824",
+  resolved_settled: "#635B4C",
 };
 
 function formatShortDate(iso?: string): string {
@@ -48,7 +48,7 @@ export default async function DossierOpenGraphImage({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "#f6f5f4",
+            backgroundColor: "#FAF8F3",
             fontFamily: "system-ui, sans-serif",
             padding: "44px",
           }}
@@ -62,18 +62,18 @@ export default async function DossierOpenGraphImage({
               alignItems: "center",
               justifyContent: "center",
               gap: "16px",
-              backgroundColor: "#ffffff",
+              backgroundColor: "#FFFFFF",
               borderRadius: "20px",
-              border: "1px solid rgba(25, 25, 24, 0.12)",
+              border: "1px solid rgba(31, 27, 20, 0.12)",
             }}
           >
-            <span style={{ fontSize: "20px", fontWeight: 700, color: "#191918" }}>
+            <span style={{ fontSize: "20px", fontWeight: 700, color: "#1F1B14" }}>
               ClearRecord Nigeria
             </span>
-            <span style={{ fontSize: "34px", fontWeight: 600, color: "#42403d" }}>
+            <span style={{ fontSize: "34px", fontWeight: 600, color: "#3D362A" }}>
               Public Accountability Registry
             </span>
-            <span style={{ fontSize: "18px", color: "#8a857f" }}>
+            <span style={{ fontSize: "18px", color: "#635B4C" }}>
               Record unavailable or pending verification
             </span>
           </div>
@@ -102,7 +102,7 @@ export default async function DossierOpenGraphImage({
           width: "100%",
           height: "100%",
           display: "flex",
-          backgroundColor: "#f6f5f4",
+          backgroundColor: "#FAF8F3",
           padding: "40px",
           fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
         }}
@@ -114,8 +114,8 @@ export default async function DossierOpenGraphImage({
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            backgroundColor: "#ffffff",
-            border: "1px solid rgba(25, 25, 24, 0.12)",
+            backgroundColor: "#FFFFFF",
+            border: "1px solid rgba(31, 27, 20, 0.12)",
             borderRadius: "20px",
             padding: "48px 54px",
           }}
@@ -134,8 +134,9 @@ export default async function DossierOpenGraphImage({
                   width: "36px",
                   height: "36px",
                   borderRadius: "9px",
-                  backgroundColor: "#191918",
-                  color: "#f6f5f4",
+                  backgroundColor: "#1F1B14",
+                  color: "#E6D1A4",
+                  border: "1px solid #937B25",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -146,15 +147,15 @@ export default async function DossierOpenGraphImage({
                 CR
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ fontSize: "19px", fontWeight: 700, color: "#191918" }}>
+                <span style={{ fontSize: "19px", fontWeight: 700, color: "#1F1B14" }}>
                   ClearRecord Nigeria
                 </span>
-                <span style={{ fontSize: "16px", color: "#c2bdb6" }}>·</span>
+                <span style={{ fontSize: "16px", color: "#C2B9A8" }}>·</span>
                 <span
                   style={{
                     fontSize: "16px",
                     fontFamily: "monospace",
-                    color: "#706c67",
+                    color: "#635B4C",
                   }}
                 >
                   {incident.dossierCode}
@@ -170,11 +171,11 @@ export default async function DossierOpenGraphImage({
                 gap: "9px",
                 padding: "9px 18px",
                 borderRadius: "9999px",
-                backgroundColor: "#faf9f8",
-                border: "1px solid rgba(25, 25, 24, 0.11)",
+                backgroundColor: "#E6D1A4",
+                border: "1px solid rgba(147, 123, 37, 0.42)",
                 fontSize: "15px",
                 fontWeight: 600,
-                color: "#191918",
+                color: "#1F1B14",
               }}
             >
               <div
@@ -195,7 +196,7 @@ export default async function DossierOpenGraphImage({
               style={{
                 fontSize: "41px",
                 fontWeight: 700,
-                color: "#191918",
+                color: "#1F1B14",
                 lineHeight: 1.2,
                 letterSpacing: "-0.025em",
               }}
@@ -212,23 +213,23 @@ export default async function DossierOpenGraphImage({
                   gap: "12px",
                   padding: "16px 22px",
                   borderRadius: "12px",
-                  backgroundColor: "#faf9f8",
-                  border: "1px solid rgba(25, 25, 24, 0.08)",
+                  backgroundColor: "#F5F1E8",
+                  border: "1px solid rgba(31, 27, 20, 0.09)",
                 }}
               >
                 <span
                   style={{
                     fontSize: "13px",
                     fontWeight: 600,
-                    color: "#57534e",
-                    backgroundColor: "#efede9",
+                    color: "#1F1B14",
+                    backgroundColor: "#E6D1A4",
                     padding: "4px 10px",
                     borderRadius: "6px",
                   }}
                 >
                   {ENTITY_TYPE_META[primaryEntity.entityType].shortLabel}
                 </span>
-                <span style={{ fontSize: "20px", fontWeight: 600, color: "#191918" }}>
+                <span style={{ fontSize: "20px", fontWeight: 600, color: "#1F1B14" }}>
                   {primaryEntity.name}
                 </span>
                 {entityIdentifier && (
@@ -236,7 +237,8 @@ export default async function DossierOpenGraphImage({
                     style={{
                       fontSize: "15px",
                       fontFamily: "monospace",
-                      color: "#0075de",
+                      color: "#74601B",
+                      fontWeight: 600,
                     }}
                   >
                     · {entityIdentifier}
@@ -253,13 +255,13 @@ export default async function DossierOpenGraphImage({
               alignItems: "center",
               justifyContent: "space-between",
               paddingTop: "22px",
-              borderTop: "1px solid rgba(25, 25, 24, 0.09)",
+              borderTop: "1px solid rgba(31, 27, 20, 0.09)",
               fontSize: "15px",
-              color: "#615d59",
+              color: "#635B4C",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-              <span style={{ color: "#191918", fontWeight: 600 }}>
+              <span style={{ color: "#1F1B14", fontWeight: 600 }}>
                 {incident.state}
               </span>
               {category && <span>· {category.shortName}</span>}
@@ -269,12 +271,12 @@ export default async function DossierOpenGraphImage({
                 {incident.evidence.length === 1 ? "" : "s"}
               </span>
               {incident.officialResponse && (
-                <span style={{ color: "#0075de", fontWeight: 600 }}>
+                <span style={{ color: "#74601B", fontWeight: 600 }}>
                   · Right of Reply Attached
                 </span>
               )}
             </div>
-            <span style={{ fontSize: "15px", fontWeight: 600, color: "#191918" }}>
+            <span style={{ fontSize: "15px", fontWeight: 600, color: "#1F1B14" }}>
               clearrecord.ng
             </span>
           </div>

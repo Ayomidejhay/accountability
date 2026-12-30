@@ -7,7 +7,7 @@ export default function AboutPage() {
   return (
     <div className="max-w-[820px] mx-auto px-4 sm:px-6 py-12 space-y-8">
       <header className="space-y-3">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#757575]">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-stone">
           About ClearRecord Nigeria
         </p>
         <h1 className="text-[34px] sm:text-[44px] font-semibold text-[#000000] tracking-[-0.028em] leading-[1.1]">
@@ -24,7 +24,7 @@ export default function AboutPage() {
           <h2 className="text-[20px] font-semibold text-[#000000]">
             Our Public-Interest Mandate
           </h2>
-          <p className="text-[15px] text-[#615d59] leading-[1.65]">
+          <p className="text-[15px] text-muted-stone leading-[1.65]">
             Across Nigeria, critical due-diligence information—from SEC enforcement orders and FCCPC delistings to court judgments, CAC filings, and professional tribunal sanctions—is scattered across disconnected bulletins, PDFs, and expiring links. ClearRecord organizes these verifiable primary sources into canonical, state-indexed dossiers and entity profiles.
           </p>
         </section>
@@ -49,11 +49,11 @@ export default function AboutPage() {
           ].map(({ Icon, title, text }) => (
             <div
               key={title}
-              className="p-4 rounded-[8px] bg-[#f6f5f4] border border-black/[0.08] space-y-2"
+              className="p-4 rounded-[8px] bg-canvas border border-black/[0.08] space-y-2"
             >
-              <Icon className="w-4 h-4 text-[#0075de]" />
+              <Icon className="w-4 h-4 text-brand-gold-deep" />
               <h3 className="text-[14px] font-semibold text-[#000000]">{title}</h3>
-              <p className="text-[13px] text-[#615d59] leading-[1.5]">{text}</p>
+              <p className="text-[13px] text-muted-stone leading-[1.5]">{text}</p>
             </div>
           ))}
         </div>
@@ -62,7 +62,7 @@ export default function AboutPage() {
           <h2 className="text-[20px] font-semibold text-[#000000]">
             Coverage Across All Four Entity Classifications
           </h2>
-          <p className="text-[15px] text-[#615d59] leading-[1.65]">
+          <p className="text-[15px] text-muted-stone leading-[1.65]">
             To prevent misidentification between private individuals and corporate bodies, every subject is classified cleanly as an <strong>Individual</strong>, <strong>Licensed Professional</strong> (NBA, MDCN, COREN, ICAN, NIESV), <strong>Organization / Business</strong> (CAC RC, BN, LP), or <strong>Public Institution / NGO</strong> (MDAs, CAC IT).
           </p>
         </section>
@@ -70,14 +70,14 @@ export default function AboutPage() {
         <div className="pt-4 border-t border-black/[0.08] flex flex-wrap gap-3">
           <Link
             href="/editorial-standards"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] bg-[#0075de] text-white text-[14px] font-medium"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] bg-brand-gold-deep text-white text-[14px] font-medium"
           >
             Read Editorial Standards
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             href="/contact"
-            className="px-4 py-2 rounded-[8px] border border-black/[0.16] text-[14px] font-medium text-[#111111]"
+            className="px-4 py-2 rounded-[8px] border border-black/[0.16] text-[14px] font-medium text-ink"
           >
             Contact Editorial Desk
           </Link>

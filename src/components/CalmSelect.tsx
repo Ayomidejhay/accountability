@@ -92,12 +92,12 @@ export function CalmSelect({
   }, [open, searchable]);
 
   const heightCls = size === "sm" ? "min-h-[38px] px-3 py-1.5 text-[13px]" : "min-h-[44px] px-3.5 py-2.5 text-[14px]";
-  const bgCls = surface === "tinted" ? "bg-[#faf9f8]" : "bg-[#ffffff]";
+  const bgCls = surface === "tinted" ? "bg-surface-tinted" : "bg-surface";
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       {label && (
-        <label className="block text-[12px] font-medium text-[#615d59] mb-1.5">
+        <label className="block text-[12px] font-medium text-muted-stone mb-1.5">
           {label}
         </label>
       )}
@@ -110,19 +110,19 @@ export function CalmSelect({
         aria-haspopup="listbox"
         className={`w-full flex items-center justify-between gap-2.5 rounded-[10px] border calm-press text-left ${heightCls} ${bgCls} ${
           disabled
-            ? "opacity-55 cursor-not-allowed border-black/[0.08]"
+            ? "opacity-55 cursor-not-allowed border-[rgba(31,27,20,0.08)]"
             : open
-              ? "border-[#0075de] ring-2 ring-[#0075de]/12 cursor-pointer"
-              : "border-black/[0.11] hover:border-black/[0.24] cursor-pointer"
+              ? "border-brand-gold ring-2 ring-brand-gold/15 cursor-pointer"
+              : "border-[rgba(31,27,20,0.12)] hover:border-brand-gold/45 cursor-pointer"
         }`}
       >
         <span className="flex items-center gap-2 min-w-0 flex-1">
-          {icon && <span className="text-[#8a857f] shrink-0">{icon}</span>}
+          {icon && <span className="text-brand-gold shrink-0">{icon}</span>}
           <span
             className={`truncate ${
               selected && selected.value !== ""
-                ? "text-[#191918] font-medium"
-                : "text-[#8a857f] font-normal"
+                ? "text-ink font-medium"
+                : "text-subtle-stone font-normal"
             }`}
           >
             {selected ? selected.label : placeholder}
@@ -139,15 +139,15 @@ export function CalmSelect({
                 onChange("");
                 setOpen(false);
               }}
-              className="p-0.5 rounded-[4px] text-[#8a857f] hover:text-[#191918] hover:bg-black/[0.05] transition-colors"
+              className="p-0.5 rounded-[4px] text-subtle-stone hover:text-ink hover:bg-brand-champagne-soft/80 transition-colors"
               aria-label="Clear selection"
             >
               <X className="w-3.5 h-3.5" />
             </span>
           )}
           <ChevronDown
-            className={`w-4 h-4 text-[#8a857f] transition-transform duration-200 ${
-              open ? "rotate-180 text-[#191918]" : ""
+            className={`w-4 h-4 text-subtle-stone transition-transform duration-200 ${
+              open ? "rotate-180 text-brand-gold" : ""
             }`}
           />
         </span>
@@ -156,25 +156,25 @@ export function CalmSelect({
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 mt-1.5 bg-[#ffffff] rounded-[12px] border border-black/[0.1] popover-elevation z-40 overflow-hidden animate-popover-in"
+          className="absolute left-0 right-0 mt-1.5 bg-surface rounded-[12px] border border-[rgba(31,27,20,0.1)] popover-elevation z-40 overflow-hidden animate-popover-in"
         >
           {searchable && (
-            <div className="p-2 border-b border-black/[0.06] bg-[#faf9f8]">
-              <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] bg-[#ffffff] border border-black/[0.09] focus-within:border-[#0075de]">
-                <Search className="w-3.5 h-3.5 text-[#8a857f] shrink-0" />
+            <div className="p-2 border-b border-[rgba(31,27,20,0.07)] bg-surface-tinted">
+              <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] bg-surface border border-[rgba(31,27,20,0.1)] focus-within:border-brand-gold">
+                <Search className="w-3.5 h-3.5 text-brand-gold shrink-0" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={searchPlaceholder}
-                  className="w-full text-[13px] text-[#191918] placeholder:text-[#8a857f] bg-transparent focus:outline-none"
+                  className="w-full text-[13px] text-ink placeholder:text-subtle-stone bg-transparent focus:outline-none"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    className="text-[#8a857f] hover:text-[#191918] cursor-pointer"
+                    className="text-subtle-stone hover:text-ink cursor-pointer"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -185,7 +185,7 @@ export function CalmSelect({
 
           <div className="max-h-64 overflow-y-auto p-1.5 space-y-0.5">
             {filtered.length === 0 ? (
-              <p className="px-3 py-4 text-center text-[13px] text-[#8a857f]">
+              <p className="px-3 py-4 text-center text-[13px] text-subtle-stone">
                 No matching options
               </p>
             ) : (
@@ -204,8 +204,8 @@ export function CalmSelect({
                     }}
                     className={`w-full text-left px-3 py-2 rounded-[8px] flex items-center justify-between gap-3 transition-all duration-150 cursor-pointer ${
                       isSelected
-                        ? "bg-[#f3f2ef] text-[#191918] font-medium"
-                        : "text-[#42403d] hover:bg-[#f6f5f4] hover:pl-3.5"
+                        ? "bg-brand-champagne text-ink font-medium"
+                        : "text-ink-soft hover:bg-brand-champagne-soft/75 hover:pl-3.5"
                     }`}
                   >
                     <div className="min-w-0">
@@ -213,13 +213,13 @@ export function CalmSelect({
                         {opt.label}
                       </p>
                       {opt.hint && (
-                        <p className="text-[11.5px] text-[#8a857f] truncate mt-0.5">
+                        <p className={`text-[11.5px] truncate mt-0.5 ${isSelected ? "text-ink/75" : "text-subtle-stone"}`}>
                           {opt.hint}
                         </p>
                       )}
                     </div>
                     {isSelected && (
-                      <Check className="w-3.5 h-3.5 text-[#0075de] shrink-0 animate-check-pop" />
+                      <Check className="w-3.5 h-3.5 text-ink shrink-0 animate-check-pop" />
                     )}
                   </button>
                 );

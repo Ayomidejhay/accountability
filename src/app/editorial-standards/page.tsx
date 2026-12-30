@@ -10,7 +10,7 @@ export default function EditorialStandardsPage() {
   return (
     <div className="max-w-[820px] mx-auto px-4 sm:px-6 py-12 space-y-8">
       <header className="space-y-3">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#757575]">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-stone">
           Verification Methodology &amp; Governance
         </p>
         <h1 className="text-[34px] sm:text-[44px] font-semibold text-[#000000] tracking-[-0.028em] leading-[1.1]">
@@ -24,11 +24,11 @@ export default function EditorialStandardsPage() {
       <ScrollReveal distance="sm">
         <article className="paper-card p-6 sm:p-10 space-y-9">
         {/* Core Rule */}
-        <section className="p-6 sm:p-7 rounded-[10px] bg-[#f4f3f1] border-l-2 border-l-[#191918] border border-black/[0.07] space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#706c67]">
+        <section className="p-6 sm:p-7 rounded-[10px] bg-surface-tinted border-l-2 border-l-ink border border-black/[0.07] space-y-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-stone">
             Core Editorial Rule
           </p>
-          <p className="font-serif text-[18px] leading-[1.6] text-[#191918]">
+          <p className="font-serif text-[18px] leading-[1.6] text-ink">
             Every published record must be anchored to verifiable documentation—court rulings, regulatory sanction notices, official termination statements, corporate filings, or reputable investigative reports—and written in neutral, attribution-based prose.
           </p>
         </section>
@@ -43,10 +43,10 @@ export default function EditorialStandardsPage() {
               (tier) => (
                 <div
                   key={tier}
-                  className="p-4 rounded-[8px] bg-[#f6f5f4] border border-black/[0.08] space-y-1.5"
+                  className="p-4 rounded-[8px] bg-canvas border border-black/[0.08] space-y-1.5"
                 >
                   <VerificationBadge tier={tier} />
-                  <p className="text-[14px] text-[#615d59] leading-[1.55]">
+                  <p className="text-[14px] text-muted-stone leading-[1.55]">
                     {VERIFICATION_TIER_META[tier].explanation}
                   </p>
                 </div>
@@ -60,7 +60,7 @@ export default function EditorialStandardsPage() {
           <h2 className="text-[20px] font-semibold text-[#000000]">
             2. Mandatory 5-Point Pre-Publish Moderation Gate
           </h2>
-          <ul className="space-y-2.5 text-[14px] text-[#615d59]">
+          <ul className="space-y-2.5 text-[14px] text-muted-stone">
             {[
               "Primary source verified directly against the issuing court, regulator (FCCPC, SEC, CBN, NAFDAC, NBA, MDCN, COREN, ICAN), or official corporate record.",
               "Neutral attribution tone enforced—statements cite 'According to Suit No. ...' or 'In Notice No. ...' rather than editorializing.",
@@ -69,7 +69,7 @@ export default function EditorialStandardsPage() {
               "Archived web snapshot saved (Wayback / Archive.ph) to protect public citations against link rot.",
             ].map((item, i) => (
               <li key={i} className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#0075de] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-brand-gold-deep shrink-0 mt-0.5" />
                 <span>{item}</span>
               </li>
             ))}
@@ -79,10 +79,10 @@ export default function EditorialStandardsPage() {
         {/* NDPA Redaction Policy */}
         <section className="space-y-3">
           <h2 className="text-[20px] font-semibold text-[#000000] flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#0075de]" />
+            <Lock className="w-4 h-4 text-brand-gold-deep" />
             3. NDPA 2023 PII Redaction Standard
           </h2>
-          <p className="text-[14px] text-[#615d59] leading-[1.6]">
+          <p className="text-[14px] text-muted-stone leading-[1.6]">
             Before any PDF, image, or text extract is published, moderators permanently strip private identifiers unrelated to public-interest accountability: National Identification Numbers (NIN), Bank Verification Numbers (BVN), private residential street addresses, personal phone numbers, and personal bank account numbers. Unredacted drafts remain strictly non-public (HTTP 404 / noindex).
           </p>
         </section>
@@ -90,12 +90,12 @@ export default function EditorialStandardsPage() {
         {/* Resolution & Retraction */}
         <section className="space-y-3 pt-4 border-t border-black/[0.08]">
           <h2 className="text-[20px] font-semibold text-[#000000] flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#0075de]" />
+            <ShieldCheck className="w-4 h-4 text-brand-gold-deep" />
             4. Resolution, Settlement &amp; Retraction Procedure
           </h2>
-          <p className="text-[14px] text-[#615d59] leading-[1.6]">
+          <p className="text-[14px] text-muted-stone leading-[1.6]">
             When a named entity provides verified restitution receipts, an appellate reversal, or a regulatory clearance notice through our{" "}
-            <Link href="/dispute" className="text-[#0075de] underline">
+            <Link href="/dispute" className="text-brand-gold-deep underline">
               Public Dispute &amp; Right of Reply portal
             </Link>
             , ClearRecord updates the dossier badge to{" "}

@@ -311,13 +311,13 @@ export function EvidenceDropzone({
       />
       {/* Selected File Card with Live Thumbnail */}
       {value ? (
-        <div className="p-4 rounded-[10px] bg-[#ffffff] border border-black/[0.11] flex items-center justify-between gap-4 animate-page-enter">
+        <div className="p-4 rounded-[10px] bg-surface border border-black/[0.11] flex items-center justify-between gap-4 animate-page-enter">
           <div className="flex items-center gap-3.5 min-w-0">
             {value.isImage && value.previewUrl ? (
               <button
                 type="button"
                 onClick={() => setLightboxOpen(true)}
-                className="group relative w-14 h-14 rounded-[8px] overflow-hidden border border-black/[0.1] bg-[#f6f5f4] shrink-0 cursor-pointer"
+                className="group relative w-14 h-14 rounded-[8px] overflow-hidden border border-black/[0.1] bg-canvas shrink-0 cursor-pointer"
                 title="Click to inspect full image preview"
               >
                 <img
@@ -325,7 +325,7 @@ export function EvidenceDropzone({
                   alt={value.fileName}
                   className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
                 />
-                <span className="absolute inset-0 bg-[#191918]/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                <span className="absolute inset-0 bg-ink/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
                   <Eye className="w-4 h-4" />
                 </span>
               </button>
@@ -333,7 +333,7 @@ export function EvidenceDropzone({
               <button
                 type="button"
                 onClick={() => setLightboxOpen(true)}
-                className="group relative w-14 h-14 rounded-[8px] overflow-hidden border border-black/[0.1] bg-[#191918] shrink-0 flex flex-col items-center justify-center text-white cursor-pointer"
+                className="group relative w-14 h-14 rounded-[8px] overflow-hidden border border-black/[0.1] bg-ink shrink-0 flex flex-col items-center justify-center text-white cursor-pointer"
                 title="Click to preview short video clip"
               >
                 <Play className="w-4 h-4 fill-white/90" />
@@ -342,9 +342,9 @@ export function EvidenceDropzone({
                 </span>
               </button>
             ) : (
-              <div className="w-14 h-14 rounded-[8px] bg-[#faf9f8] border border-black/[0.09] flex flex-col items-center justify-center shrink-0 text-[#42403d]">
-                <FileText className="w-5 h-5 text-[#615d59]" />
-                <span className="font-mono text-[9.5px] font-semibold uppercase mt-0.5 text-[#8a857f]">
+              <div className="w-14 h-14 rounded-[8px] bg-surface-tinted border border-black/[0.09] flex flex-col items-center justify-center shrink-0 text-ink-soft">
+                <FileText className="w-5 h-5 text-muted-stone" />
+                <span className="font-mono text-[9.5px] font-semibold uppercase mt-0.5 text-subtle-stone">
                   PDF
                 </span>
               </div>
@@ -352,12 +352,12 @@ export function EvidenceDropzone({
 
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#0075de] shrink-0" />
-                <p className="text-[13.5px] font-medium text-[#191918] truncate">
+                <CheckCircle2 className="w-3.5 h-3.5 text-brand-gold-deep shrink-0" />
+                <p className="text-[13.5px] font-medium text-ink truncate">
                   {value.fileName}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#8a857f] font-mono">
+              <div className="flex flex-wrap items-center gap-2 text-[12px] text-subtle-stone font-mono">
                 <span>{formatBytes(value.fileSizeBytes)}</span>
                 <span>·</span>
                 <span className="uppercase">
@@ -376,9 +376,9 @@ export function EvidenceDropzone({
                   )}
                 </span>
                 <span>·</span>
-                <span className="font-sans text-[#615d59]">
+                <span className="font-sans text-muted-stone">
                   {value.wasCompressed && value.originalSizeBytes ? (
-                    <span className="inline-flex items-center gap-1 text-[#0075de] font-medium">
+                    <span className="inline-flex items-center gap-1 text-brand-gold-deep font-medium">
                       <Minimize2 className="w-3 h-3" />
                       Compressed from {formatBytes(value.originalSizeBytes)} (-
                       {value.savedPercent}%)
@@ -396,7 +396,7 @@ export function EvidenceDropzone({
               <button
                 type="button"
                 onClick={() => setLightboxOpen(true)}
-                className="px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#f4f3f1] text-[#191918] hover:bg-[#e9e7e3] transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium bg-surface-tinted text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
               >
                 {value.isVideo ? "Play" : "Preview"}
               </button>
@@ -408,7 +408,7 @@ export function EvidenceDropzone({
                 setError(null);
                 setOversizedVideo(null);
               }}
-              className="p-1.5 rounded-[7px] text-[#8a857f] hover:text-[#c43624] hover:bg-[#faf5f4] transition-colors cursor-pointer"
+              className="p-1.5 rounded-[7px] text-subtle-stone hover:text-status-danger hover:bg-[#faf5f4] transition-colors cursor-pointer"
               aria-label="Remove selected file"
             >
               <X className="w-4 h-4" />
@@ -417,17 +417,17 @@ export function EvidenceDropzone({
         </div>
       ) : compressingKind ? (
         /* Active Compression Progress Card */
-        <div className="p-5 rounded-[10px] bg-[#ffffff] border border-black/[0.11] space-y-3 animate-page-enter">
+        <div className="p-5 rounded-[10px] bg-surface border border-black/[0.11] space-y-3 animate-page-enter">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <Loader2 className="w-4 h-4 text-[#0075de] animate-spin shrink-0" />
+              <Loader2 className="w-4 h-4 text-brand-gold-deep animate-spin shrink-0" />
               <div className="min-w-0">
-                <p className="text-[13.5px] font-medium text-[#191918]">
+                <p className="text-[13.5px] font-medium text-ink">
                   {compressingKind === "image"
                     ? `Optimizing image to fit under ${maxSizeMb} MB…`
                     : `Compressing short video to ≤ ${maxVideoSizeMb} MB (${compressProgress}%)`}
                 </p>
-                <p className="text-[12px] text-[#706c67]">
+                <p className="text-[12px] text-muted-stone">
                   {compressingKind === "image"
                     ? "Preserving document & text clarity while reducing file size."
                     : "Scaling to 720p in your browser while preserving audio sync."}
@@ -438,16 +438,16 @@ export function EvidenceDropzone({
               <button
                 type="button"
                 onClick={handleCancelVideoCompression}
-                className="px-3 py-1.5 rounded-[7px] border border-black/[0.12] text-[12px] font-medium text-[#615d59] hover:text-[#191918] cursor-pointer shrink-0"
+                className="px-3 py-1.5 rounded-[7px] border border-black/[0.12] text-[12px] font-medium text-muted-stone hover:text-ink cursor-pointer shrink-0"
               >
                 Cancel
               </button>
             )}
           </div>
           {compressingKind === "video" && (
-            <div className="h-1.5 rounded-full bg-[#f1f0ee] overflow-hidden">
+            <div className="h-1.5 rounded-full bg-surface-tinted overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#0075de] transition-all duration-200"
+                className="h-full rounded-full bg-brand-gold-deep transition-all duration-200"
                 style={{ width: `${Math.max(4, compressProgress)}%` }}
               />
             </div>
@@ -455,20 +455,20 @@ export function EvidenceDropzone({
         </div>
       ) : oversizedVideo ? (
         /* Oversized Video One-Click Browser Compression Prompt */
-        <div className="p-5 rounded-[10px] bg-[#ffffff] border border-black/[0.11] border-l-2 border-l-[#0075de] space-y-3.5 animate-page-enter">
+        <div className="p-5 rounded-[10px] bg-surface border border-black/[0.11] border-l-2 border-l-brand-gold space-y-3.5 animate-page-enter">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1 min-w-0">
-              <p className="text-[13.5px] font-semibold text-[#191918] truncate">
+              <p className="text-[13.5px] font-semibold text-ink truncate">
                 {oversizedVideo.name} ({formatBytes(oversizedVideo.size)})
               </p>
-              <p className="text-[12.5px] text-[#615d59] leading-relaxed">
+              <p className="text-[12.5px] text-muted-stone leading-relaxed">
                 This video exceeds the {maxVideoSizeMb} MB limit. ClearRecord can compress it to 720p directly in your browser before attaching.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setOversizedVideo(null)}
-              className="p-1 text-[#8a857f] hover:text-[#191918] cursor-pointer"
+              className="p-1 text-subtle-stone hover:text-ink cursor-pointer"
               aria-label="Dismiss"
             >
               <X className="w-4 h-4" />
@@ -478,7 +478,7 @@ export function EvidenceDropzone({
             <button
               type="button"
               onClick={handleCompressOversizedVideo}
-              className="calm-press inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] bg-[#0075de] text-white text-[13px] font-medium hover:bg-[#0063bd] cursor-pointer"
+              className="calm-press inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] bg-brand-gold-deep text-white text-[13px] font-medium hover:bg-brand-gold-hover cursor-pointer"
             >
               <Minimize2 className="w-3.5 h-3.5" />
               Compress Video to ≤ {maxVideoSizeMb} MB
@@ -489,7 +489,7 @@ export function EvidenceDropzone({
                 setOversizedVideo(null);
                 inputRef.current?.click();
               }}
-              className="px-3.5 py-2 rounded-[8px] border border-black/[0.12] text-[13px] font-medium text-[#615d59] hover:text-[#191918] cursor-pointer"
+              className="px-3.5 py-2 rounded-[8px] border border-black/[0.12] text-[13px] font-medium text-muted-stone hover:text-ink cursor-pointer"
             >
               Choose Another File
             </button>
@@ -527,36 +527,36 @@ export function EvidenceDropzone({
             compact ? "px-5 py-5" : "px-6 py-7"
           } ${
             disabled
-              ? "opacity-55 cursor-not-allowed bg-[#faf9f8] border-black/[0.1]"
+              ? "opacity-55 cursor-not-allowed bg-surface-tinted border-black/[0.1]"
               : isDragging
-                ? "border-[#0075de] bg-[#eef5fc]/65 scale-[1.005] cursor-copy"
-                : "border-black/[0.18] bg-[#ffffff] hover:border-black/[0.34] hover:bg-[#faf9f8] cursor-pointer"
+                ? "border-brand-gold bg-brand-champagne-soft/65 scale-[1.005] cursor-copy"
+                : "border-black/[0.18] bg-surface hover:border-black/[0.34] hover:bg-surface-tinted cursor-pointer"
           }`}
         >
           <div className="flex flex-col items-center gap-2.5">
             <div
               className={`w-10 h-10 rounded-[9px] flex items-center justify-center transition-colors duration-200 ${
                 isDragging
-                  ? "bg-[#0075de] text-white"
-                  : "bg-[#f4f3f1] text-[#615d59]"
+                  ? "bg-brand-gold-deep text-white"
+                  : "bg-surface-tinted text-muted-stone"
               }`}
             >
               <Upload className="w-4 h-4" />
             </div>
 
             {disabled && disabledMessage ? (
-              <p className="text-[13.5px] text-[#706c67]">{disabledMessage}</p>
+              <p className="text-[13.5px] text-muted-stone">{disabledMessage}</p>
             ) : (
               <>
                 <div className="space-y-0.5">
-                  <p className="text-[14px] font-medium text-[#191918]">
+                  <p className="text-[14px] font-medium text-ink">
                     {isDragging
                       ? "Release to attach file"
                       : acceptsVideo
                         ? "Drag & drop a document, image, or short video here, or browse"
                         : "Drag & drop a document or image here, or browse"}
                   </p>
-                  <p className="text-[12.5px] text-[#8a857f]">
+                  <p className="text-[12.5px] text-subtle-stone">
                     {helperText ||
                       (acceptsVideo
                         ? `Strict validation: ${allowedLabel} · Docs/Images ≤ ${maxSizeMb} MB · Short Video ≤ ${maxVideoSizeMb} MB`
@@ -573,9 +573,9 @@ export function EvidenceDropzone({
       {error && (
         <div
           role="alert"
-          className="p-3.5 rounded-[9px] bg-[#faf9f8] border border-black/[0.09] border-l-2 border-l-[#c84b31] flex items-start gap-2.5 text-[13px] text-[#42403d] animate-page-enter"
+          className="p-3.5 rounded-[9px] bg-surface-tinted border border-black/[0.09] border-l-2 border-l-status-danger flex items-start gap-2.5 text-[13px] text-ink-soft animate-page-enter"
         >
-          <AlertCircle className="w-4 h-4 text-[#c84b31] shrink-0 mt-0.5" />
+          <AlertCircle className="w-4 h-4 text-status-danger shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
@@ -606,13 +606,13 @@ export function EvidenceDropzone({
         flushBody
       >
         {value?.previewUrl && (
-          <div className="p-5 sm:p-7 bg-[#f3f2ef] flex items-center justify-center min-h-[260px]">
+          <div className="p-5 sm:p-7 bg-surface-tinted flex items-center justify-center min-h-[260px]">
             {value.isVideo ? (
               <video
                 src={value.previewUrl}
                 controls
                 playsInline
-                className="max-w-full max-h-[64vh] rounded-[12px] border border-black/[0.1] bg-[#191918] shadow-sm"
+                className="max-w-full max-h-[64vh] rounded-[12px] border border-black/[0.1] bg-ink shadow-sm"
               />
             ) : (
               <img
